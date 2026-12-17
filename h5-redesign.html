@@ -79,7 +79,7 @@ h2,h3{font-weight:600}
 .top{position:sticky;top:0;z-index:20;padding:10px var(--gut) 2px;transition:background .6s}
 .top:has([data-k="tabs"][hidden]){padding-bottom:4px}
 .top.on{background:#fff}.top .tabs button,.top .loc,.top .chat,.top .arr{transition:color .6s}
-.top.on .tabs button,.top.on .arr{color:#000}.top.on .loc,.top.on .chat{color:#333}.top.on .srch img{filter:brightness(.2)}
+.top.on .tabs button,.top.on .arr{color:#000}.top.on .loc,.top.on .chat{color:#333}
 .top .box{position:relative;color:#999;font-size:14px}.top .box::after{content:"";position:absolute;inset:0;border:1px solid var(--p);border-radius:inherit;opacity:0;transition:opacity .6s;pointer-events:none}.top.on .box::after{opacity:1}
 .top .box b{width:44px;padding:0}
 .tabw{position:relative;display:flex;align-items:center;gap:10px}.tabw .tabs{flex:1;margin-right:0;padding-right:0}
@@ -604,11 +604,12 @@ const LB={cup:['Free shipping'],cook:['Free shipping','Local stock'],shoe:['Free
 const PO=[['Three outfits, one tan tote','tote','aina_r','#FFD9C9',328],['My desk setup under RM300','lamp','wei.han','#CFE0FF',194],['Is this serum worth the hype?','serum','priya.k','#FFE39A',512],['Film photos from Ipoh old town','cam','jason.t','#D5EED6',87]];
 const AR=[['How to pick running shoes for flat feet','shoe','14 Dec 2026'],['5 rice cooker meals for busy weekdays','cook','11 Dec 2026'],['Keep your indoor plants alive this monsoon','plant','8 Dec 2026']];
 const NW=['Free shipping on orders above RM40 this week','Year-end sale: new deals added at 8pm','Courier pickups pause on 25 Dec and 1 Jan'];
+/* The header copies the banner colour, so the sample banners use shades of the theme colour. */
 /* banner: title, text, button, colour, floor colour, products [icon, size, right, bottom] */
 const BN=[
- ['Year-end sale','Up to 60% off','Shop now','#34539C','#274079',[['tote',96,92,42],['shoe',122,0,10]]],
- ['Fresh face, new year','Beauty picks from RM29','See beauty','#B8517A','#9C3E66',[['serum',118,0,14],['lip',98,80,10]]],
- ['Cook at home','Kitchen favourites, up to 40% off','Explore','#23697A','#1A5565',[['cup',92,106,24],['cook',132,0,6]]]];
+ ['Year-end sale','Up to 60% off','Shop now','color-mix(in srgb,var(--p) 86%,#000)','color-mix(in srgb,var(--p) 70%,#000)',[['tote',96,92,42],['shoe',122,0,10]]],
+ ['Fresh face, new year','Beauty picks from RM29','See beauty','color-mix(in srgb,var(--p) 78%,#000)','color-mix(in srgb,var(--p) 63%,#000)',[['serum',118,0,14],['lip',98,80,10]]],
+ ['Cook at home','Kitchen favourites, up to 40% off','Explore','color-mix(in srgb,var(--p) 90%,#000)','color-mix(in srgb,var(--p) 74%,#000)',[['cup',92,106,24],['cook',132,0,6]]]];
 const banner=v=>`<div class="car ${v?'full':'peek'}"><div class="trk">${each(BN,([h,p,b,c,f,s],i)=>`<div class="bn ${i?'':'on'}" style="--b:${c};--f:${f}"><div class="t"><h3>${h}</h3><p>${p}</p><span class="go">${b}</span></div>${each(s,([id,w,r,bt])=>use(id,`style="width:${w}px;height:${w}px;right:${r+8}px;bottom:${bt}px"`))}</div>`)}</div><div class="dots">${each(BN,(b,i)=>`<i class="${i?'':'on'}"></i>`)}</div></div>`;
 
 /* ---------- Product layouts, shared by product tabs and product list ---------- */
@@ -626,7 +627,7 @@ const WORD=['Headphones','Running shoes','Rice cooker','Tumbler','Lipstick'][Mat
 let catOpen=0;
 const TAB=['Home','Fashion','Beauty','Living','Digital','Sports','Baby','Groceries'];
 const C=[
-{k:'search',n:'Search header',d:1,o:[['Full width'],['With logo'],['With location']],r:v=>`<div class="srch">${v===1?'<img alt="the9sen" src="assets/images/logo-white.png">':v===2?'<button class="loc"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5.500 5.5 0 0 0-5.5 5.500C2.500 10.3 8 15 8 15s5.500-4.7 5.5-8.500A5.500 5.5 0 0 0 8 1Zm0 7.500a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg><span class="one">Petaling Jaya</span></button>':''}<div class="box"><span class="one">${WORD}</span><b><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="m10.800 10.8 3.2 3.2"/></svg></b></div><button class="chat" aria-label="Messages"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.500c5 0 9 3.3 9 7.500s-4 7.5-9 7.500c-1 0-2-.1-2.9-.4L5 20.500l.6-3.700C4 15.4 3 13.3 3 11c0-4.2 4-7.5 9-7.500Z"/><path d="M8.500 11.800a4 4 0 0 0 7 0"/></svg><em>3</em></button></div>`},
+{k:'search',n:'Search header',d:1,o:[['Full width'],['With logo'],['With location']],r:v=>`<div class="srch">${v===1?'<img alt="the9sen" src="assets/images/logo.png">':v===2?'<button class="loc"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5.500 5.5 0 0 0-5.5 5.500C2.500 10.3 8 15 8 15s5.500-4.7 5.5-8.500A5.500 5.5 0 0 0 8 1Zm0 7.500a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg><span class="one">Petaling Jaya</span></button>':''}<div class="box"><span class="one">${WORD}</span><b><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="m10.800 10.8 3.2 3.2"/></svg></b></div><button class="chat" aria-label="Messages"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.500c5 0 9 3.3 9 7.500s-4 7.5-9 7.500c-1 0-2-.1-2.9-.4L5 20.500l.6-3.700C4 15.4 3 13.3 3 11c0-4.2 4-7.5 9-7.500Z"/><path d="M8.500 11.800a4 4 0 0 0 7 0"/></svg><em>3</em></button></div>`},
 {k:'tabs',n:'Category tabs',o:[['Plain text'],['Curve line',1],['Pills',1]],r:v=>`<div class="tabw"><div class="tabs ${v===2?'pill':''}">${each(TAB,(t,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${t}${v===1&&i===tab?smile:''}</button>`)}</div><button class="arr" data-cats aria-label="All categories" aria-expanded="${!!catOpen}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${catOpen?'m3 9 4-4 4 4':'m3 5 4 4 4-4'}"/></svg></button>${catOpen?`<div class="catp">${each(TAB,(t,i)=>`<button data-tab="${i}" class="one ${i===tab?'on':''}">${t}</button>`)}</div>`:''}</div>`},
 {k:'hban',n:'Header banner',d:1,o:[['Peek sides'],['Full card']],r:banner},
 {k:'menu',n:'Navigation menu',d:1,o:[['Single row'],['Two rows'],['Feature tiles',1]],r:v=>{
@@ -846,11 +847,11 @@ store:{n:'Shop home',o:[{k:'store.head',n:'Header',o:[['Cover'],['Compact']]},{k
 /* ================================================================
    State, remembered in this browser
    ================================================================ */
-const KEY='h5-redesign-proto-2', TH=['#e93323','#fe5c2d','#42ca4d','#1db0fc','#ff448f'];
+const KEY='h5-redesign-proto-3', TH=['#e93323','#fe5c2d','#42ca4d','#1db0fc','#ff448f'];
 /* page, icon, name. Home shows SEN on the bar, in every language. */
 const NV=[['home','home','Home'],['cate','category','Category'],['disc','discover','Discover'],['shop','shop','Shop'],['cart','cart','Cart'],['my','my','My']];
 const FT=C.find(c=>c.k==='foot'), HM=PG.home.o, ROWS=[...HM,FT,...Object.entries(PG).filter(([k])=>k!=='home').flatMap(([,p])=>p.o)];
-const fresh=()=>({t:0,v:Object.fromEntries(ROWS.map(c=>[c.k,c.d||0])),h:{},nav:['home','cate','cart','my']});
+const fresh=()=>({t:0,v:Object.fromEntries(ROWS.map(c=>[c.k,c.d||0])),h:{tabs:1},nav:['home','cate','cart','my']});
 let S=fresh();
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v){S.t=TH[o.t]?o.t:0;S.h=o.h||{};ROWS.forEach(c=>{if(c.o[o.v[c.k]])S.v[c.k]=o.v[c.k]});const n=NV.map(x=>x[0]).filter(k=>(o.nav||[]).includes(k));if(n.length>1)S.nav=n}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};

@@ -1,3 +1,6 @@
 # This repo is published. Ignore everything, so plans, API docs and scripts are never pushed by accident.
 # To publish a new prototype: git add -f path/to/file.html
 *
+# Icons, images and fonts are always published.
+!assets/
+!assets/**

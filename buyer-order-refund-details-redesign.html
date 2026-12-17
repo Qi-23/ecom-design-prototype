@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund Details</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+
+/*
+  Page: /order/orderRefund_details?refundOrderNo=xxx (view/mer-pc/pages/order/orderRefund_details.vue)
+  Same system as buyer-order-details-redesign.html
+  Type scale: 20 page title / refund total · 16 card titles · 15 status · 14 default · 13 buttons · 12 secondary
+  Spacing scale: 4 · 8 · 12 · 16 · 24 · 32
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --t-red:#E93323;--t-orange:#F77234;--t-dark:#1F2329;--t-green:#14A44D;--t-grey:#999FA8;
+  --fs-xl:20px;--fs-lg:16px;--fs-md:14px;--fs-sm:12px;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:var(--fs-md);line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none;cursor:pointer}
+ol{list-style:none}
+svg{display:block;flex-shrink:0}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+
+/* ---------- Site header (same as current site) ---------- */
+.topbar{background:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:56px;height:92px}
+.logo{font-family:var(--sans-m);font-size:46px;letter-spacing:-2px;line-height:1}
+.logo span{color:#2F86F6}
+.search{flex:1;max-width:560px;display:flex;align-items:center;height:40px;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden}
+.search .scope{display:flex;align-items:center;gap:16px;padding:0 16px 0 20px;color:var(--text-2);border-right:1px solid var(--line);height:20px}
+.search input{flex:1;min-width:0;border:0;outline:0;padding:0 16px;font:inherit}
+.search input::placeholder{color:var(--text-3)}
+.search .go{width:80px;height:100%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.cart{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;border:1px solid #DCDFE3;border-radius:999px;color:var(--brand);white-space:nowrap}
+.nav{background:#fff;border-bottom:2px solid var(--brand)}
+.nav .wrap{display:flex;align-items:flex-end;gap:28px;height:42px;overflow:hidden}
+.cat{width:240px;flex-shrink:0;height:40px;background:var(--brand);color:#fff;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-lg)}
+.nav a{font-size:var(--fs-md);white-space:nowrap;padding-bottom:10px}
+.nav a:hover,.nav a.on{color:var(--brand)}
+
+/* ---------- Page header ---------- */
+.page{padding:16px 0 80px}
+.crumb{display:flex;align-items:center;gap:8px;height:20px;padding:0 4px;font-size:var(--fs-sm);color:var(--text-3)}
+.crumb a:hover{color:var(--brand)}
+.crumb b{font-weight:400;color:var(--text-2)}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 4px}
+.title-row h1{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-xl)}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap}
+.copy{display:inline-grid;place-items:center;color:var(--text-3);transition:color .15s}
+.copy:hover{color:var(--brand)}
+.link{flex-shrink:0;font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap}
+.link:hover{color:var(--brand)}
+.body.fade > *{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Status hero: request status, next step, actions, progress ---------- */
+.hero{position:relative;z-index:2;background:#fff;border-radius:12px;padding:24px 32px;margin-top:8px}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.hero-main{min-width:0}
+.hero-status{--tone:var(--t-dark);display:flex;align-items:center;gap:8px;font-family:var(--sans-m);font-size:15px;color:var(--tone)}
+.hero-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.hero-desc{margin-top:4px;color:var(--text-2)}
+.hero-desc b{font-family:var(--din);font-weight:600;color:var(--brand)}
+.hero-tip{--tone:var(--t-orange);display:flex;align-items:flex-start;gap:6px;margin-top:8px;font-size:13px;color:var(--tone)}
+.hero-tip svg{margin-top:2px}
+.acts{display:flex;align-items:center;gap:12px;flex-shrink:0;font-size:13px}
+.acts .menu{font-size:var(--fs-md)}  /* only the button row is smaller, not the More dropdown */
+.acts .btn{height:32px;min-width:88px;padding:0 18px}  /* same size as Order Details buttons */
+.acts .more > button{height:32px}
+
+.steps{display:grid;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.step{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 4px}
+.step + .step::before{content:"";position:absolute;top:11px;left:calc(-50% + 20px);right:calc(50% + 20px);height:2px;border-radius:2px;background:var(--line-2)}
+.step.done::before,.step.going::before{background:var(--brand)}  /* going = parcel on the way: line red, dot still empty */
+.s-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-2);background:#fff;display:grid;place-items:center;color:#fff}
+.step.done .s-dot{border-color:var(--brand);background:var(--brand)}
+.step.now .s-dot{box-shadow:0 0 0 4px var(--brand-soft)}
+.s-name{margin-top:8px;color:var(--text-3)}
+.step.done .s-name{color:var(--text)}
+.step.now .s-name{font-family:var(--sans-m)}
+.s-time{min-height:18px;font-size:var(--fs-sm);color:var(--text-3)}
+
+/* ---------- Two columns: details left, refund summary right ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.aside{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px}
+.panel{background:#fff;border-radius:12px;padding:24px 32px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin-bottom:16px}
+.panel-title{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-lg)}
+
+/* Seller's response + dispute with the platform */
+.rs + .rs{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.rs-k{font-size:var(--fs-sm);color:var(--text-3)}
+.rs-v{margin-top:4px;word-break:break-word}
+.rs-v + .rs-k,.photos + .rs-k{margin-top:12px}
+/* Dispute status: right side of the "Seller's response & dispute" title row */
+.ap-line{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;font-size:var(--fs-sm)}
+.ap-status{--tone:var(--t-dark);display:flex;align-items:center;gap:8px;font-family:var(--sans-m);color:var(--tone)}
+.ap-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ap-sub{color:var(--text-3)}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ph{width:56px;height:56px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--text-3);transition:color .15s}
+.ph:hover{color:var(--brand)}
+.no-ph{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--fs-sm);color:var(--text-3)}
+.kv dt + .no-ph{margin-top:4px}
+.no-ph + .rs-k{margin-top:12px}
+
+/* Return: where to send + return parcel + tracking updates */
+.d-row{display:flex;align-items:center;gap:16px}
+.d-row + .d-row{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.d-ico{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--bg);color:var(--text-2)}
+.d-info{flex:1;min-width:0}
+.d-line{display:flex;align-items:center;gap:8px;min-width:0}
+.d-line .link{margin-left:8px}
+.d-sub{margin-top:4px;font-size:var(--fs-sm);color:var(--text-3)}
+.p-tag{--tone:var(--t-dark);flex-shrink:0;display:flex;align-items:center;gap:6px;font-family:var(--sans-m);font-size:var(--fs-sm);color:var(--tone)}
+.p-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tl{margin:16px 0 0 52px}
+.ev{position:relative;display:flex;align-items:baseline;gap:16px;padding:0 0 12px 20px;color:var(--text-2)}
+.ev::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--line-2)}
+.ev::after{content:"";position:absolute;left:3px;top:19px;bottom:-3px;width:2px;border-radius:2px;background:var(--line)}
+.ev:first-child{color:var(--text)}
+.ev:first-child::before{background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.ev time{width:112px;flex-shrink:0;font-size:var(--fs-sm);color:var(--text-3)}
+.ev span{min-width:0}
+.ev.extra{display:none}
+.tl.all .ev.extra{display:flex}
+.ev:last-child{padding-bottom:0}
+.ev:last-child::after,.tl:not(.all) .ev.cut::after{display:none}
+.tl-more{display:flex;align-items:center;gap:4px;margin:4px 0 0 72px;font-size:var(--fs-sm);color:var(--text-3)}
+.tl-more:hover{color:var(--brand)}
+.tl-more svg{transition:transform .2s}
+.tl-more.all svg{transform:rotate(180deg)}
+/* Dev only: tracking simulation (trackingSimulationEnabled) */
+.sim{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:12px;border-top:1px dashed var(--line-2);font-size:var(--fs-sm);color:var(--text-3)}
+.sim .btn{height:28px;min-width:0;padding:0 12px;font-size:var(--fs-sm)}
+
+/* Item(s) in this request */
+.card{background:#fff;border-radius:12px}
+.c-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 32px;border-bottom:1px solid var(--line)}
+.store{display:flex;align-items:center;gap:8px;min-width:0}
+.store svg{color:var(--text-3)}
+.store-name{font-family:var(--sans-m)}
+.store-name:hover{color:var(--brand)}
+.chat{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--text-3)}
+.chat:hover{background:var(--bg);color:var(--brand)}
+.c-body{padding:8px 32px}
+.item{display:flex;align-items:center;gap:16px;padding:8px 0;cursor:pointer}
+.thumb{width:64px;height:64px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.thumb svg{width:56%;height:56%}
+.i-info{flex:1;min-width:0}
+.i-name{transition:color .15s}
+.item:hover .i-name{color:var(--brand)}
+.i-sub{margin-top:8px;font-size:var(--fs-sm);color:var(--text-3)}
+.i-price{width:120px;flex-shrink:0;text-align:right;font-family:var(--din)}
+
+/* Request info */
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px}
+.kv > div{min-width:0}
+.kv .full{grid-column:1 / -1}
+.kv dt{font-size:var(--fs-sm);color:var(--text-3)}
+.kv dd{margin-top:4px}
+.kv dd.muted{color:var(--text-3)}
+
+/* Refund summary */
+.pay{padding:24px}
+.p-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px;color:var(--text-2)}
+.p-row .num{font-family:var(--din);color:var(--text)}
+.p-row .val{min-width:0;color:var(--text);text-align:right}
+.p-total{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-top:12px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--sans-m)}
+.p-total b{font-family:var(--din);font-weight:600;font-size:var(--fs-xl);text-align:right}
+.p-total b small{font-size:var(--fs-md)}
+.p-note{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:4px;text-align:right;font-size:var(--fs-sm);color:var(--text-3)}
+
+/* Buttons */
+.btn{height:36px;min-width:96px;padding:0 20px;border-radius:999px;border:1px solid #DCDFE3;background:#fff;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.btn:hover{border-color:var(--text-3)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+.more{position:relative}
+.more > button{height:36px;padding:0 8px;color:var(--text-3)}
+.more > button:hover{color:var(--text)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:168px;padding:8px;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(31,35,41,.12);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .15s;z-index:4}
+.more.open .menu{opacity:1;transform:none;pointer-events:auto}
+.menu button{width:100%;height:36px;padding:0 12px;border-radius:6px;text-align:left;color:var(--text-2);white-space:nowrap}
+.menu button:hover{background:var(--bg);color:var(--text)}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:rgba(31,35,41,.9);color:#fff;padding:8px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.dlg{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(31,35,41,.4);opacity:0;pointer-events:none;transition:opacity .15s}
+.dlg.show{opacity:1;pointer-events:auto}
+.dlg-box{width:400px;max-width:calc(100% - 32px);padding:24px;border-radius:12px;background:#fff}
+.dlg-title{font-family:var(--sans-m);font-size:var(--fs-lg)}
+.dlg-text{margin-top:8px;color:var(--text-2)}
+.dlg-acts{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+
+/* ---------- Prototype-only settings (bottom left) ---------- */
+.proto{position:fixed;left:24px;bottom:24px;z-index:60}
+.proto-btn{width:44px;height:44px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(31,35,41,.25);transition:transform .2s}
+.proto-btn:hover{transform:rotate(30deg)}
+.proto-panel{position:absolute;left:0;bottom:56px;width:360px;max-width:calc(100vw - 48px);max-height:calc(100vh - 120px);overflow:auto;padding:16px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(31,35,41,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .15s,transform .15s}
+.proto.open .proto-panel{opacity:1;transform:none;pointer-events:auto}
+.proto-title{font-family:var(--sans-m);margin-bottom:4px}
+.proto-hint{font-size:var(--fs-sm);color:var(--text-3);margin:12px 0 4px}
+.opt{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-align:left}
+.opt + .opt{margin-top:4px}
+.opt:hover{background:var(--bg)}
+.opt i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);flex-shrink:0}
+.opt > span{min-width:0}
+.opt > span > span{display:block}
+.opt.on{background:var(--brand-soft)}
+.opt.on i{border:5px solid var(--brand)}
+.opt small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+.proto-check{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--text-2);cursor:pointer}
+.proto-check input{accent-color:var(--brand)}
+
+@media (max-width:1000px){
+  .topbar .wrap{gap:24px}
+  .title-row{height:auto;padding:12px 4px;flex-direction:column;align-items:flex-start;gap:4px}
+  .hero-top{flex-direction:column;align-items:flex-start;gap:16px}
+  .acts{flex-wrap:wrap}
+  .grid{grid-template-columns:1fr}
+  .aside{position:static}
+  .kv{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .topbar .wrap{height:64px}
+  .logo{font-size:32px}
+  .search,.cart span{display:none}
+  .cat{width:auto;padding:0 16px}
+  .hero,.panel{padding:20px 16px}
+  .pay{padding:20px 16px}
+  .c-head,.c-body{padding-left:16px;padding-right:16px}
+  .s-name,.s-time{font-size:11px}
+  .s-time{display:none}
+  .tl{margin-left:0}
+  .tl-more{margin-left:20px}
+  .ev{flex-direction:column;gap:2px}
+  .ev time{width:auto}
+  .i-price{width:auto}
+  .d-row{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- Site header -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="logo">crm<span>eb</span></div>
+    <div class="search">
+      <div class="scope">Product <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <input placeholder="Search products/shops">
+      <button class="go" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </div>
+    <a class="cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L22 7H6"/></svg><span>Cart(0)</span></a>
+  </div>
+</div>
+<div class="nav">
+  <div class="wrap">
+    <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Category</div>
+    <a>Flash Sale</a><a>Brand Shops</a><a>Coupon Center</a><a>My Orders</a><a>News</a><a>My Coupons</a><a>Recently Viewed</a><a class="on">Returns &amp; Refunds</a>
+  </div>
+</div>
+
+<div class="wrap page">
+  <div class="crumb"><a data-act="Back to Returns & Refunds">Returns &amp; Refunds</a><span>›</span><b id="crumb">Refund Details</b></div>
+  <div class="title-row"><h1 id="title">Refund Details</h1><div class="meta" id="meta"></div></div>
+  <div class="body" id="body">
+    <section class="hero" id="hero"></section>
+    <div class="grid">
+      <div class="col" id="main"></div>
+      <div class="aside" id="aside"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Prototype-only: switch request scenario -->
+<div class="proto" id="proto">
+  <div class="proto-panel">
+    <div class="proto-title">Prototype settings</div>
+    <div id="opts"></div>
+    <label class="proto-check"><input type="checkbox" id="sim"> Show tracking simulation (dev only)</label>
+  </div>
+  <button class="proto-btn" data-proto title="Prototype settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Confirm dialog: Cancel request / Cancel pickup -->
+<div class="dlg" id="dlg" role="dialog" aria-modal="true">
+  <div class="dlg-box">
+    <div class="dlg-title" id="dlg-title"></div>
+    <div class="dlg-text" id="dlg-text"></div>
+    <div class="dlg-acts"><button class="btn" data-dlg="no">Keep</button><button class="btn primary" data-dlg="ok" id="dlg-ok"></button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Icons ---------- */
+const sv = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  store: sv('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-5h4v5"/>'),
+  chat: sv('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'),
+  copy: sv('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', 12),
+  down: sv('<path d="M6 9l6 6 6-6"/>', 14),
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 14),
+  pin: sv('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+  truck: sv('<path d="M2 6h12v10H2z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="6.5" cy="17.5" r="1.5"/><circle cx="17.5" cy="17.5" r="1.5"/>'),
+  img: sv('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>', 20),
+  imgSm: sv('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>', 14),
+  info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>', 14),
+  alert: sv('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>', 14),
+};
+
+/* ---------- Product thumbnails (placeholder art) ---------- */
+const ART = {
+  tee:'<path d="M23 12l-9 4-7 10 8 5 3-4v25h28V27l3 4 8-5-7-10-9-4c-2 4-5 6-9 6s-7-2-9-6z"/>',
+  shoe:'<path d="M6 42c0-8 3-14 8-15l10-1c3 4 7 6 12 6l9 2c8 2 13 5 13 10v2H6z"/><rect x="6" y="46" width="52" height="5" rx="2.5" opacity=".55"/>',
+  case:'<rect x="19" y="7" width="26" height="50" rx="7"/><circle cx="27" cy="16" r="3.5" fill="#fff" opacity=".7"/>',
+  bottle:'<rect x="26" y="8" width="12" height="10" rx="2" opacity=".6"/><rect x="21" y="18" width="22" height="38" rx="6"/>',
+  lamp:'<path d="M20 10h24l8 18H12z"/><rect x="30" y="28" width="4" height="20"/><rect x="18" y="48" width="28" height="6" rx="3"/>',
+  dress:'<path d="M26 6h12l-2 12 12 38H16l12-38z"/>',
+  buds:'<circle cx="22" cy="24" r="9"/><rect x="19" y="28" width="6" height="22" rx="3"/><circle cx="42" cy="24" r="9"/><rect x="39" y="28" width="6" height="22" rx="3"/>',
+};
+const thumb = p => `<div class="thumb" style="--c:${p.color}"><svg viewBox="0 0 64 64" fill="currentColor">${ART[p.kind]}</svg></div>`;
+const fmt = n => 'RM' + n.toFixed(2);
+// Points mall: "500 points + RM10.00" (refundUseIntegral + refundPrice)
+const money = (amount, points) => points
+  ? `${points} points${amount > 0 ? ` + ${fmt(amount)}` : ''}`
+  : fmt(amount);
+
+/* ---------- Mock data ---------- */
+const P = {
+  tshirt:{name:'T-shirt',spec:'Black, S',price:28,kind:'tee',color:'#5A6270'},
+  pcase:{name:'Clear Phone Case',spec:'iPhone 16',price:25,kind:'case',color:'#3B9BF5'},
+  boots:{name:'Trail Hiking Boots',spec:'Brown, EU 43',price:289,kind:'shoe',color:'#8B5E3C'},
+  shirt:{name:'Oxford Button-down Shirt',spec:'White, L',price:89,kind:'tee',color:'#7C8DA6'},
+  lamp:{name:'Linen Table Lamp',spec:'Warm white',price:129,kind:'lamp',color:'#C08A4B'},
+  dress:{name:'Floral Midi Dress',spec:'Navy, M',price:129,kind:'dress',color:'#4F46E5'},
+  serum:{name:'Hydra Glow Serum',spec:'30ml',price:89,kind:'bottle',color:'#EC4899'},
+  buds:{name:'Wireless Earbuds Lite',spec:'White',price:10,points:500,kind:'buds',color:'#1F2937'},
+};
+
+/*
+  Request status (hero) = refundDisplayStatus, same labels and colours as My Orders / Order Details
+  (refundDisplayStatusFilter / refundDisplayStatusColor: red = rejected / platform reviewing, grey = ended, orange = in progress)
+  0 Seller reviewing · 1 Request rejected · 2 Refunding · 3 Refunded · 4 Awaiting return · 5 Returned, awaiting seller
+  6 Cancelled by you · 7 Return rejected · 8 Platform reviewing · 9 Cancelled by seller
+  Points mall (merId 0 / secondType 1): "Platform" replaces "Seller" (platformRefundStatus*)
+*/
+const TONE = {
+  'Seller reviewing':'orange', 'Request rejected':'red', 'Refunding':'orange', 'Refunded':'grey',
+  'Awaiting return':'orange', 'Returned, awaiting seller':'orange', 'Cancelled by you':'grey',
+  'Return rejected':'red', 'Platform reviewing':'red', 'Cancelled by seller':'grey',
+};
+// Request progress (hero). Return parcel progress is separate, inside the "Return parcel" panel
+const STEPS = {
+  refund:['Requested', 'Seller approved', 'Refunded'],
+  return:['Requested', 'Seller approved', 'Pickup booked', 'Seller received', 'Refunded'],
+  // Return to store: no pickup to book
+  store:['Requested', 'Seller approved', 'Seller received', 'Refunded'],
+};
+/*
+  Return parcel stage (resolveCurrentStage): one label on the parcel row only, no second step bar (the hero already has the request progress)
+  SHIPMENT_DATA_RECEIVED = Pickup booked · PICKED_UP / IN_TRANSIT = In transit · OUT_FOR_DELIVERY · DELIVERED = Delivered to seller
+  DELIVERY_EXCEPTION = Delivery problem (red) · pickupStatus BOOKING = Booking pickup (no step done)
+*/
+const STAGE = {
+  BOOKING:{ label:'Booking pickup', tone:'orange' },
+  BOOKED:{ label:'Pickup booked', tone:'orange' },
+  IN_TRANSIT:{ label:'In transit', tone:'orange' },
+  OUT_FOR_DELIVERY:{ label:'Out for delivery', tone:'orange' },
+  DELIVERED:{ label:'Delivered to seller', tone:'green' },
+  EXCEPTION:{ label:'Delivery problem', tone:'red' },
+};
+const CONFIRM = {
+  'Cancel request':['Cancel this request?', 'Your request will be closed and this item will not be refunded.', 'Cancel request'],
+  'Cancel pickup':['Cancel this pickup?', "After cancelling, you'll need to book a pickup again.", 'Cancel pickup'],
+};
+const x = (p, qty = 1) => ({ ...p, qty });
+// Refund to (refundPayType): paydibs = bank transfer, bank name + masked account · empty = original payment method (card brand / last 4 not saved)
+const BANK = 'Maybank •••• 1234';
+const ORIGINAL = 'Original payment method';
+const PHONE = '+60 12-345 6789';
+const sellerAddr = store => ({ name:`${store} Returns`, phone:'+60 3-7890 1234', line:'Lot 8, Jalan Teknologi 3/5, Kota Damansara, 47810 Petaling Jaya, Selangor' });
+const PICKUP_FROM = 'Pickup from Tan Mei Ling · No. 12, Jalan SS 2/24, Petaling Jaya';
+const EV_BOOKED = ['2026-10-18 10:05', 'Pickup booked with J&T Express'];
+const EV_TRANSIT = [
+  ['2026-10-20 09:40', 'Arrived at sorting hub, Shah Alam'],
+  ['2026-10-19 21:10', 'Departed from Petaling Jaya hub'],
+  ['2026-10-19 15:20', 'Collected by J&T Express from your address'],
+  EV_BOOKED,
+];
+const EV_OUT = [['2026-10-21 08:30', 'Out for delivery, Kota Damansara'], ...EV_TRANSIT];
+const EV_DELIVERED = [['2026-10-21 12:10', 'Delivered · Received by ModeStore Returns'], ...EV_OUT];
+const parcel = (stage, events, more = {}) => ({ to:sellerAddr('ModeStore'),
+  parcel:{ courier:'J&T Express', track:'JT6300154827319', waybill:true, sub:PICKUP_FROM, stage, events, ...more } });
+// Same return request used by the courier-return scenarios
+const RET = { kind:'return', store:'ModeStore', order:'SH803179238144906631275',
+  no:'RF2026101609415528', requested:'2026-10-16 09:41',
+  items:[x(P.shirt)], amount:89, method:ORIGINAL,
+  req:{ reason:'Wrong size', remark:'Fits too tight on the shoulders', photos:2, method:'Courier pickup', phone:PHONE } };
+
+/*
+  kind     = refund (money only) / return (Return and Refund)
+  steps    = timestamps of the request steps done so far (only if backend gives them); null = no progress bar
+  ret      = where the item goes back: { to, store } + parcel
+  response = seller's rejection (+ photos) and the platform dispute
+  acts     = max 2 visible buttons ("*" = primary), the rest in "more". Rules follow orderRefund_details.vue:
+  - Contact seller: merId exists (not points mall)
+  - Open dispute: canDispute (only when the seller rejects the returned item after checking it) · Request again: canReapply (request rejected at review)
+  - Contact platform: dispute decided against the buyer (isDispute, disputeStatus 3 seller won / 4 timed out)
+  - Cancel pickup: canCancelPickup (booking processing, or booked and not collected yet)
+  - Cancel request: canRevoke (backend first; fallback: reviewing / awaiting return without pickup booking / store return awaiting seller)
+  - Book pickup (returningGoods dialog): Awaiting return, courier return, no pickup booking processing
+*/
+const SCENARIOS = [
+  /* ---- Refund ---- */
+  { group:'Refund', key:'review', kind:'refund', status:'Seller reviewing', store:'SportZone Store', order:'SH636179239728697536113',
+    no:'RF2026102311452203', requested:'2026-10-23 11:45',
+    desc:'Waiting for the seller to review your request.',
+    steps:['2026-10-23 11:45'],
+    items:[x(P.tshirt)], amount:28, method:BANK,
+    req:{ reason:'No longer needed', remark:'Ordered the wrong size', photos:0 },
+    acts:['Contact seller', 'Cancel request'] },
+
+  { group:'Refund', key:'refunding', kind:'refund', status:'Refunding', store:'SportZone Store', order:'SH636179239728697536113',
+    no:'RF2026102311452203', requested:'2026-10-23 11:45',
+    desc:'The seller approved your request. <b>RM28.00</b> is on the way to Maybank •••• 1234.',
+    steps:['2026-10-23 11:45', '2026-10-24 09:10'],
+    items:[x(P.tshirt)], amount:28, method:BANK,
+    req:{ reason:'No longer needed', remark:'Ordered the wrong size', photos:0 },
+    acts:['Contact seller'] },
+
+  { group:'Refund', key:'refunded', kind:'refund', status:'Refunded', store:'TechHub Store', order:'SH853179239649717187036',
+    no:'RF2026102716080517', requested:'2026-10-27 16:08', refundedAt:'2026-10-27 16:20',
+    desc:'<b>RM25.00</b> was refunded to Maybank •••• 1234 on 2026-10-27 16:20.',
+    steps:['2026-10-27 16:08', '2026-10-27 16:15', '2026-10-27 16:20'],
+    items:[x(P.pcase)], amount:25, method:BANK,
+    req:{ reason:'Ordered by mistake', remark:'', photos:0 },
+    acts:['Contact seller'] },
+
+  { group:'Refund', key:'seller-direct', tag:'Refunded by seller', kind:'refund', status:'Refunded', store:'BeautyLab Official', order:'SH512179237120458830619',
+    no:'RF2026100610220931', requested:'2026-10-06 10:22', refundedAt:'2026-10-06 10:22',
+    desc:'The seller refunded this item to you. <b>RM89.00</b> was refunded to Maybank •••• 1234 on 2026-10-06 10:22.',
+    steps:null,
+    items:[x(P.serum)], amount:89, method:BANK,
+    // promoterType ≠ user: no buyer reason / remark / photos
+    req:{ bySeller:true },
+    acts:['Contact seller'] },
+
+  { group:'Refund', key:'rejected-again', tag:'Can request again', kind:'refund', status:'Request rejected', store:'TechHub Store', order:'SH853179239649717187036',
+    no:'RF2026102610054412', requested:'2026-10-26 10:05',
+    desc:'The seller rejected your request on 2026-10-26 18:40. You can send a new request with more details.',
+    steps:null,
+    items:[x(P.pcase)], amount:25, method:BANK,
+    req:{ reason:'Item not as described', remark:'', photos:0 },
+    response:{ reason:'Please add photos that show the problem with the case.', photos:0 },
+    acts:['Contact seller', '*Request again'] },
+
+  { group:'Refund', key:'cancelled', kind:'refund', status:'Cancelled by you', store:'StyleHub', order:'SH291179235640281174523',
+    no:'RF2026102409562210', requested:'2026-10-24 09:56',
+    desc:'You cancelled this request on 2026-10-24 10:02.',
+    steps:null,
+    items:[x(P.dress)], amount:129, method:BANK,
+    req:{ reason:'No longer needed', remark:'', photos:0 },
+    acts:['Contact seller'] },
+
+  /* ---- Return and Refund ---- */
+  { ...RET, group:'Return and Refund', key:'return-book', status:'Awaiting return',
+    desc:'The seller approved your return. Book a pickup by 2026-10-24 10:30, or the request is cancelled automatically.',
+    steps:['2026-10-16 09:41', '2026-10-17 10:30'],
+    ret:{ to:sellerAddr('ModeStore') },
+    acts:['Cancel request', '*Book pickup'], more:['Contact seller'] },
+
+  { ...RET, group:'Return and Refund', key:'return-book-failed', tag:'Last booking failed', status:'Awaiting return',
+    desc:'The seller approved your return. Book a pickup by 2026-10-24 10:30, or the request is cancelled automatically.',
+    tip:['red', 'Your last pickup booking could not be completed. Check your pickup address, then book again.'],
+    steps:['2026-10-16 09:41', '2026-10-17 10:30'],
+    ret:{ to:sellerAddr('ModeStore') },
+    acts:['Cancel request', '*Book pickup'], more:['Contact seller'] },
+
+  { ...RET, group:'Return and Refund', key:'booking', tag:'Booking pickup', status:'Awaiting return',
+    desc:'The seller approved your return. Your pickup is being booked.',
+    tip:['orange', 'Booking your pickup with J&T Express. Refresh in a moment.'],
+    steps:['2026-10-16 09:41', '2026-10-17 10:30'],
+    ret:parcel('BOOKING', [], { track:'', waybill:false }),
+    acts:['Contact seller', 'Cancel pickup'] },
+
+  { ...RET, group:'Return and Refund', key:'booked', tag:'Pickup booked', status:'Returned, awaiting seller',
+    desc:'Pickup booked. J&T Express will collect the item from your address.',
+    steps:['2026-10-16 09:41', '2026-10-17 10:30', '2026-10-18 10:05'],
+    ret:parcel('BOOKED', [EV_BOOKED]),
+    acts:['Contact seller', 'Cancel pickup'] },
+
+  { ...RET, group:'Return and Refund', key:'in-transit', tag:'In transit', status:'Returned, awaiting seller',
+    desc:'Your return is on the way to the seller.',
+    steps:['2026-10-16 09:41', '2026-10-17 10:30', '2026-10-18 10:05'],
+    ret:parcel('IN_TRANSIT', EV_TRANSIT),
+    acts:['Contact seller'] },
+
+  { ...RET, group:'Return and Refund', key:'delivered', tag:'Delivered to seller', status:'Returned, awaiting seller',
+    desc:'Delivered to the seller on 2026-10-21 12:10. The seller refunds after checking the item.',
+    steps:['2026-10-16 09:41', '2026-10-17 10:30', '2026-10-18 10:05'],
+    ret:parcel('DELIVERED', EV_DELIVERED),
+    acts:['Contact seller'] },
+
+  { ...RET, group:'Return and Refund', key:'problem', tag:'Delivery problem', status:'Returned, awaiting seller',
+    desc:'The courier reported a problem delivering your return. Check the updates below or contact the seller.',
+    steps:['2026-10-16 09:41', '2026-10-17 10:30', '2026-10-18 10:05'],
+    ret:parcel('EXCEPTION', [['2026-10-21 13:00', 'Delivery failed · Recipient address closed'], ...EV_OUT]),
+    acts:['Contact seller'] },
+
+  { group:'Return and Refund', key:'return-store', tag:'Return to store', kind:'return', status:'Returned, awaiting seller', store:'HomeNest', order:'SH812179238517740096632',
+    no:'RF2026102117304416', requested:'2026-10-21 17:30',
+    desc:"Bring the item to the seller's store below. The seller refunds after receiving it.",
+    steps:['2026-10-21 17:30', '2026-10-22 09:15'],
+    items:[x(P.lamp)], amount:129, method:BANK,
+    req:{ reason:'Item damaged', remark:'Lampshade arrived dented', photos:2, method:'Return to store', phone:PHONE },
+    ret:{ store:true, to:{ name:'HomeNest (Mid Valley)', phone:'+60 3-2287 4455', line:'Lot G-21, Mid Valley Megamall, Lingkaran Syed Putra, 59200 Kuala Lumpur' } },
+    acts:['Contact seller', 'Cancel request'] },
+
+  { ...RET, group:'Return and Refund', key:'return-refunded', tag:'Return delivered', status:'Refunded', refundedAt:'2026-10-22 10:15',
+    desc:'<b>RM89.00</b> was refunded to your original payment method on 2026-10-22 10:15.',
+    steps:['2026-10-16 09:41', '2026-10-17 10:30', '2026-10-18 10:05', '2026-10-21 12:10', '2026-10-22 10:15'],
+    ret:parcel('DELIVERED', EV_DELIVERED),
+    acts:['Contact seller'] },
+
+  { ...RET, group:'Return and Refund', key:'return-rejected', tag:'Can open dispute', status:'Return rejected',
+    desc:'The seller checked the returned item and rejected your request on 2026-10-22 11:00. You can open a dispute with the platform by 2026-10-29 11:00.',
+    steps:null,
+    ret:parcel('DELIVERED', EV_DELIVERED),
+    response:{ reason:'The shirt has been washed and the tags were removed.', photos:2 },
+    acts:['Contact seller', '*Open dispute'] },
+
+  { ...RET, group:'Return and Refund', key:'cancelled-system', tag:'Not returned in time', status:'Cancelled by seller',
+    desc:'This request was closed on 2026-10-24 10:30 because the item was not returned in time.',
+    steps:null,
+    ret:{ to:sellerAddr('ModeStore') },
+    acts:['Contact seller'] },
+
+  /* ---- Dispute ----
+    Only for a returned item the seller rejected after checking it (disputeType 2), so every dispute is a Return and Refund
+    A request rejected at review is not disputed: the buyer requests again (canReapply)
+  */
+  { ...RET, group:'Dispute', key:'dispute', status:'Platform reviewing',
+    desc:'You opened a dispute on 2026-10-23 14:00.',
+    steps:null,
+    ret:parcel('DELIVERED', EV_DELIVERED),
+    response:{ reason:'The shirt has been washed and the tags were removed.', photos:2,
+      dispute:{ status:'In dispute', tone:'red', sub:'Decision by 2026-10-30 14:00',
+        reason:'The shirt was only tried on once. The tags came off when I opened the parcel.', photos:3 } },
+    acts:['Contact seller'] },
+
+  { ...RET, group:'Dispute', key:'dispute-nophoto', tag:'No photos', status:'Platform reviewing',
+    req:{ ...RET.req, photos:0 },
+    desc:'You opened a dispute on 2026-10-23 14:00.',
+    steps:null,
+    ret:parcel('DELIVERED', EV_DELIVERED),
+    response:{ reason:'The shirt has been washed and the tags were removed.', photos:0,
+      dispute:{ status:'In dispute', tone:'red', sub:'Decision by 2026-10-30 14:00',
+        reason:'The shirt was only tried on once. The tags came off when I opened the parcel.', photos:0 } },
+    acts:['Contact seller'] },
+
+  { ...RET, group:'Dispute', key:'dispute-lost', tag:'Seller won', status:'Return rejected',
+    desc:'Your dispute is closed. Contact the platform if you have questions.',
+    steps:null,
+    ret:parcel('DELIVERED', EV_DELIVERED),
+    response:{ reason:'The shirt has been washed and the tags were removed.', photos:2,
+      dispute:{ status:'Dispute: seller won', tone:'grey', sub:'Decided on 2026-10-27 16:40',
+        reason:'The shirt was only tried on once. The tags came off when I opened the parcel.', photos:3,
+        remark:'The photos show the shirt was washed, so the return does not meet the policy for unused items.' } },
+    acts:['Contact seller', 'Contact platform'] },
+  /*
+    You won (disputeStatus 2): refunded directly, no further return (the item is already with the seller)
+    Paydibs: Refunding → Refunded after the bank payout · other payment types: Refunded directly
+    Dispute line (green) stays on the "Seller's response & dispute" title row, platform's remarks shown
+    No progress bar (same as the other rejected / dispute requests) · no Contact platform (only when the buyer lost)
+  */
+  { ...RET, group:'Dispute', key:'dispute-won', tag:'You won', status:'Refunding', method:BANK,
+    desc:'The platform ruled in your favour. <b>RM89.00</b> is on the way to Maybank •••• 1234.',
+    steps:null,
+    ret:parcel('DELIVERED', EV_DELIVERED),
+    response:{ reason:'The shirt has been washed and the tags were removed.', photos:2,
+      dispute:{ status:'Dispute: you won', tone:'green', sub:'Decided on 2026-10-27 11:20',
+        reason:'The shirt was only tried on once. The tags came off when I opened the parcel.', photos:3,
+        remark:'The returned item meets the return policy. The seller must refund the buyer in full.' } },
+    acts:['Contact seller'] },
+
+  { ...RET, group:'Dispute', key:'dispute-won-refunded', tag:'You won', status:'Refunded', method:BANK, refundedAt:'2026-10-27 15:40',
+    desc:'The platform ruled in your favour. <b>RM89.00</b> was refunded to Maybank •••• 1234 on 2026-10-27 15:40.',
+    steps:null,
+    ret:parcel('DELIVERED', EV_DELIVERED),
+    response:{ reason:'The shirt has been washed and the tags were removed.', photos:2,
+      dispute:{ status:'Dispute: you won', tone:'green', sub:'Decided on 2026-10-27 11:20',
+        reason:'The shirt was only tried on once. The tags came off when I opened the parcel.', photos:3,
+        remark:'The returned item meets the return policy. The seller must refund the buyer in full.' } },
+    acts:['Contact seller'] },
+
+  /* ---- Points mall (platform is the seller) ---- */
+  { group:'Points mall', key:'points-refunded', tag:'Points + cash', kind:'refund', platform:true, status:'Refunded', store:'Points Mall', order:'SH311179236610028854417',
+    no:'RF2026101812004471', requested:'2026-10-18 12:00', refundedAt:'2026-10-18 15:30',
+    desc:'<b>500 points + RM10.00</b> was refunded on 2026-10-18 15:30. Points are back in your balance.',
+    steps:['2026-10-18 12:00', '2026-10-18 15:20', '2026-10-18 15:30'],
+    items:[x(P.buds)], amount:10, points:500, method:ORIGINAL,
+    req:{ reason:'No longer needed', remark:'', photos:0 },
+    acts:[] },
+];
+const DEFAULT = 'in-transit';
+const STORE_KEY = 'orderRefundDetailScenario';
+const SIM_KEY = 'orderRefundDetailSim';
+
+/* ---------- Helpers ---------- */
+const toneOf = l => `var(--t-${TONE[l] || 'dark'})`;
+const who = o => o.platform ? 'Platform' : 'Seller';
+const sw = (o, s) => o.platform ? s.replace(/Seller/g, 'Platform').replace(/seller/g, 'platform') : s;
+const panel = (title, body, id, cls = '', side = '') => `<section class="panel ${cls}"${id ? ` id="${id}"` : ''}><div class="panel-head"><h2 class="panel-title">${title}</h2>${side}</div>${body}</section>`;
+const copyBtn = v => `<button class="copy" title="Copy" data-copy="${v}">${I.copy}</button>`;
+const photos = n => `<div class="photos">${Array.from({ length:n }, () => `<button class="ph" title="View photo" data-act="View photo">${I.img}</button>`).join('')}</div>`;
+// Photos are optional everywhere (request, seller's reason, dispute): show a quiet "No photos" line instead of leaving a gap
+const pics = n => n ? photos(n) : `<div class="no-ph">${I.imgSm}No photos</div>`;
+const titleOf = o => o.kind === 'refund' ? 'Refund Details' : 'Return and Refund Details';
+const qtyOf = o => o.items.reduce((a, it) => a + it.qty, 0);
+
+const btn = a => a[0] === '*'
+  ? `<button class="btn primary" data-act="${a.slice(1)}">${a.slice(1)}</button>`
+  : `<button class="btn" data-act="${a}">${a}</button>`;
+const btns = o => `
+  ${o.more ? `<div class="more"><button data-more>More</button><div class="menu">${o.more.map(m => `<button data-act="${m}">${m}</button>`).join('')}</div></div>` : ''}
+  ${(o.acts || []).map(btn).join('')}`;
+
+/* ---------- Hero: request status + next step + actions + progress ---------- */
+const hero = o => {
+  const names = (o.ret && o.ret.store ? STEPS.store : STEPS[o.kind]).map(n => sw(o, n));
+  // Parcel between pickup and seller received (in transit / out for delivery / delivered / delivery problem): line to Seller received turns red, its dot stays empty
+  const going = o.steps && o.ret && o.ret.parcel && ['IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'EXCEPTION'].includes(o.ret.parcel.stage) && STEPS.return[o.steps.length] === 'Seller received';
+  return `
+  <div class="hero-top">
+    <div class="hero-main">
+      <div class="hero-status" style="--tone:${toneOf(o.status)}">${sw(o, o.status)}</div>
+      <div class="hero-desc">${o.desc}</div>
+      ${o.tip ? `<div class="hero-tip" style="--tone:var(--t-${o.tip[0]})">${o.tip[0] === 'red' ? I.alert : I.info}<span>${o.tip[1]}</span></div>` : ''}
+    </div>
+    ${(o.acts && o.acts.length) || o.more ? `<div class="acts">${btns(o)}</div>` : ''}
+  </div>
+  ${o.steps ? `<ol class="steps" style="grid-template-columns:repeat(${names.length},1fr)">${names.map((n, i) => {
+    const t = o.steps[i];
+    const cls = t ? (i === o.steps.length - 1 ? 'done now' : 'done') : (going && i === o.steps.length ? 'going' : '');
+    return `<li class="step ${cls}"><span class="s-dot">${t ? I.check : ''}</span><span class="s-name">${n}</span><span class="s-time">${t || ''}</span></li>`;
+  }).join('')}</ol>` : ''}`;
+};
+
+/* ---------- Seller's response (rejection) + platform dispute ---------- */
+const response = o => {
+  const r = o.response;
+  if (!r) return '';
+  let html = `
+    <div class="rs">
+      <div class="rs-k">${who(o)}'s reason</div><div class="rs-v">${r.reason}</div>
+      ${pics(r.photos)}
+    </div>`;
+  const a = r.dispute;
+  if (a) html += `
+    <div class="rs">
+      <div class="rs-k">Your dispute reason</div><div class="rs-v">${a.reason}</div>
+      ${pics(a.photos)}
+      ${a.remark ? `<div class="rs-k">Platform's remarks</div><div class="rs-v">${a.remark}</div>` : ''}
+    </div>`;
+  const side = a ? `<div class="ap-line"><span class="ap-status" style="--tone:var(--t-${a.tone})">${a.status}</span><span class="ap-sub">· ${a.sub}</span></div>` : '';
+  return panel(a ? `${who(o)}'s response & dispute` : `${who(o)}'s response`, html, 'response', '', side);
+};
+
+/* ---------- Return: where to send + return parcel ---------- */
+const simBar = () => `
+  <div class="sim">Tracking simulation (dev only)
+    <button class="btn" data-act="Progress +1">Progress +1</button>
+    <button class="btn" data-act="Exception">Exception ▾</button>
+    <button class="btn" data-act="Parcel cancelled">Cancelled ▾</button>
+  </div>`;
+
+const returnPanel = o => {
+  const r = o.ret;
+  if (!r) return '';
+  const p = r.parcel;
+  let html = `
+    <div class="d-row">
+      <span class="d-ico">${r.store ? I.store : I.pin}</span>
+      <div class="d-info"><div class="one">${r.to.name} · ${r.to.phone}</div><div class="d-sub">${r.to.line}</div></div>
+      ${copyBtn(r.to.line)}
+    </div>`;
+  if (p) {
+    const st = STAGE[p.stage];
+    html += `
+      <div class="d-row">
+        <span class="d-ico">${I.truck}</span>
+        <div class="d-info">
+          <div class="d-line"><span class="one">${p.courier}${p.stage === 'BOOKING' ? '' : ` · ${p.track || 'Tracking No pending'}`}</span>${p.track ? copyBtn(p.track) : ''}${p.waybill ? `<a class="link" data-act="View waybill">View waybill ›</a>` : ''}</div>
+          <div class="d-sub one">${p.sub}</div>
+        </div>
+        <span class="p-tag" style="--tone:var(--t-${st.tone})">${st.label}</span>
+      </div>`;
+    if (p.events.length) {
+      const many = p.events.length > 2;
+      html += `<ol class="tl">${p.events.map(([t, txt], i) =>
+        `<li class="ev${i > 1 ? ' extra' : ''}${i === 1 && many ? ' cut' : ''}"><time>${t}</time><span>${txt}</span></li>`).join('')}</ol>`;
+      if (many) html += `<button class="tl-more" data-tl>Show all updates${I.down}</button>`;
+    }
+    if (sim && p.track) html += simBar();
+  }
+  const title = r.store ? 'Return to store' : p ? 'Return parcel' : 'Return address';
+  return panel(title, html, 'return');
+};
+
+/* ---------- Item(s) in this request ---------- */
+const itemRow = it => `
+  <div class="item" data-act="View product">
+    ${thumb(it)}
+    <div class="i-info">
+      <div class="i-name one">${it.name}</div>
+      <div class="i-sub one">${it.spec} · ×${it.qty}</div>
+    </div>
+    <div class="i-price">${money(it.price, it.points)}</div>
+  </div>`;
+
+const items = o => `
+  <article class="card">
+    <header class="c-head">
+      <div class="store">${I.store}${o.platform
+        ? `<span class="store-name one">${o.store}</span>`
+        : `<a class="store-name one" data-act="Visit ${o.store}">${o.store}</a><button class="chat" title="Contact seller" data-act="Contact seller">${I.chat}</button>`}</div>
+      <a class="link" data-act="View order details">Order ${o.order} ›</a>
+    </header>
+    <div class="c-body">${o.items.map(itemRow).join('')}</div>
+  </article>`;
+
+/* ---------- Request info ---------- */
+const dd = v => v ? `<dd>${v}</dd>` : `<dd class="muted">—</dd>`;
+const info = o => {
+  const q = o.req;
+  const rows = [
+    ['Request type', dd(o.kind === 'refund' ? 'Refund' : 'Return and Refund')],
+    ['Quantity', dd(qtyOf(o))],
+    q.method && ['Return method', dd(q.method)],
+    q.phone && ['Contact phone', dd(q.phone)],
+  ].filter(Boolean);
+  const reqRows = q.bySeller
+    ? [['Reason', dd('Refunded by the seller')]]
+    : [['Reason', dd(q.reason)], ['Remarks', dd(q.remark)]];
+  return panel('Request info', `
+    <dl class="kv">
+      ${[...rows, ...reqRows].map(([k, v]) => `<div><dt>${k}</dt>${v}</div>`).join('')}
+      ${q.bySeller ? '' : `<div class="full"><dt>Photos</dt>${pics(q.photos)}</div>`}
+    </dl>`);
+};
+
+/* ---------- Refund summary ---------- */
+const pay = o => {
+  const done = o.status === 'Refunded';
+  const closed = ['Cancelled by you', 'Cancelled by seller', 'Request rejected', 'Return rejected'].includes(o.status);
+  const sub = o.items.reduce((a, it) => a + it.price * it.qty, 0);
+  const pts = o.items.reduce((a, it) => a + (it.points || 0) * it.qty, 0);
+  const note = done ? `Refunded on ${o.refundedAt}`
+    : closed ? 'No refund for this request'
+    : o.response && o.response.dispute && o.response.dispute.tone === 'green' ? 'Amount decided by the platform'
+    : `Final amount depends on the ${who(o).toLowerCase()}'s review`;
+  return panel('Refund summary', `
+    <div class="p-row"><span>Items (${qtyOf(o)})</span><span class="num">${money(sub, pts)}</span></div>
+    <div class="p-row"><span>Refund to</span><span class="val one">${o.method}</span></div>
+    <div class="p-total"><span>${done ? 'Refunded' : 'Refund amount'}</span><b>${money(o.amount, o.points)}</b></div>
+    <div class="p-note">${!done && !closed ? I.info : ''}${note}</div>`,
+    '', 'pay');
+};
+
+/* ---------- Render ---------- */
+let current = DEFAULT, sim = false;
+try { current = localStorage.getItem(STORE_KEY) || DEFAULT; sim = localStorage.getItem(SIM_KEY) === '1'; } catch (_) {}
+document.getElementById('sim').checked = sim;
+
+const scenarioOf = () => SCENARIOS.find(s => s.key === current) || SCENARIOS.find(s => s.key === DEFAULT);
+
+function render() {
+  const o = scenarioOf();
+  document.title = titleOf(o);
+  document.getElementById('title').textContent = titleOf(o);
+  document.getElementById('crumb').textContent = titleOf(o);
+  document.getElementById('meta').innerHTML = `Refund No ${o.no}${copyBtn(o.no)}·<span>Requested ${o.requested}</span>`;
+  document.getElementById('hero').innerHTML = hero(o);
+  document.getElementById('main').innerHTML = response(o) + returnPanel(o) + items(o) + info(o);
+  document.getElementById('aside').innerHTML = pay(o);
+  let lastGroup = '';
+  document.getElementById('opts').innerHTML = SCENARIOS.map(s => {
+    const head = s.group !== lastGroup ? `<div class="proto-hint">${s.group}</div>` : '';
+    lastGroup = s.group;
+    return head + `<button class="opt ${s.key === o.key ? 'on' : ''}" data-scenario="${s.key}"><i></i><span><span class="one">${sw(s, s.status)}${s.tag ? ` · ${s.tag}` : ''}</span><small class="one">${s.store} · ${s.no}</small></span></button>`;
+  }).join('');
+  const body = document.getElementById('body');
+  body.classList.remove('fade'); void body.offsetWidth; body.classList.add('fade');
+}
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ---------- Confirm dialog ---------- */
+let pending = '';
+function confirmDlg(act) {
+  const [title, text, ok] = CONFIRM[act];
+  pending = act;
+  document.getElementById('dlg-title').textContent = title;
+  document.getElementById('dlg-text').textContent = text;
+  document.getElementById('dlg-ok').textContent = ok;
+  document.getElementById('dlg').classList.add('show');
+}
+
+/* ---------- Events ---------- */
+document.getElementById('sim').addEventListener('change', e => {
+  sim = e.target.checked;
+  try { localStorage.setItem(SIM_KEY, sim ? '1' : '0'); } catch (_) {}
+  render();
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.more')) document.querySelectorAll('.more.open').forEach(m => m.classList.remove('open'));
+  if (!e.target.closest('#proto')) document.getElementById('proto').classList.remove('open');
+  if (e.target.id === 'dlg') document.getElementById('dlg').classList.remove('show');
+
+  const el = e.target.closest('[data-scenario],[data-proto],[data-copy],[data-more],[data-tl],[data-dlg],[data-act],.nav a');
+  if (!el) return;
+
+  if (el.dataset.scenario) {
+    current = el.dataset.scenario;
+    try { localStorage.setItem(STORE_KEY, current); } catch (_) {}
+    render();
+  } else if (el.hasAttribute('data-proto')) {
+    document.getElementById('proto').classList.toggle('open');
+  } else if (el.dataset.copy) {
+    try { navigator.clipboard.writeText(el.dataset.copy); } catch (_) {}
+    toast('Copied');
+  } else if (el.hasAttribute('data-more')) {
+    const m = el.parentElement, was = m.classList.contains('open');
+    document.querySelectorAll('.more.open').forEach(o => o.classList.remove('open'));
+    m.classList.toggle('open', !was);
+  } else if (el.hasAttribute('data-tl')) {
+    const all = el.previousElementSibling.classList.toggle('all');
+    el.classList.toggle('all', all);
+    el.firstChild.textContent = all ? 'Show less' : 'Show all updates';
+  } else if (el.hasAttribute('data-dlg')) {
+    document.getElementById('dlg').classList.remove('show');
+    if (el.dataset.dlg === 'ok') toast(pending);
+  } else if (CONFIRM[el.dataset.act]) {
+    el.closest('.more')?.classList.remove('open');
+    confirmDlg(el.dataset.act);
+  } else if (el.dataset.act) {
+    el.closest('.more')?.classList.remove('open');
+    toast(el.dataset.act);
+  } else if (el.matches('.nav a')) {
+    e.preventDefault();
+  }
+});
+
+render();
+</script>
+</body>
+</html>

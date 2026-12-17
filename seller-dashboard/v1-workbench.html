@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller Dashboard — V1 Workbench (action first)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f5f7;color:#191919;font-size:14px}
+  /* chrome */
+  .top{height:50px;background:#fff;border-bottom:1px solid #ebeef5;display:flex;align-items:center;padding:0 18px;gap:10px;position:sticky;top:0;z-index:20}
+  .logo{width:30px;height:30px;border-radius:8px;background:#0f766e;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+  .top .shop{font-weight:700;color:#333}
+  .top .role{margin-left:auto;font-size:12px;background:#e6f4f1;color:#0f766e;padding:5px 10px;border-radius:6px;font-weight:700}
+  .wrap{display:flex}
+  .side{width:200px;background:#fff;border-right:1px solid #ebeef5;min-height:calc(100vh - 50px);padding:12px 8px;flex-shrink:0}
+  .side a{display:block;padding:9px 12px;border-radius:8px;color:#515a6e;text-decoration:none;font-size:13.5px}
+  .side a.on{background:#e6f4f1;color:#0f766e;font-weight:600}
+  main{flex:1;padding:22px 26px 60px;max-width:1440px}
+  /* header */
+  .ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .ph h1{font-size:22px;margin:0 0 4px}
+  .ph p{margin:0;color:#666;font-size:13px}
+  .ph .tools{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .seg{display:inline-flex;background:#fff;border:1px solid #e3e5e8;border-radius:10px;padding:3px}
+  .seg button{border:0;background:transparent;padding:6px 12px;border-radius:7px;font-size:13px;color:#555;cursor:pointer}
+  .seg button.on{background:#0f766e;color:#fff;font-weight:600}
+  .ghost{border:1px solid #e3e5e8;background:#fff;border-radius:8px;padding:7px 10px;font-size:12px;color:#555;cursor:pointer}
+  .ghost.on{background:#fff6e0;border-color:#e0b44a;color:#8a5a00}
+  /* section label */
+  .sl{display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+  .sl h2{font-size:15px;margin:0}
+  .sl .hint{font-size:12px;color:#888}
+  .sl .scope{margin-left:auto;font-size:11.5px;color:#888;background:#eef0f2;padding:3px 8px;border-radius:999px}
+  /* action tiles */
+  .actions{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .act{background:#fff;border:1px solid #e9ebee;border-radius:14px;padding:14px 16px;cursor:pointer;transition:.12s;position:relative}
+  .act:hover{border-color:#0f766e;box-shadow:0 2px 10px rgba(15,118,110,.08)}
+  .act{text-decoration:none;color:inherit;display:block}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191919;color:#fff;font-size:12.5px;padding:9px 14px;border-radius:8px;opacity:0;transition:opacity .15s;pointer-events:none;z-index:70}
+  .toast.on{opacity:1}
+  .act .n{font-size:28px;font-weight:700;line-height:1.1}
+  .act .t{font-size:13px;color:#555;margin-top:2px}
+  .act .s{font-size:12px;margin-top:8px}
+  .act .go{position:absolute;right:14px;top:14px;color:#aaa;font-size:16px}
+  /* grid */
+  .g{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c3{grid-column:span 3}.c12{grid-column:span 12}
+  .card{background:#fff;border:1px solid #e9ebee;border-radius:14px;padding:16px 18px}
+  .card h3{font-size:14px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+  .card .sub{font-size:12px;color:#888;margin-bottom:10px}
+  /* queue */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid #eef0f2;margin:-4px 0 6px}
+  .tabs button{border:0;background:none;padding:10px 12px;font-size:13px;color:#666;cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button.on{color:#0f766e;border-color:#0f766e;font-weight:600}
+  .tabs .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#eef0f2;font-size:11px;margin-left:4px;color:#555}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-weight:500;color:#888;font-size:12px;padding:8px 6px;border-bottom:1px solid #f0f1f3}
+  td{padding:10px 6px;border-bottom:1px solid #f5f6f7;font-variant-numeric:tabular-nums}
+  td.r,th.r{text-align:right}
+  .btn{border:0;background:#0f766e;color:#fff;border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer}
+  .btn.out{background:#fff;color:#0f766e;border:1px solid #0f766e;white-space:nowrap}
+  .btn.out:hover{background:#e6f4f1}
+  .more{display:block;text-align:center;font-size:12.5px;color:#0f766e;padding-top:10px;text-decoration:none}
+  /* wallet (white card — works with every admin theme) */
+  .wallet .big{font-size:30px;font-weight:700;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+  .wallet .rowx{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-top:1px solid #eef0f2;color:#555}
+  .wallet .rowx b{font-variant-numeric:tabular-nums;color:#191919}
+  .wallet .btn{font-weight:600;margin-top:12px;width:100%;padding:9px}
+  /* checklist */
+  .prog{height:8px;background:#eef0f2;border-radius:6px;overflow:hidden;margin:8px 0 10px}
+  .prog div{height:100%;background:#0f766e;border-radius:6px}
+  .ck{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0}
+  .ck .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;flex-shrink:0}
+  .ck .dot.y{background:#0f766e;color:#fff}.ck .dot.n{border:1.5px solid #c9ccd1;color:transparent}
+  .ck.n span{font-weight:600}
+  .ck a{margin-left:auto;font-size:12px;color:#0f766e}
+  /* kpis */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .kpi{background:#fff;border:1px solid #e9ebee;border-radius:14px;padding:14px 16px}
+  .kpi .l{font-size:12.5px;color:#666;display:flex;align-items:center;gap:6px}
+  .kpi .v{font-size:24px;font-weight:700;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+  .kpi .i{font-size:11px;color:#999;margin-left:auto;border:1px solid #ddd;border-radius:50%;width:15px;height:15px;display:grid;place-items:center;cursor:help}
+  .kpi .spark{height:30px;margin-top:8px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button{border:1px solid #e3e5e8;background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:#555}
+  .chips button.on{background:#191919;color:#fff;border-color:#191919}
+  .refund{display:flex;justify-content:space-between;align-items:center;background:#fdf3f3;border-radius:10px;padding:10px 12px;margin-top:14px;font-size:13px}
+  .refund b{font-size:16px}
+  .twostat{display:flex;gap:14px}
+  .twostat div{flex:1;background:#f7f8f9;border-radius:10px;padding:10px 12px}
+  .twostat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .twostat span{font-size:12px;color:#666}
+  .neg{color:var(--critical);font-weight:600}
+  .roi-pos{color:var(--good-text);font-weight:600}
+  /* pager */
+  .pager{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:10px;font-size:12px}
+  .pager:empty{display:none}
+  .pager .pg-info{margin-right:auto;color:#888}
+  .pager button{min-width:26px;height:26px;border:1px solid #e3e5e8;background:#fff;border-radius:6px;cursor:pointer;color:#555;font-size:12px;padding:0 6px}
+  .pager button.on{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:600}
+  .pager button[disabled]{opacity:.4;cursor:default}
+  .cap{font-size:11px;color:#888;background:#eef0f2;padding:2px 7px;border-radius:999px;font-weight:500}
+  /* cards that pin their footer (pager) to the bottom */
+  .card.col{display:flex;flex-direction:column}
+  .card.col .body{flex:1;display:flex;flex-direction:column}
+  .pager{margin-top:auto;padding-top:12px}
+  .card.col .pager{margin-top:0}
+  /* empty states */
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;padding:26px 10px;color:#888;font-size:12.5px;min-height:150px}
+  .empty b{color:#333;font-size:13.5px;font-weight:600}
+  .empty .em-ic{width:38px;height:38px;border-radius:50%;background:#eef0f2;display:grid;place-items:center;font-size:16px;color:#888;margin-bottom:6px;font-weight:700}
+  .empty.good .em-ic{background:#e3f4e6;color:var(--good-text)}
+  .empty .more{padding-top:6px}
+  .act.zero .n{color:#b3b8bf}
+  .tabs .cnt.zero{color:#aaa}
+  .kpi .v.sm{font-size:19px;line-height:29px}
+  .cp-top{gap:8px}
+  .cp-rate{white-space:nowrap;flex-shrink:0}
+  /* losing-money rows */
+  .ls-row{padding:8px 0;border-bottom:1px solid #f5f6f7}
+  .ls-row:last-child{border-bottom:0}
+  .ls-top{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+  .ls-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .ls-top .neg{white-space:nowrap;font-variant-numeric:tabular-nums}
+  /* setup banner — slim, highlighted, expandable */
+  .setup{margin-bottom:-6px}
+  .setup .api{margin-top:8px}
+  .su{background:#fff;border:1px solid #f5c451;border-left:5px solid #f29900;border-radius:12px;font-size:13px;color:#191919}
+  .su-row{display:flex;align-items:center;gap:14px;padding:11px 16px}
+  .su .bi{width:24px;height:24px;border-radius:50%;background:#f29900;color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}
+  .su .bt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .su .bt b{font-weight:700}
+  .su .dots{display:flex;gap:4px}
+  .su .dots i{width:18px;height:6px;border-radius:3px;background:#e3e6ea}
+  .su .dots i.on{background:#f29900}
+  .su .cnt{font-size:12px;color:#666;white-space:nowrap;font-weight:600}
+  .su .tg{border:0;background:none;color:#555;font-size:12.5px;cursor:pointer;white-space:nowrap;padding:4px 6px;border-radius:6px}
+  .su .tg:hover{background:#f3f4f6}
+  .su .cta{border:0;background:#b45309;color:#fff;border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .su .cta:hover{background:#9a4507}
+  .su-all{border-top:1px solid #f0f1f3;padding:6px 16px 10px 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 28px}
+  .su-it{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .su-it i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:700;flex-shrink:0;border:1.5px solid #e0b44a;color:#9a6700;background:#fff}
+  .su-it.done i{background:#0f766e;border-color:#0f766e;color:#fff}
+  .su-it div{flex:1;min-width:0}
+  .su-it b{display:block;font-weight:600;font-size:13px}
+  .su-it.done b{color:#888;font-weight:500}
+  .su-it span{font-size:12px;color:#888}
+  .su-it .ok{font-size:12px;color:var(--good-text);font-weight:600}
+  .su-it a{font-size:12.5px;color:#b45309;font-weight:700;cursor:pointer;white-space:nowrap}
+  /* custom date range picker */
+  .tools{position:relative}
+  .seg button.cus{white-space:nowrap}
+  .dp{display:none;position:absolute;right:0;top:44px;width:300px;background:#fff;border:1px solid #e3e5e8;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:14px;z-index:40;font-size:13px}
+  .dp.open{display:block}
+  .dp-h{font-weight:700;margin-bottom:10px}
+  .dp-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .dp-in label{font-size:11.5px;color:#888;display:flex;flex-direction:column;gap:4px}
+  .dp-in input{border:1px solid #d9dce0;border-radius:7px;padding:6px 8px;font:inherit;font-size:12.5px;color:#191919}
+  .dp-err{color:var(--critical);font-size:12px;min-height:16px;margin-top:8px}
+  .dp-n{font-size:11.5px;color:#999;margin-top:-4px}
+  .dp-f{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+  .dp-f .btn{padding:7px 14px;font-size:12.5px}
+  /* shop reputation */
+  .rp-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .rp-row + .rp-row{border-top:1px solid #f0f1f3}
+  .rp-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+  .rp-ic.star{background:#fff3d1;color:#b07800}
+  .rp-ic.heart{background:#fde8ef;color:#c2185b}
+  .rp-t{flex:1;min-width:0}
+  .rp-t b{display:block;font-size:12.5px;font-weight:500;color:#555;line-height:1.3}
+  .rp-t span{font-size:11.5px;color:#888;white-space:nowrap;line-height:1.3}
+  .rp-t span.up{color:var(--good-text);font-weight:600}
+  .rp-v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  /* prototype data switcher (bottom-left) */
+  .scn{position:fixed;left:14px;bottom:14px;z-index:60;font-size:12.5px}
+  .scn-btn{background:#191919;color:#fff;border:0;border-radius:999px;padding:9px 14px;font-size:12.5px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+  .scn-pop{display:none;position:absolute;bottom:46px;left:0;width:270px;background:#fff;border:1px solid #e3e5e8;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:12px}
+  .scn.open .scn-pop{display:block}
+  .scn-h{font-weight:700;font-size:13px;margin-bottom:2px}
+  .scn-l{font-size:11.5px;color:#888;margin:10px 0 6px}
+  .scn-opt{display:block;width:100%;text-align:left;border:1px solid #e3e5e8;background:#fff;border-radius:8px;padding:7px 10px;margin-bottom:6px;cursor:pointer}
+  .scn-opt.on{border-color:#0f766e;background:#e6f4f1}
+  .scn-opt b{display:block;font-size:13px;color:#191919}
+  .scn-opt span{font-size:11.5px;color:#888}
+  .scn .seg button{font-size:12.5px}
+  @media (max-width:1100px){.actions,.kpis{grid-template-columns:repeat(3,1fr)}.c8,.c4,.c6,.c3{grid-column:span 12}}
+</style>
+</head>
+<body class="viz-root">
+<div class="top"><div class="logo">TB</div><span class="shop" id="shopName"></span><span class="role">Seller</span></div>
+<div class="wrap">
+  <nav class="side"><a class="on">Dashboard</a><a>Orders</a><a>Products</a><a>Marketing</a><a>Finance</a><a>Shop settings</a></nav>
+  <main>
+    <div class="ph">
+      <div><h1 id="hello"></h1><p>Your shop at a glance: tasks to handle, sales and performance.</p></div>
+      <div class="tools">
+        <button class="ghost" id="apiBtn" title="Show which API feeds each block">Show API notes</button>
+        <div class="seg" id="range"></div>
+        <div class="dp" id="dp">
+          <div class="dp-h">Custom date range</div>
+          <div class="dp-in"><label>From<input type="date" id="dpFrom"></label><label>To<input type="date" id="dpTo"></label></div>
+          <div class="dp-err" id="dpErr"></div>
+          <div class="dp-n">Max 90 days</div>
+          <div class="dp-f"><button class="ghost" id="dpCancel">Cancel</button><button class="btn" id="dpApply">Apply</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 0. Setup banner (hidden once setup is complete) -->
+    <div class="setup" id="setupCard"></div>
+
+    <!-- 1. Needs action -->
+    <div class="sl"><h2>Needs your action</h2><span class="live">Live</span></div>
+    <div class="actions" id="actions"></div>
+    <div class="api">/operating/data · /product/low/stock (PageInfo.total) — live, current</div>
+
+    <div class="g" style="margin-top:14px">
+      <div class="card c8 col">
+        <div class="tabs" id="qtabs"></div>
+        <div class="body" id="qbody"></div>
+        <div class="api" id="qapi"></div>
+      </div>
+      <div class="c4" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card wallet">
+          <h3>Balance</h3>
+          <div class="big" id="bal"></div>
+          <div class="rowx"><span>Settlement requested (pending)</span><b id="pend"></b></div>
+          <div class="rowx"><span>Settled this month</span><b id="settled"></b></div>
+          <button class="btn" id="settleBtn">Request settlement</button>
+          <div class="api">/balance/settlement/summary — live</div>
+        </div>
+        <div class="card" style="padding:12px 18px">
+          <h3 style="margin:0 0 2px">Shop reputation</h3>
+          <div class="rp-row"><span class="rp-ic star">★</span><div class="rp-t"><b>Reviews</b><span id="rev7"></span></div><span class="rp-v" id="revTotal"></span></div>
+          <div class="rp-row"><span class="rp-ic heart">♥</span><div class="rp-t"><b>Followers</b><span>Buyers following your shop</span></div><span class="rp-v" id="fans"></span></div>
+          <div class="api">/review/stats · followNum from /index — live</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Performance -->
+    <div class="sl"><h2>Performance</h2><span class="hint" id="perfHint"></span><span class="scope">Follows date filter</span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="api">/index?dateLimit= — live; % = vs previous period of same length</div>
+
+    <div class="g" style="margin-top:14px">
+      <div class="card c8 col">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <h3 style="margin:0">Trend</h3><span class="live" id="trendLive"></span>
+          <div class="chips" id="metricChips" style="margin-left:auto"></div>
+        </div>
+        <div class="body" id="trend"></div>
+        <div class="api">/trend?dateLimit= — today = 2-hour buckets (live); past days = nightly data</div>
+      </div>
+      <div class="card c4 col">
+        <h3>Order status</h3><div class="sub">Orders placed in this period, by current status</div>
+        <div class="body" id="status"></div>
+        <div class="refund"><div>Refunds<br><span style="color:#888;font-size:12px" id="refundN"></span></div><div style="text-align:right"><b id="refundAmt"></b><br><span style="font-size:12px;color:#888" id="refundRate"></span></div></div>
+        <div class="api">/order/status?dateLimit=</div>
+      </div>
+    </div>
+
+    <!-- 3. Products -->
+    <div class="sl"><h2>What's selling</h2><span class="scope">Follows date filter</span></div>
+    <div class="g">
+      <div class="card c4 col">
+        <div style="display:flex;align-items:center"><h3 style="margin:0">Top selling</h3>
+          <div class="chips" id="sellSort" style="margin-left:auto"><button class="on" data-k="salesAmount">Amount</button><button data-k="salesNum">Qty</button></div></div>
+        <div class="sub" style="margin-top:4px">After refunds · top 5</div>
+        <div class="api">/product/pay/ranking?dateLimit=&sortKey= — backend returns up to 20; frontend shows first 5, no pagination</div>
+        <div class="body" id="topSelling"></div>
+      </div>
+      <div class="card c4 col"><h3>Most viewed</h3><div class="sub">Product page views · top 5</div>
+        <div class="api">/product/pageview/ranking?dateLimit= — backend returns up to 20; frontend shows first 5, no pagination</div>
+        <div class="body" id="mostViewed"></div></div>
+      <div class="card c4 col"><h3>Sales by category</h3><div class="sub">GMV per product category</div>
+        <div class="api">/product/pay/ranking/category?dateLimit= — returns ALL categories (no limit); frontend pagination, 5 per page</div>
+        <div class="body" id="cats"></div><div class="pager" id="catsPg"></div></div>
+    </div>
+
+    <!-- 4. Health & marketing -->
+    <div class="sl"><h2>Product health & marketing</h2><span class="scope">Follows date filter</span></div>
+    <div class="g">
+      <div class="card c4 col"><h3>Best return on cost</h3><div class="sub">ROI = (revenue − cost) ÷ cost · top 5</div>
+        <div class="api">/product/top/roi?dateLimit=&limit=5 — no pagination</div>
+        <div class="body" id="roi"></div></div>
+      <div class="card c4 col"><h3><span class="status-ic critical">⚠ Losing money</span></h3><div class="sub">Revenue lower than product cost · loss shown in red</div>
+        <div class="api">/product/not/earning?dateLimit=&page=&limit=5 — backend pagination (uses PageInfo.total)</div>
+        <div class="body" id="loss"></div><div class="pager" id="lossPg"></div></div>
+      <div class="card c4 col"><h3>Coupons</h3><div class="sub">Claimed in this period · used / unused / expired</div>
+        <div class="api">/coupon/status?dateLimit= — returns ALL coupons (no limit); frontend pagination, 4 per page</div>
+        <div class="body" id="coupons"></div><div class="pager" id="cpPg"></div></div>
+    </div>
+  </main>
+</div>
+
+<!-- prototype-only: data scenario switcher -->
+<div class="scn" id="scn">
+  <div class="scn-pop">
+    <div class="scn-h">Prototype data</div>
+    <div class="scn-l">Data</div>
+    <div id="scnData"></div>
+    <div class="scn-l">Shop setup</div>
+    <div class="seg" id="scnSetup"><button data-v="0">Not done</button><button data-v="2">2 steps left</button><button data-v="1">Already done</button></div>
+  </div>
+  <button class="scn-btn" id="scnBtn"></button>
+</div>
+
+<script src="common.js"></script>
+<script>
+injectBaseCSS();
+const BASE = structuredClone(DATA);
+const $ = (id) => document.getElementById(id);
+let range = 'today', metric = 'sales', queue = 'ship', sellSort = 'salesAmount';
+let catPage = 1, cpPage = 1, lossPage = 1, scenario = 'normal', setupMode = '0', setupOpen = false; // setupMode: 0 = 1 step left, 2 = 2 steps left, 1 = already done
+const PENDING_DAYS = 3; // pendingThresholdDays from /operating/data (platform config, default 3)
+const TOP_N = 5, QUEUE_N = 5, CAT_SIZE = 5, CP_SIZE = 4, LOSS_SIZE = 5;
+
+/* ================= prototype data scenarios ================= */
+const SCENARIOS = {
+  normal:   { label: 'Normal', hint: 'Typical shop — every list fits, no pagination' },
+  empty:    { label: 'No data', hint: 'Nothing sold, no actions — everything 0' },
+  overflow: { label: 'Overflowing', hint: 'Long lists, long names, big numbers' },
+};
+function buildData(k) {
+  const d = structuredClone(BASE);
+  d.trendScale = 1;
+  d.lowStockTotal = d.lowStock.length;
+  if (k === 'empty') {
+    Object.keys(d.kpi).forEach((r) => { d.kpi[r] = { gmv: 0, gmvPrev: 0, completed: 0, completedPrev: 0, orders: 0, ordersPrev: 0, visitors: 0, visitorsPrev: 0 }; });
+    Object.keys(d.status).forEach((r) => { d.status[r] = { completed: 0, shipping: 0, pending: 0, cancelled: 0, refundOrderNum: 0, refundRate: 0, refundAmount: 0 }; });
+    d.trendScale = 0;
+    d.followers = 0;
+    d.reviews = { totalReviewCount: 0, newReviewsLast7Days: 0 };
+    d.todo = { notShipping: 0, awaitVerification: 0, refunding: 0, onSale: 0, awaitAudit: 0 };
+    d.balance = { balance: 0, pendingSettlement: 0, settledThisMonth: 0 };
+    ['shipQueue', 'refundQueue', 'lowStock', 'topSelling', 'mostViewed', 'categories', 'topRoi', 'notEarning', 'coupons'].forEach((f) => { d[f] = []; });
+    d.lowStockTotal = 0;
+  }
+  if (k === 'overflow') {
+    Object.values(d.kpi).forEach((o) => Object.keys(o).forEach((f) => { o[f] = +(o[f] * 100).toFixed(2); }));
+    Object.values(d.status).forEach((s) => { ['completed', 'shipping', 'pending', 'cancelled', 'refundOrderNum'].forEach((f) => { s[f] *= 40; }); s.refundAmount = +(s.refundAmount * 40).toFixed(2); });
+    d.trendScale = 100;
+    d.followers = 126830;
+    d.reviews = { totalReviewCount: 84215, newReviewsLast7Days: 1702 };
+    d.todo = { notShipping: 312, awaitVerification: 14, refunding: 46, onSale: 1240, awaitAudit: 9 };
+    d.balance = { balance: 532040.4, pendingSettlement: 120000, settledThisMonth: 845000 };
+    d.topSelling.unshift({ proName: 'Batik Kemeja Teratai Lengan Panjang Edisi Raya Premium Cotton', salesNum: 70, salesAmount: 6230.0, swatch: '#1f4e79' });
+    d.topSelling.push(
+      { proName: 'Selendang Sutera Lukis', salesNum: 14, salesAmount: 1120.0, swatch: '#6b4fa0' },
+      { proName: 'Baju Kurung Moden', salesNum: 8, salesAmount: 960.0, swatch: '#a0503a' },
+      { proName: 'Lampu Hias Rotan', salesNum: 5, salesAmount: 380.0, swatch: '#8a7a55' });
+    d.mostViewed.push({ proName: 'Beg Tangan Batik', pageView: 860 }, { proName: 'Baju Kurung Moden', pageView: 640 }, { proName: 'Lampu Hias Rotan', pageView: 410 });
+    d.categories.push(
+      { categoryName: "Women's Wear", salesAmount: 590.0 }, { categoryName: 'Kids', salesAmount: 455.0 },
+      { categoryName: 'Songket', salesAmount: 390.0 }, { categoryName: 'Prayer Wear & Telekung Collection', salesAmount: 310.0 },
+      { categoryName: 'Accessories', salesAmount: 240.0 }, { categoryName: 'Gift Sets', salesAmount: 160.0 });
+    d.topRoi.push({ productName: 'Selendang Sutera Lukis', revenue: 1120.0, cost: 760.0, roi: 0.474 }, { productName: 'Baju Kurung Moden', revenue: 960.0, cost: 690.0, roi: 0.391 });
+    d.notEarning = [
+      ['Kain Pasang Songket', 2430, 2790], ['Lampu Hias Rotan', 380, 515], ['Baju Kurung Moden', 960, 1080],
+      ['Sampin Songket Emas Tenunan Tangan Terengganu', 450, 560], ['Kipas Batik Lipat', 120, 210], ['Bantal Batik Set', 280, 352],
+      ['Tikar Mengkuang', 150, 214], ['Dompet Batik Mini', 96, 150], ['Selipar Manik', 75, 118],
+      ['Pelikat Tenun', 210, 248], ['Tali Leher Batik', 64, 90], ['Rantai Kunci Wau', 18, 30],
+    ].map(([productName, revenue, cost]) => ({ productName, revenue, cost, profit: revenue - cost }));
+    d.coupons.push(
+      { couponName: 'Year-end mega sale RM50 off min. spend RM300 (members only)', totalAssigned: 1800, totalUsed: 640, totalUnused: 1020, totalLapsed: 140 },
+      { couponName: 'Free gift RM150+', totalAssigned: 80, totalUsed: 22, totalUnused: 50, totalLapsed: 8 },
+      { couponName: '11.11 RM20 off', totalAssigned: 510, totalUsed: 302, totalUnused: 0, totalLapsed: 208 },
+      { couponName: 'Weekend 10% off', totalAssigned: 140, totalUsed: 38, totalUnused: 91, totalLapsed: 11 },
+      { couponName: 'Songket RM30 off', totalAssigned: 45, totalUsed: 6, totalUnused: 37, totalLapsed: 2 },
+      { couponName: 'Repeat buyer RM8', totalAssigned: 120, totalUsed: 54, totalUnused: 60, totalLapsed: 6 },
+      { couponName: 'Live sale RM12', totalAssigned: 66, totalUsed: 31, totalUnused: 29, totalLapsed: 6 });
+    d.refundQueue.push(
+      { orderNo: 'OD20261202140011', createTime: '03 Dec 11:20', amount: 129.0, buyerName: 'Rina S.' },
+      { orderNo: 'OD20261202183356', createTime: '03 Dec 12:05', amount: 65.0, buyerName: 'Arif K.' },
+      { orderNo: 'OD20261203091244', createTime: '03 Dec 13:41', amount: 238.0, buyerName: 'Chloe W.' });
+    d.lowStock.push(
+      { productName: 'Beg Tangan Batik', sku: 'Black', stock: 0, threshold: 10 },
+      { productName: 'Selendang Sutera Lukis', sku: 'Green', stock: 6, threshold: 10 },
+      { productName: 'Baju Kurung Moden', sku: 'Pink / S', stock: 9, threshold: 10 });
+    d.lowStockTotal = 23;
+  }
+  if (setupMode === '1') d.checklist.forEach((c) => { c.done = true; });
+  if (setupMode === '2') d.checklist.find((c) => c.key === 'firstProductComplete').done = false;
+  return d;
+}
+function applyScenario() {
+  const d = buildData(scenario);
+  Object.keys(d).forEach((key) => { DATA[key] = d[key]; });
+  catPage = cpPage = lossPage = 1;
+  renderScn(); renderActions(); renderQueue(); renderSide(); renderRanged();
+}
+function renderScn() {
+  $('scnData').innerHTML = Object.entries(SCENARIOS).map(([k, s]) => `<button class="scn-opt ${k === scenario ? 'on' : ''}" data-k="${k}"><b>${s.label}</b><span>${s.hint}</span></button>`).join('');
+  $('scnData').querySelectorAll('button').forEach((b) => b.onclick = () => { scenario = b.dataset.k; applyScenario(); });
+  $('scnSetup').querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.v === setupMode); b.onclick = () => { setupMode = b.dataset.v; applyScenario(); }; });
+  $('scnBtn').textContent = `⚙ Data: ${SCENARIOS[scenario].label} · Setup ${{ '0': '1 step left', '2': '2 steps left', '1': 'already done' }[setupMode]}`;
+}
+$('scnBtn').onclick = (e) => { e.stopPropagation(); $('scn').classList.toggle('open'); };
+$('scn').addEventListener('click', (e) => e.stopPropagation());
+document.addEventListener('click', () => $('scn').classList.remove('open'));
+
+/* ================= helpers ================= */
+const emptyHTML = (title, text, opt = {}) => `<div class="empty ${opt.good ? 'good' : ''}"><div class="em-ic">${opt.good ? '✓' : '–'}</div><b>${title}</b><span>${text}</span>${opt.link ? `<a class="more">${opt.link}</a>` : ''}</div>`;
+function pager(el, total, page, size, onGo) {
+  const pages = Math.ceil(total / size);
+  if (pages <= 1) { el.innerHTML = ''; return; } // only when a next page is needed
+  const from = (page - 1) * size + 1, to = Math.min(page * size, total);
+  el.innerHTML = `<span class="pg-info">${from}–${to} of ${total}</span><button ${page === 1 ? 'disabled' : ''} data-p="${page - 1}">‹</button>`
+    + Array.from({ length: pages }, (_, i) => `<button class="${i + 1 === page ? 'on' : ''}" data-p="${i + 1}">${i + 1}</button>`).join('')
+    + `<button ${page === pages ? 'disabled' : ''} data-p="${page + 1}">›</button>`;
+  el.querySelectorAll('button:not([disabled])').forEach((b) => b.onclick = () => onGo(+b.dataset.p));
+}
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._h); toast._h = setTimeout(() => t.classList.remove('on'), 1600);
+}
+const muted = (t) => `<span style="color:#888">${t}</span>`;
+
+/* ================= static chrome ================= */
+$('shopName').textContent = DATA.shop.name;
+$('hello').textContent = `Good afternoon, ${DATA.shop.owner}`;
+bindApiToggle($('apiBtn'));
+const rangeEl = $('range');
+rangeEl.innerHTML = Object.values(RANGES).map((r) => `<button data-k="${r.key}">${r.label}</button>`).join('') + '<button class="cus" data-k="custom" id="cusBtn">Custom</button>';
+rangeEl.querySelectorAll('button[data-k]').forEach((b) => b.onclick = (e) => {
+  if (b.dataset.k === 'custom') { e.stopPropagation(); openDp(); return; }
+  range = b.dataset.k; catPage = cpPage = lossPage = 1; $('dp').classList.remove('open'); renderRanged();
+});
+
+/* ---- custom date range (prototype "today" = 3 Dec 2026) ---- */
+const TODAY = new Date(2026, 11, 3);
+const MAX_DAYS = 90;
+let custom = null; // { start, end, days, includesToday }
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseIso = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dayDiff = (a, b) => Math.round((b - a) / 86400000);
+function fmtSpan(a, b) {
+  const da = `${a.getDate()} ${MON[a.getMonth()]}`, db = `${b.getDate()} ${MON[b.getMonth()]}`;
+  if (a.getFullYear() !== b.getFullYear()) return `${da} ${a.getFullYear()} – ${db} ${b.getFullYear()}`;
+  return iso(a) === iso(b) ? `${db} ${b.getFullYear()}` : `${da} – ${db} ${b.getFullYear()}`;
+}
+function openDp() {
+  const dp = $('dp');
+  if (dp.classList.contains('open')) { dp.classList.remove('open'); return; }
+  $('dpFrom').max = $('dpTo').max = iso(TODAY);
+  $('dpFrom').value = iso(custom ? custom.start : new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)); // default: this month
+  $('dpTo').value = iso(custom ? custom.end : TODAY);
+  $('dpErr').textContent = '';
+  dp.classList.add('open');
+}
+['dpFrom', 'dpTo'].forEach((id) => $(id).addEventListener('input', () => { $('dpErr').textContent = ''; }));
+$('dp').addEventListener('click', (e) => e.stopPropagation());
+document.addEventListener('click', () => $('dp').classList.remove('open'));
+$('dpCancel').onclick = () => $('dp').classList.remove('open');
+$('dpApply').onclick = () => {
+  const f = $('dpFrom').value, t = $('dpTo').value;
+  if (!f || !t) { $('dpErr').textContent = 'Pick both dates.'; return; }
+  const a = parseIso(f), z = parseIso(t);
+  if (z < a) { $('dpErr').textContent = '"To" must be on or after "From".'; return; }
+  if (z > TODAY) { $('dpErr').textContent = 'Future dates are not allowed.'; return; }
+  const days = dayDiff(a, z) + 1;
+  if (days > MAX_DAYS) { $('dpErr').textContent = `Pick ${MAX_DAYS} days or fewer (you picked ${days}).`; return; }
+  custom = { start: a, end: z, days, includesToday: iso(z) === iso(TODAY) };
+  const ps = addDays(a, -days), pe = addDays(a, -1);
+  RANGES.custom = { key: 'custom', label: fmtSpan(a, z), cmp: `vs ${fmtSpan(ps, pe)}` };
+  RANGE_SCALE.custom = days / 30;
+  range = 'custom'; catPage = cpPage = lossPage = 1;
+  $('dp').classList.remove('open');
+  renderRanged();
+};
+// custom range numbers: derived from the 30-day dummy figures, scaled by number of days
+function ensureCustom() {
+  const f = custom.days / 30, k = DATA.kpi.lately30, st = DATA.status.lately30;
+  const m = (v) => +(v * f).toFixed(2), n = (v) => Math.round(v * f);
+  DATA.kpi.custom = { gmv: m(k.gmv), gmvPrev: m(k.gmvPrev * 0.97), completed: m(k.completed), completedPrev: m(k.completedPrev * 1.02),
+    orders: n(k.orders), ordersPrev: n(k.ordersPrev * 0.96), visitors: n(k.visitors), visitorsPrev: n(k.visitorsPrev * 1.01) };
+  DATA.status.custom = { completed: n(st.completed), shipping: n(st.shipping * 0.6), pending: n(st.pending * 0.4),
+    cancelled: n(st.cancelled), refundOrderNum: n(st.refundOrderNum), refundRate: st.refundRate, refundAmount: m(st.refundAmount) };
+}
+function buildCustomTrend() {
+  const r = rng(40 + custom.days), pts = [];
+  for (let d = new Date(custom.start); d <= custom.end; d = addDays(d, 1)) {
+    const wk = [0.8, 0.9, 1.0, 1.0, 1.1, 1.4, 1.3][d.getDay()];
+    const visitors = Math.round((320 + r() * 140) * wk);
+    const orders = Math.round(visitors * (0.045 + r() * 0.025));
+    const sales = orders * (48 + r() * 18), cost = sales * (0.55 + r() * 0.12);
+    pts.push({ date: `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, sales, orders, visitors, conversion: orders / visitors, roi: (sales - cost) / cost });
+  }
+  return pts;
+}
+const chips = $('metricChips');
+chips.innerHTML = Object.entries(METRICS).map(([k, m]) => `<button data-k="${k}">${m.label}</button>`).join('');
+chips.querySelectorAll('button').forEach((b) => b.onclick = () => { metric = b.dataset.k; renderTrend(); });
+document.querySelectorAll('#sellSort button').forEach((b) => b.onclick = () => { sellSort = b.dataset.k; document.querySelectorAll('#sellSort button').forEach((x) => x.classList.toggle('on', x === b)); renderSelling(); });
+
+/* ================= needs action ================= */
+function renderActions() {
+  const T = DATA.todo;
+  const shipOver = DATA.shipQueue.filter((o) => o.overdue).length, refOver = DATA.refundQueue.filter((o) => o.overdue).length;
+  const ACTS = [
+    { k: 'ship', to: 'Orders › To ship', n: T.notShipping, t: 'Orders to ship', s: !T.notShipping ? muted('All caught up') : shipOver ? `<span class="status-ic critical">● ${shipOver} waiting over ${PENDING_DAYS} days</span>` : muted(`All within ${PENDING_DAYS} days`) },
+    { k: 'refund', to: 'Orders › Refunds › Pending review', n: T.refunding, t: 'Refund requests', s: !T.refunding ? muted('All caught up') : refOver ? `<span class="status-ic critical">● ${refOver} waiting over ${PENDING_DAYS} days</span>` : muted(`All within ${PENDING_DAYS} days`) },
+    { k: 'stock', to: 'Products › Low stock', n: DATA.lowStockTotal, t: 'Low-stock variants', s: !DATA.lowStockTotal ? muted('Stock looks healthy') : muted('Below stock alert level') },
+    { k: 'verify', to: 'Orders › Awaiting verification', n: T.awaitVerification, t: 'Awaiting pickup verification', s: muted('Self-pickup orders') },
+    { k: 'audit', to: 'Products › In review', n: T.awaitAudit, t: 'Products in review', s: muted(`${fmtInt(T.onSale)} product${T.onSale === 1 ? '' : 's'} on sale`) },
+  ];
+  // tiles are plain links to their pages; they do NOT change the list card below
+  $('actions').innerHTML = ACTS.map((a) => `<a class="act ${a.n ? '' : 'zero'}" href="#" data-to="${a.to}" title="Go to ${a.to}"><span class="go">›</span><div class="n">${fmtInt(a.n)}</div><div class="t">${a.t}</div><div class="s">${a.s}</div></a>`).join('');
+  document.querySelectorAll('.act').forEach((el) => el.onclick = (e) => { e.preventDefault(); toast(`Prototype: would open ${el.dataset.to}`); });
+}
+
+function renderQueue() {
+  const tabs = [['ship', 'To ship', DATA.todo.notShipping], ['refund', 'Refund requests', DATA.todo.refunding], ['stock', 'Low stock', DATA.lowStockTotal]];
+  $('qtabs').innerHTML = tabs.map((t) => `<button class="${t[0] === queue ? 'on' : ''}" data-k="${t[0]}">${t[1]}<span class="cnt ${t[2] ? '' : 'zero'}">${fmtInt(t[2])}</span></button>`).join('');
+  document.querySelectorAll('#qtabs button').forEach((b) => b.onclick = () => { queue = b.dataset.k; renderQueue(); });
+  const q = $('qbody'), api = $('qapi');
+  const VIEW_ALL_TO = { ship: 'Orders › Unshipped tab (/order/list?status=notShipped)', refund: 'Refunds page, pending review', stock: 'Products page, low stock' };
+  const viewAll = (n, what) => n > QUEUE_N ? `<a class="more go-row" data-to="${VIEW_ALL_TO[queue]}">View all ${fmtInt(n)} ${what} →</a>` : '';
+  if (queue === 'ship') {
+    q.innerHTML = !DATA.shipQueue.length ? emptyHTML('No orders to ship', 'New paid orders will show up here.', { good: true })
+      : `<table><tr><th>Order no.</th><th>Placed</th><th>Buyer</th><th class="r">Product total</th><th></th></tr>${DATA.shipQueue.slice(0, QUEUE_N).map((o) => `<tr><td>${o.orderNo}</td><td>${o.createTime} ${o.overdue ? '<span class="status-ic critical">● overdue</span>' : ''}</td><td>${o.buyerName}</td><td class="r">${fmtRM(o.amount)}</td><td class="r"><button class="btn out go-row" data-to="Orders, searched by order no. ${o.orderNo}">View order</button></td></tr>`).join('')}</table>${viewAll(DATA.todo.notShipping, 'orders to ship')}`;
+    q.querySelectorAll('.go-row').forEach((b) => b.onclick = () => toast(`Prototype: would open ${b.dataset.to}`));
+    api.textContent = '/order/pending/shipment?page=1&limit=5 — oldest first; "View all" only when count > 5';
+  } else if (queue === 'refund') {
+    q.innerHTML = !DATA.refundQueue.length ? emptyHTML('No refund requests', 'You\'re all caught up.', { good: true })
+      : `<table><tr><th>Order no.</th><th>Requested</th><th>Buyer</th><th class="r">Refund</th><th></th></tr>${DATA.refundQueue.slice(0, QUEUE_N).map((o) => `<tr><td>${o.orderNo}</td><td>${o.createTime} ${o.overdue ? '<span class="status-ic critical">● overdue</span>' : ''}</td><td>${o.buyerName}</td><td class="r">${fmtRM(o.amount)}</td><td class="r"><button class="btn out go-row" data-to="Refunds, searched by order no. ${o.orderNo}">View refund</button></td></tr>`).join('')}</table>${viewAll(DATA.todo.refunding, 'refund requests')}`;
+    q.querySelectorAll('.go-row').forEach((b) => b.onclick = () => toast(`Prototype: would open ${b.dataset.to}`));
+    api.textContent = '/order/pending/refund?page=1&limit=5 — oldest first; "View all" only when count > 5';
+  } else {
+    q.innerHTML = !DATA.lowStock.length ? emptyHTML('Stock looks healthy', 'No variant is below its stock alert level.', { good: true })
+      : `<table><tr><th>Product</th><th>Variant</th><th class="r">Stock</th><th class="r">Alert at</th><th></th></tr>${DATA.lowStock.slice(0, QUEUE_N).map((p) => `<tr><td>${p.productName}</td><td>${p.sku}</td><td class="r">${p.stock === 0 ? '<span class="status-ic critical">● Sold out</span>' : p.stock}</td><td class="r">&lt; ${p.threshold}</td><td class="r"><button class="btn out go-row" data-to="Products, searched by &quot;${p.productName}&quot;">View product</button></td></tr>`).join('')}</table>${viewAll(DATA.lowStockTotal, 'low-stock variants')}`;
+    q.querySelectorAll('.go-row').forEach((b) => b.onclick = () => toast(`Prototype: would open ${b.dataset.to}`));
+    api.textContent = '/product/low/stock?page=1&limit=5 — per variant (fix J); count = PageInfo.total';
+  }
+}
+
+/* ================= wallet / setup / reputation ================= */
+function renderSide() {
+  $('bal').textContent = fmtRM(DATA.balance.balance);
+  $('pend').textContent = fmtRM(DATA.balance.pendingSettlement);
+  $('settled').textContent = fmtRM(DATA.balance.settledThisMonth);
+  $('settleBtn').disabled = !DATA.balance.balance;
+  $('settleBtn').title = DATA.balance.balance ? '' : 'Nothing to settle yet';
+  const done = DATA.checklist.filter((c) => c.done).length, all = done === DATA.checklist.length;
+  $('setupCard').style.display = all ? 'none' : '';
+  if (!all) renderSetup(done);
+  $('revTotal').textContent = fmtInt(DATA.reviews.totalReviewCount);
+  const n7 = DATA.reviews.newReviewsLast7Days;
+  $('rev7').className = n7 ? 'up' : '';
+  $('rev7').textContent = !DATA.reviews.totalReviewCount ? 'No reviews yet' : n7 ? `+${fmtInt(n7)} new in last 7 days` : 'No new reviews in last 7 days';
+  $('fans').textContent = fmtInt(DATA.followers);
+}
+
+const SETUP = {
+  shopProfileComplete:            { icon: '🏪', cta: 'Add shop name & logo', why: 'Buyers see these on your shop page.' },
+  shippingTemplateComplete:       { icon: '📦', cta: 'Create shipping template', why: 'Shipping rules used by your products.' },
+  defaultShippingAddressComplete: { icon: '📍', cta: 'Set default address', why: 'The address your parcels are sent from.' },
+  firstProductComplete:           { icon: '🛍', cta: 'Add a product', why: 'Put your first product on sale.' },
+};
+function renderSetup(done) {
+  const list = DATA.checklist, total = list.length, left = total - done;
+  const next = list.find((c) => !c.done);
+  $('setupCard').innerHTML = `<div class="su">
+      <div class="su-row"><span class="bi">!</span>
+        <span class="bt"><b>Finish setting up your shop — ${left} step${left === 1 ? '' : 's'} left:</b> ${list.filter((c) => !c.done).map((c) => c.label).join(', ')}</span>
+        <span class="dots">${list.map((c) => `<i class="${c.done ? 'on' : ''}"></i>`).join('')}</span><span class="cnt">${done}/${total}</span>
+        <button class="tg" id="setupTg">${setupOpen ? 'Hide steps ▴' : 'Show all steps ▾'}</button>
+        <button class="cta go-setup" data-k="${next.key}">${SETUP[next.key].cta} →</button></div>
+      ${setupOpen ? `<div class="su-all">${list.map((c, i) => `<div class="su-it ${c.done ? 'done' : ''}"><i>${c.done ? '✓' : i + 1}</i><div><b>${c.label}</b><span>${SETUP[c.key].why}</span></div>${c.done ? '<span class="ok">Done</span>' : `<a class="go-setup" data-k="${c.key}">${SETUP[c.key].cta} →</a>`}</div>`).join('')}</div>` : ''}
+    </div>
+    <div class="api">/setup/checklist — whole banner hidden once allCompleted = true</div>`;
+  $('setupTg').onclick = () => { setupOpen = !setupOpen; renderSetup(done); };
+  $('setupCard').querySelectorAll('.go-setup').forEach((b) => b.onclick = () => toast(`Prototype: would open the page to ${SETUP[b.dataset.k].cta.toLowerCase()}`));
+}
+
+/* ================= date-filtered blocks ================= */
+let trendPts;
+function trendFor(r) {
+  const s = DATA.trendScale;
+  return (r === 'custom' ? buildCustomTrend() : buildTrend(r)).map((p) => {
+    const o = { ...p, sales: p.sales * s, orders: Math.round(p.orders * s), visitors: Math.round(p.visitors * s) };
+    o.conversion = o.visitors ? o.orders / o.visitors : 0;
+    if (!o.sales) o.roi = 0;
+    return o;
+  });
+}
+const trendEmpty = () => trendPts.every((p) => !p.sales && !p.orders && !p.visitors);
+function renderTrend() {
+  chips.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === metric));
+  $('trendLive').textContent = range === 'today' ? 'Live · 2-hour steps' : range === 'custom' && !custom.includesToday ? 'Updated nightly' : 'Today live · past days updated nightly';
+  if (trendEmpty()) { $('trend').innerHTML = emptyHTML('No data for this period', 'The chart fills in as visits and orders come in.'); return; }
+  lineChart($('trend'), trendPts, metric, { height: 250 });
+}
+function renderSelling() {
+  if (!DATA.topSelling.length) { $('topSelling').innerHTML = emptyHTML('No sales in this period', 'Products rank here once they sell.'); return; }
+  const rows = scaledRows(DATA.topSelling, range, ['salesNum', 'salesAmount']).sort((a, b) => b[sellSort] - a[sellSort]).slice(0, TOP_N);
+  barList($('topSelling'), rows, { label: 'proName', value: sellSort, fmt: sellSort === 'salesNum' ? (v) => fmtInt(v) + ' sold' : fmtRM, swatch: true, sub: (r) => sellSort === 'salesNum' ? fmtRM(r.salesAmount) : fmtInt(r.salesNum) + ' sold' });
+}
+function renderCats() {
+  if (!DATA.categories.length) { $('cats').innerHTML = emptyHTML('No sales in this period', 'Categories show once products sell.'); $('catsPg').innerHTML = ''; return; }
+  const all = scaledRows(DATA.categories, range, ['salesAmount']);
+  const start = (catPage - 1) * CAT_SIZE;
+  barList($('cats'), all.slice(start, start + CAT_SIZE), { label: 'categoryName', value: 'salesAmount', fmt: fmtRM, start, max: Math.max(...all.map((r) => r.salesAmount)) });
+  pager($('catsPg'), all.length, catPage, CAT_SIZE, (p) => { catPage = p; renderCats(); });
+}
+function renderLoss() {
+  // simulates backend paging: PageInfo { list, total }
+  const start = (lossPage - 1) * LOSS_SIZE;
+  const pageInfo = { list: DATA.notEarning.slice(start, start + LOSS_SIZE), total: DATA.notEarning.length };
+  $('loss').innerHTML = !pageInfo.total ? emptyHTML('No products losing money', 'Every product that sold earned more than its cost.', { good: true })
+    : pageInfo.list.map((p) => `<div class="ls-row"><div class="ls-top"><span class="ls-name" title="${p.productName}">${p.productName}</span><span class="neg">−${fmtRM(-p.profit)}</span></div><div class="bar-sub">Revenue ${fmtRM(p.revenue)} · Cost ${fmtRM(p.cost)}</div></div>`).join('');
+  pager($('lossPg'), pageInfo.total, lossPage, LOSS_SIZE, (p) => { lossPage = p; renderLoss(); });
+}
+function renderCoupons() {
+  if (!DATA.coupons.length) { $('coupons').innerHTML = emptyHTML('No coupons claimed in this period', 'Coupons help bring buyers back.', { link: 'Create a coupon →' }); $('cpPg').innerHTML = ''; return; }
+  const start = (cpPage - 1) * CP_SIZE;
+  couponBars($('coupons'), DATA.coupons.slice(start, start + CP_SIZE));
+  pager($('cpPg'), DATA.coupons.length, cpPage, CP_SIZE, (p) => { cpPage = p; renderCoupons(); });
+}
+
+function renderRanged() {
+  if (range === 'custom') ensureCustom();
+  rangeEl.querySelectorAll('button[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === range));
+  $('cusBtn').textContent = range === 'custom' ? RANGES.custom.label : 'Custom';
+  const k = DATA.kpi[range];
+  const conv = k.visitors ? k.orders / k.visitors : null, convPrev = k.visitorsPrev ? k.ordersPrev / k.visitorsPrev : null;
+  trendPts = trendFor(range);
+  const noTrend = trendEmpty();
+  const cards = [
+    { l: 'GMV', v: fmtRM(k.gmv), d: deltaHTML(k.gmv, k.gmvPrev, range), info: 'Paid orders, counted when the buyer pays. Excludes shipping. Refunds not deducted.', spark: 'sales' },
+    { l: 'Completed sales', v: fmtRM(k.completed), d: deltaHTML(k.completed, k.completedPrev, range), info: 'Orders completed in this period (no more refund risk). Excludes shipping, minus partial refunds.' },
+    { l: 'Paid orders', v: fmtInt(k.orders), d: deltaHTML(k.orders, k.ordersPrev, range), info: 'Paid orders placed in this period.', spark: 'orders' },
+    { l: 'Shop visitors', v: fmtInt(k.visitors), d: deltaHTML(k.visitors, k.visitorsPrev, range), info: 'Unique visitors to your shop and products.', spark: 'visitors' },
+    { l: 'Conversion', v: conv == null ? '—' : fmtPct(conv, 2), d: deltaHTML(conv, convPrev, range), info: 'Paid orders ÷ visitors (calculated in frontend). "—" when there are no visitors.', spark: 'conversion' },
+  ];
+  $('kpis').innerHTML = cards.map((c, i) => `<div class="kpi"><div class="l">${c.l}<span class="i" title="${c.info}">i</span></div><div class="v ${c.v.length > 12 ? 'sm' : ''}">${c.v}</div>${c.d}<div class="spark" id="sp${i}"></div></div>`).join('');
+  if (!noTrend) cards.forEach((c, i) => { if (c.spark) sparkline($('sp' + i), trendPts, c.spark); });
+  $('perfHint').textContent = RANGES[range].label + (range === 'today' ? ' · live' : range === 'custom' && !custom.includesToday ? '' : ' · includes today');
+  renderTrend();
+  const s = DATA.status[range];
+  const total = s.completed + s.shipping + s.pending + s.cancelled;
+  if (!total) $('status').innerHTML = emptyHTML('No orders in this period', 'Paid orders will be grouped by status here.');
+  else stackedBar($('status'), s);
+  $('refundN').textContent = `${fmtInt(s.refundOrderNum)} order${s.refundOrderNum === 1 ? '' : 's'}`;
+  $('refundAmt').textContent = fmtRM(s.refundAmount);
+  $('refundRate').textContent = total ? `${fmtPct(s.refundRate)} refund rate` : 'No refunds';
+  renderSelling();
+  if (!DATA.mostViewed.length) $('mostViewed').innerHTML = emptyHTML('No product views in this period', 'Views are counted when buyers open a product.');
+  else barList($('mostViewed'), scaledRows(DATA.mostViewed, range, ['pageView']).slice(0, TOP_N), { label: 'proName', value: 'pageView', fmt: (v) => fmtInt(v) + ' views', color: 'var(--series-1)' });
+  renderCats();
+  if (!DATA.topRoi.length) $('roi').innerHTML = emptyHTML('Nothing to rank yet', 'Shows once products with a cost price sell.');
+  else barList($('roi'), DATA.topRoi.slice(0, TOP_N), { label: 'productName', value: 'roi', fmt: (v) => fmtPct(v, 0), sub: (r) => `Revenue ${fmtRM(r.revenue)} · Cost ${fmtRM(r.cost)}` });
+  renderLoss();
+  renderCoupons();
+}
+
+const qs = new URLSearchParams(location.search); // optional: ?data=empty|overflow&setup=1
+if (SCENARIOS[qs.get('data')]) scenario = qs.get('data');
+if (['0', '1', '2'].includes(qs.get('setup'))) setupMode = qs.get('setup');
+setupOpen = qs.get('open') === '1';
+applyScenario();
+// optional: ?from=2026-11-01&to=2026-11-30 applies a custom range; ?dp=1 opens the picker
+if (qs.get('from') && qs.get('to')) { openDp(); $('dpFrom').value = qs.get('from'); $('dpTo').value = qs.get('to'); $('dpApply').click(); }
+if (qs.get('dp') === '1') openDp();
+window.addEventListener('resize', () => renderRanged());
+</script>
+</body>
+</html>

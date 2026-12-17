@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer Balance Redesign</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+/*
+  Page: /users/user_balance (view/mer-pc/pages/users/user_balance.vue)
+  Same theme as buyer-order-list-redesign.html / buyer-review-list-redesign.html
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --green:#00A870;--green-soft:#E8F8F2;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block;flex-shrink:0}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+.num{font-family:var(--din);font-variant-numeric:tabular-nums}
+
+/* ---------- Prototype controls ---------- */
+.ctrl{position:sticky;top:0;z-index:10;background:#1F2329;color:#fff}
+.ctrl .wrap{display:flex;align-items:center;gap:24px;height:56px;flex-wrap:wrap}
+.ctrl h1{font-family:var(--sans-m);font-size:15px;font-weight:500;margin-right:auto}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.1)}
+.seg button{height:28px;padding:0 14px;border-radius:999px;font-size:12px;color:rgba(255,255,255,.7)}
+.seg button.on{background:#fff;color:var(--text)}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.8);cursor:pointer}
+
+/* ---------- Copy table ---------- */
+.section{margin:32px auto}
+.section h2{font-family:var(--sans-m);font-size:18px;font-weight:500;margin-bottom:4px}
+.section .lead{color:var(--text-3);font-size:12px;margin-bottom:16px}
+table.copy{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:12px;overflow:hidden;font-size:13px}
+.copy th,.copy td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.copy th{background:#FAFAFB;font-family:var(--sans-m);font-weight:500;color:var(--text-2);font-size:12px}
+.copy tr:last-child td{border-bottom:0}
+.copy .key{font-family:Consolas,monospace;font-size:12px;color:var(--text-3)}
+.copy .old{color:var(--text-3);text-decoration:line-through;text-decoration-color:rgba(233,51,35,.5)}
+.copy .new{font-family:var(--sans-m);color:var(--text)}
+.copy .why{color:var(--text-2);font-size:12px}
+.copy .miss{color:var(--brand);text-decoration:none}
+.notes{margin-top:12px;padding:14px 18px;border-radius:12px;background:#fff;font-size:12px;color:var(--text-2)}
+.notes li{margin-left:16px;line-height:1.8}
+
+/* ---------- Account centre shell ---------- */
+.shell{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.side{background:#fff;border-radius:12px;padding:16px 0}
+.side div{padding:8px 24px;color:var(--text-2);font-size:13px}
+.side .h{font-family:var(--sans-m);color:var(--text);font-size:14px;margin-top:8px}
+.side .on{color:var(--brand);background:var(--brand-soft);border-right:3px solid var(--brand)}
+.main{min-width:0}
+.opt-tag{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:var(--text-3)}
+.opt-tag b{height:22px;padding:0 10px;border-radius:999px;background:var(--text);color:#fff;font-family:var(--sans-m);font-weight:500;line-height:22px}
+
+.list-top{display:flex;align-items:center;justify-content:space-between;height:36px;margin-bottom:16px;padding:0 4px}
+.list-title{font-family:var(--sans-m);font-weight:500;font-size:18px}
+
+/* ---------- Option A: hero card ---------- */
+.hero{position:relative;overflow:hidden;display:flex;align-items:stretch;border-radius:16px;padding:28px 32px;color:#fff;
+  background:linear-gradient(120deg,#E93323 0%,#F25A3C 60%,#FF7F50 100%)}
+.hero::after{content:'';position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .bal{flex:1}
+.hero .lbl{font-size:13px;opacity:.85;display:flex;align-items:center;gap:6px}
+.hero .amt{margin-top:8px;display:flex;align-items:baseline;gap:6px}
+.hero .amt small{font-family:var(--sans-m);font-size:18px}
+.hero .amt span{font-size:40px;line-height:1}
+.hero .stats{display:flex;gap:0;align-items:center;position:relative;z-index:1}
+.hero .stat{padding:0 28px;min-width:170px}
+.hero .stat + .stat{border-left:1px solid rgba(255,255,255,.25)}
+.hero .stat .v{margin-top:6px;font-size:22px}
+.hero .stat .v small{font-family:var(--sans-m);font-size:13px;margin-right:3px;opacity:.9}
+
+.chips{display:flex;gap:8px;margin:24px 0 16px;padding:0 4px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 16px;border-radius:999px;background:#fff;color:var(--text-2);font-size:13px;cursor:pointer;transition:background .15s,color .15s}
+.chip:hover{color:var(--text)}
+.chip.on{background:var(--text);color:#fff}
+.tip{position:relative;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:currentColor;opacity:.4;cursor:help}
+.tip::before{content:'?';color:#fff;font-size:10px;line-height:1;font-family:var(--sans-m)}
+.chip.on .tip::before{color:var(--text)}
+.chip .tip:hover{opacity:.8}
+.tip-pop{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:260px;padding:10px 12px;border-radius:8px;background:#fff;color:var(--text-2);font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(31,35,41,.14);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;text-align:left}
+.tip:hover .tip-pop{opacity:1}
+
+.tx-card{background:#fff;border-radius:12px;padding:4px 24px}
+.month{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px;font-size:12px;color:var(--text-3)}
+.month b{font-family:var(--sans-m);font-weight:500;color:var(--text);font-size:13px}
+.tx{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.month + .tx{border-top:0}
+.ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.ico.in{background:var(--green-soft);color:var(--green)}
+.ico.out{background:var(--bg);color:var(--text-2)}
+.tx .info{flex:1;min-width:0}
+.tx .ttl{font-family:var(--sans-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .sub{margin-top:2px;font-size:12px;color:var(--text-3)}
+.tx .right{text-align:right}
+.tx .amt{font-size:16px}
+.tx .amt.in{color:var(--green)}
+.tx .amt.out{color:var(--text)}
+.tx .after{margin-top:2px;font-size:12px;color:var(--text-3)}
+
+/* ---------- Option B: stat tiles + table ---------- */
+.tiles{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+.tile{background:#fff;border-radius:12px;padding:20px 24px}
+.tile .lbl{font-size:13px;color:var(--text-2);display:flex;align-items:center;gap:8px}
+.tile .lbl i{width:8px;height:8px;border-radius:50%}
+.tile .v{margin-top:10px;font-size:26px;line-height:1.1}
+.tile .v small{font-family:var(--sans-m);font-size:14px;margin-right:4px;color:var(--text-2)}
+.tile.main-t{background:var(--brand-soft)}
+.tile.main-t .v{color:var(--brand);font-size:32px}
+.tile.main-t .v small{color:var(--brand)}
+/* D: 可用余额卡片用 A 的红色渐变 + 白字 */
+.opt[data-opt="D"] .tile.main-t{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,#E93323 0%,#F25A3C 60%,#FF7F50 100%)}
+.opt[data-opt="D"] .tile.main-t::after{content:'';position:absolute;right:-50px;top:-70px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+.opt[data-opt="D"] .tile.main-t .lbl{color:#fff;opacity:.85}
+.opt[data-opt="D"] .tile.main-t .v,
+.opt[data-opt="D"] .tile.main-t .v small{color:#fff}
+.tile .hint{margin-top:6px;font-size:12px;color:var(--text-3)}
+
+.tabs{display:flex;gap:32px;margin:24px 0 0;padding:0 24px;background:#fff;border-radius:12px 12px 0 0;border-bottom:1px solid var(--line)}
+.tab{position:relative;display:flex;align-items:center;gap:4px;height:52px;color:var(--text-2);cursor:pointer}
+.tab.on{color:var(--brand);font-family:var(--sans-m)}
+.tab.on::after{content:'';position:absolute;left:50%;bottom:-1px;width:24px;height:2px;margin-left:-12px;border-radius:2px;background:var(--brand)}
+.tab .tip{opacity:.35}
+.tbl{background:#fff;border-radius:0 0 12px 12px;padding:0 24px 8px}
+.tbl-h,.tbl-r{display:grid;grid-template-columns:1fr 180px 150px 150px;gap:16px;align-items:center}
+.tbl-h{height:40px;font-size:12px;color:var(--text-3);border-bottom:1px solid var(--line)}
+.tbl-r{min-height:60px;border-bottom:1px solid var(--line)}
+.tbl-r:last-child{border-bottom:0}
+.tbl-h .r,.tbl-r .r{text-align:right}
+.tbl-r .d{color:var(--text-3);font-size:13px}
+.tbl-r .ttl{font-family:var(--sans-m)}
+.tbl-r .amt.in{color:var(--green)}
+.tbl-r .amt{font-size:15px}
+.tbl-r .bal{color:var(--text-2);font-size:14px}
+
+/* ---------- Option C: compact summary bar ---------- */
+.bar{display:flex;align-items:center;background:#fff;border-radius:12px;padding:20px 28px}
+.bar .bal{flex:1;display:flex;align-items:center;gap:16px}
+.bar .wallet{width:48px;height:48px;border-radius:14px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
+.bar .lbl{font-size:12px;color:var(--text-3)}
+.bar .v{font-size:28px;line-height:1.2}
+.bar .v small{font-family:var(--sans-m);font-size:14px;margin-right:4px;color:var(--text-2)}
+.bar .mini{display:flex;gap:32px}
+.bar .mini .v{font-size:18px}
+.bar .mini .v small{font-size:12px}
+.bar .mini > div{padding-left:32px;border-left:1px solid var(--line)}
+
+/* ---------- Pager (same as PillPagination) ---------- */
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:30px;padding:0 2px}
+.pager .tot{font-size:12px;color:var(--text-3)}
+.pager .tot b{margin:0 6px;font-family:var(--din);font-size:14px;color:var(--text)}
+.pill{display:flex;align-items:center;gap:2px;height:44px;padding:4px;background:#fff;border-radius:999px}
+.pill span{min-width:36px;height:36px;line-height:36px;padding:0 6px;border-radius:999px;text-align:center;font-family:var(--din);color:var(--text-2)}
+.pill span.on{background:var(--brand-soft);color:var(--brand)}
+.pill span.nav{background:var(--bg)}
+.pill span.nav:first-child{margin-right:6px;opacity:.35}
+.pill span.nav:last-child{margin-left:6px}
+.size{justify-self:end;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px;background:#fff;border-radius:999px;font-size:12px;color:var(--text-3)}
+.size b{font-family:var(--din);font-size:14px;color:var(--text)}
+
+/* ---------- Empty ---------- */
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:72px 0;background:#fff;border-radius:12px;color:var(--text-3)}
+.empty .ill{width:72px;height:72px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--line-2)}
+.empty .t{font-family:var(--sans-m);color:var(--text-2)}
+.empty .s{font-size:12px}
+
+.opt{display:none}
+.opt.on{display:block}
+</style>
+</head>
+<body>
+
+<div class="ctrl">
+  <div class="wrap">
+    <h1>My Balance · redesign</h1>
+    <div class="seg" id="langSeg">
+      <button data-v="en" class="on">English</button>
+      <button data-v="ms">Bahasa Melayu</button>
+    </div>
+    <div class="seg" id="optSeg">
+      <button data-v="A" class="on">A · Hero card</button>
+      <button data-v="B">B · Tiles + table</button>
+      <button data-v="C">C · Compact bar</button>
+      <button data-v="D">D · Tiles + list</button>
+    </div>
+    <label><input type="checkbox" id="emptyChk"> Empty state</label>
+  </div>
+</div>
+
+<!-- ===================== Copy changes ===================== -->
+<div class="wrap section">
+  <h2>Wording changes (English · Malay)</h2>
+  <p class="lead">中文 / 繁中 不改. Keys in <i>view/mer-pc/lang/*.js</i>, section <i>common</i> unless noted.</p>
+  <table class="copy">
+    <thead>
+      <tr><th>Key</th><th>EN now</th><th>EN new</th><th>BM now</th><th>BM new</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="key">nav.我的余额 (title)</td><td>My Balance</td><td class="new">My Balance</td><td>Baki Saya</td><td class="new">Baki Saya</td><td class="why">OK, keep</td></tr>
+      <tr><td class="key">accountBalance</td><td class="old">Account Balance(RM)</td><td class="new">Available balance</td><td class="old">Baki Akaun(RM)</td><td class="new">Baki tersedia</td><td class="why">"Available" says it can be spent now; RM goes in front of the number, not in the label</td></tr>
+      <tr><td class="key">totalRecharge</td><td class="old">Total Recharge(RM)</td><td class="new">Total topped up</td><td class="old">Jumlah Tambah Nilai(RM)</td><td class="new">Jumlah tambah nilai</td><td class="why">"Recharge" is a direct translation of 充值; Malaysians say "top up" (TNG, Grab, prepaid)</td></tr>
+      <tr><td class="key">totalConsumption</td><td class="old">Total Consumption(RM)</td><td class="new">Total spent</td><td class="old">Jumlah Penggunaan(RM)</td><td class="new">Jumlah dibelanjakan</td><td class="why">"Consumption" is a direct translation of 消费; "penggunaan" means usage, not spending</td></tr>
+      <tr><td class="key">balanceUnit</td><td class="old">(RM)</td><td class="new">— (stop using)</td><td class="old">(RM)</td><td class="new">— (stop using)</td><td class="why">Hard-coded RM; use <i>appStore.currency</i> before the amount instead, like the record rows</td></tr>
+      <tr><td class="key">all</td><td>All</td><td class="new">All</td><td>Semua</td><td class="new">Semua</td><td class="why">OK, keep</td></tr>
+      <tr><td class="key">expenditure (tab)</td><td class="old">Expenditure</td><td class="new">Money out</td><td class="old">Perbelanjaan</td><td class="new">Wang keluar</td><td class="why">"Expenditure" is accounting language; in / out reads like a bank or e-wallet app</td></tr>
+      <tr><td class="key">recharge (tab)</td><td class="old">Recharge</td><td class="new">Top-ups</td><td class="old miss">missing key</td><td class="new">Tambah nilai</td><td class="why">Same as above; key is missing in <i>ms.js</i>, so the tab shows the fallback today</td></tr>
+      <tr><td class="key">income (tab)</td><td class="old">Income</td><td class="new">Money in</td><td class="old">Pendapatan</td><td class="new">Wang masuk</td><td class="why">"Income / Pendapatan" sounds like salary or earnings</td></tr>
+      <tr><td class="key">balanceTooltip</td><td class="old">Administrator added balance, user recharge, or commission transfer</td><td class="new">Includes top-ups, credit added by the platform, and referral commission moved to your balance</td><td class="old">Baki ditambah oleh pentadbir, tambah nilai pengguna, atau pemindahan komisen</td><td class="new">Termasuk tambah nilai, kredit yang ditambah oleh platform dan komisen rujukan yang dipindahkan ke baki anda</td><td class="why">Written to the buyer ("your"), not from the admin's view</td></tr>
+      <tr><td class="key">nav.我的余额 (row)</td><td class="old">My Balance 120.00</td><td class="new">Balance RM 120.00</td><td class="old">Baki Saya 120.00</td><td class="new">Baki RM 120.00</td><td class="why">Row shows balance after this transaction; needs its own key, e.g. <i>common.balanceAfter</i></td></tr>
+      <tr><td class="key">noBalanceRecords</td><td class="old">No bill details yet</td><td class="new">No transactions yet</td><td class="old">Tiada butiran bil lagi</td><td class="new">Tiada transaksi lagi</td><td class="why">"Bill" is wrong here; these are wallet transactions</td></tr>
+      <tr><td class="key">pagerTransactions (new)</td><td>—</td><td class="new">transactions</td><td>—</td><td class="new">transaksi</td><td class="why">Unit for the shared pager: "Showing 10 of 37 transactions"</td></tr>
+    </tbody>
+  </table>
+  <ul class="notes">
+    <li>Record titles (e.g. "Order payment") come from the backend <i>remark</i> field, so the frontend can't translate them. Ask the backend to return a type code, or translate on the server side.</li>
+    <li>Month headers in the list assume <i>tableData.list[]</i> is grouped by month (each group has its own <i>list</i>), which matches how the page loops today. Needs a check of the group's date field name.</li>
+    <li>Pager reuses <i>PillPagination</i> (sizes 10 / 20 / 50), same as Orders and Reviews.</li>
+    <li>Alternatives if wanted: "Total reloaded" / "Jumlah topup" (more casual), "Total used" for spent.</li>
+  </ul>
+</div>
+
+<!-- ===================== Page preview ===================== -->
+<div class="wrap section">
+  <div class="shell">
+    <aside class="side">
+      <div class="h">Orders</div>
+      <div>My Orders</div>
+      <div>Returns & Refunds</div>
+      <div>Reviews</div>
+      <div class="h">Account</div>
+      <div class="on" data-t="title"></div>
+      <div>Wishlist</div>
+      <div>Followed Shops</div>
+      <div>Addresses</div>
+    </aside>
+
+    <main class="main">
+      <!-- Option A -->
+      <section class="opt on" data-opt="A">
+        <div class="opt-tag"><b>A</b>Red hero card for the balance, chip filters, transactions grouped by month</div>
+        <div class="list-top"><h1 class="list-title" data-t="title"></h1></div>
+        <div class="hero">
+          <div class="bal">
+            <div class="lbl" data-t="available"></div>
+            <div class="amt"><small>RM</small><span class="num" data-v="now"></span></div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="lbl" data-t="toppedUp"></div><div class="v num"><small>RM</small><span data-v="recharge"></span></div></div>
+            <div class="stat"><div class="lbl" data-t="spent"></div><div class="v num"><small>RM</small><span data-v="spent"></span></div></div>
+          </div>
+        </div>
+        <div class="chips" data-tabs="chip"></div>
+        <div data-list="A"></div>
+      </section>
+
+      <!-- Option B -->
+      <section class="opt" data-opt="B">
+        <div class="opt-tag"><b>B</b>Three stat tiles, underline tabs, table with columns</div>
+        <div class="list-top"><h1 class="list-title" data-t="title"></h1></div>
+        <div class="tiles">
+          <div class="tile main-t"><div class="lbl" data-t="available"></div><div class="v num"><small>RM</small><span data-v="now"></span></div></div>
+          <div class="tile"><div class="lbl"><i style="background:var(--green)"></i><span data-t="toppedUp"></span></div><div class="v num"><small>RM</small><span data-v="recharge"></span></div></div>
+          <div class="tile"><div class="lbl"><i style="background:var(--text-3)"></i><span data-t="spent"></span></div><div class="v num"><small>RM</small><span data-v="spent"></span></div></div>
+        </div>
+        <div class="tabs" data-tabs="tab"></div>
+        <div data-list="B"></div>
+      </section>
+
+      <!-- Option C -->
+      <section class="opt" data-opt="C">
+        <div class="opt-tag"><b>C</b>One white summary bar, chip filters, same list as A</div>
+        <div class="list-top"><h1 class="list-title" data-t="title"></h1></div>
+        <div class="bar">
+          <div class="bal">
+            <div class="wallet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M17 14h.01"/></svg></div>
+            <div><div class="lbl" data-t="available"></div><div class="v num"><small>RM</small><span data-v="now"></span></div></div>
+          </div>
+          <div class="mini">
+            <div><div class="lbl" data-t="toppedUp"></div><div class="v num"><small>RM</small><span data-v="recharge"></span></div></div>
+            <div><div class="lbl" data-t="spent"></div><div class="v num"><small>RM</small><span data-v="spent"></span></div></div>
+          </div>
+        </div>
+        <div class="chips" data-tabs="chip"></div>
+        <div data-list="A"></div>
+      </section>
+
+      <!-- Option D: B 的数字卡片 + C 的筛选和列表 -->
+      <section class="opt" data-opt="D">
+        <div class="opt-tag"><b>D</b>Three stat tiles from B, chip filters and month list from C</div>
+        <div class="list-top"><h1 class="list-title" data-t="title"></h1></div>
+        <div class="tiles">
+          <div class="tile main-t"><div class="lbl" data-t="available"></div><div class="v num"><small>RM</small><span data-v="now"></span></div></div>
+          <div class="tile"><div class="lbl"><i style="background:var(--green)"></i><span data-t="toppedUp"></span></div><div class="v num"><small>RM</small><span data-v="recharge"></span></div></div>
+          <div class="tile"><div class="lbl"><i style="background:var(--text-3)"></i><span data-t="spent"></span></div><div class="v num"><small>RM</small><span data-v="spent"></span></div></div>
+        </div>
+        <div class="chips" data-tabs="chip"></div>
+        <div data-list="A"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const T = {
+  en: {
+    title: 'My Balance', available: 'Available balance', toppedUp: 'Total topped up', spent: 'Total spent',
+    tabs: { all: 'All', expenditure: 'Money out', recharge: 'Top-ups', income: 'Money in' },
+    tip: 'Includes top-ups, credit added by the platform, and referral commission moved to your balance',
+    balanceAfter: 'Balance', empty: 'No transactions yet', emptySub: 'Top-ups, payments and refunds will show here',
+    colDesc: 'Transaction', colDate: 'Date', colAmt: 'Amount', colBal: 'Balance after',
+    showing: (n, t) => `Showing <b>${n}</b> of ${t} transactions`, show: 'Show', per: '/ page',
+    inOut: (i, o) => `In RM ${i} · Out RM ${o}`,
+    months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+  },
+  ms: {
+    title: 'Baki Saya', available: 'Baki tersedia', toppedUp: 'Jumlah tambah nilai', spent: 'Jumlah dibelanjakan',
+    tabs: { all: 'Semua', expenditure: 'Wang keluar', recharge: 'Tambah nilai', income: 'Wang masuk' },
+    tip: 'Termasuk tambah nilai, kredit yang ditambah oleh platform dan komisen rujukan yang dipindahkan ke baki anda',
+    balanceAfter: 'Baki', empty: 'Tiada transaksi lagi', emptySub: 'Tambah nilai, bayaran dan bayaran balik akan dipaparkan di sini',
+    colDesc: 'Transaksi', colDate: 'Tarikh', colAmt: 'Jumlah', colBal: 'Baki selepas',
+    showing: (n, t) => `Memaparkan <b>${n}</b> daripada ${t} transaksi`, show: 'Papar', per: '/ halaman',
+    inOut: (i, o) => `Masuk RM ${i} · Keluar RM ${o}`,
+    months: ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],
+  },
+}
+// remark comes from backend as-is (not translated by frontend)
+const DATA = [
+  { m: 10, y: 2026, rows: [
+    { t: 'Order payment', d: '2026-10-28 14:32', a: 89.90, k: 'expenditure', b: 1240.50 },
+    { t: 'Refund for order', d: '2026-10-21 09:15', a: 45.00, k: 'income', b: 1330.40 },
+    { t: 'Top-up', d: '2026-10-18 20:04', a: 500.00, k: 'recharge', b: 1285.40 },
+    { t: 'Order payment', d: '2026-10-11 11:47', a: 129.00, k: 'expenditure', b: 785.40 },
+  ]},
+  { m: 9, y: 2026, rows: [
+    { t: 'Referral commission to balance', d: '2026-09-30 18:22', a: 32.40, k: 'income', b: 914.40 },
+    { t: 'Order payment', d: '2026-09-17 16:09', a: 218.00, k: 'expenditure', b: 882.00 },
+    { t: 'Top-up', d: '2026-09-02 08:55', a: 1000.00, k: 'recharge', b: 1100.00 },
+  ]},
+]
+const ACC = { now: 1240.50, recharge: 1500.00, spent: 436.90 }
+const fmt = (n) => n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const isIn = (k) => k !== 'expenditure'
+
+let lang = 'en', opt = 'A', tab = 'all', empty = false
+
+const ICON_IN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>'
+const ICON_OUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'
+const ICON_TOP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>'
+
+function groups() {
+  return DATA.map((g) => ({ ...g, rows: g.rows.filter((r) => tab === 'all' || r.k === tab) })).filter((g) => g.rows.length)
+}
+
+function emptyHtml(L) {
+  return `<div class="empty"><div class="ill"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/></svg></div><div class="t">${L.empty}</div><div class="s">${L.emptySub}</div></div>`
+}
+
+function pagerHtml(L, n) {
+  const total = tab === 'all' ? 37 : n
+  const controls = total > 10
+  return `<div class="pager"><span class="tot">${L.showing(n, total)}</span>${controls ? `<div class="pill"><span class="nav">‹</span><span class="on">1</span><span>2</span><span>3</span><span>4</span><span class="nav">›</span></div><div class="size">${L.show}<b>10</b>${L.per} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></div>` : ''}</div>`
+}
+
+function listA(L) {
+  const gs = groups()
+  if (empty || !gs.length) return emptyHtml(L)
+  let n = 0
+  const body = gs.map((g) => {
+    const inSum = g.rows.filter((r) => isIn(r.k)).reduce((s, r) => s + r.a, 0)
+    const outSum = g.rows.filter((r) => !isIn(r.k)).reduce((s, r) => s + r.a, 0)
+    return `<div class="month"><b>${L.months[g.m - 1]} ${g.y}</b><span>${L.inOut(fmt(inSum), fmt(outSum))}</span></div>` +
+      g.rows.map((r) => { n++; const i = isIn(r.k); return `<div class="tx">
+        <div class="ico ${i ? 'in' : 'out'}">${r.k === 'recharge' ? ICON_TOP : i ? ICON_IN : ICON_OUT}</div>
+        <div class="info"><div class="ttl">${r.t}</div><div class="sub">${r.d}</div></div>
+        <div class="right"><div class="amt num ${i ? 'in' : 'out'}">${i ? '+' : '−'}RM ${fmt(r.a)}</div><div class="after">${L.balanceAfter} RM ${fmt(r.b)}</div></div>
+      </div>` }).join('')
+  }).join('')
+  return `<div class="tx-card">${body}</div>` + pagerHtml(L, n)
+}
+
+function listB(L) {
+  const gs = groups()
+  if (empty || !gs.length) return `<div class="tbl" style="padding:0">${emptyHtml(L).replace('class="empty"', 'class="empty" style="border-radius:0 0 12px 12px"')}</div>`
+  const rows = gs.flatMap((g) => g.rows)
+  return `<div class="tbl"><div class="tbl-h"><span>${L.colDesc}</span><span>${L.colDate}</span><span class="r">${L.colAmt}</span><span class="r">${L.colBal}</span></div>` +
+    rows.map((r) => { const i = isIn(r.k); return `<div class="tbl-r"><span class="ttl">${r.t}</span><span class="d">${r.d}</span><span class="r amt num ${i ? 'in' : ''}">${i ? '+' : '−'}RM ${fmt(r.a)}</span><span class="r bal num">RM ${fmt(r.b)}</span></div>` }).join('') +
+    `</div>` + pagerHtml(L, rows.length)
+}
+
+function tabsHtml(L, cls) {
+  return Object.entries(L.tabs).map(([k, v]) =>
+    `<div class="${cls}${tab === k ? ' on' : ''}" data-k="${k}">${v}${k === 'income' ? `<span class="tip"><span class="tip-pop">${L.tip}</span></span>` : ''}</div>`).join('')
+}
+
+function render() {
+  const L = T[lang]
+  document.documentElement.lang = lang
+  document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = L[el.dataset.t]))
+  document.querySelectorAll('[data-v]').forEach((el) => { if (ACC[el.dataset.v] != null) el.textContent = fmt(empty ? 0 : ACC[el.dataset.v]) })
+  document.querySelectorAll('[data-tabs]').forEach((el) => (el.innerHTML = tabsHtml(L, el.dataset.tabs)))
+  document.querySelectorAll('[data-list]').forEach((el) => (el.innerHTML = el.dataset.list === 'B' ? listB(L) : listA(L)))
+  document.querySelectorAll('.opt').forEach((el) => el.classList.toggle('on', el.dataset.opt === opt))
+}
+
+function bindSeg(id, set) {
+  const seg = document.getElementById(id)
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return
+    seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b))
+    set(b.dataset.v); render()
+  })
+}
+bindSeg('langSeg', (v) => (lang = v))
+bindSeg('optSeg', (v) => (opt = v))
+document.getElementById('emptyChk').addEventListener('change', (e) => { empty = e.target.checked; render() })
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-k]'); if (!t || e.target.closest('.tip')) return
+  tab = t.dataset.k; render()
+})
+render()
+</script>
+</body>
+</html>

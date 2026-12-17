@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller Dashboard — V3 Tabbed workspace (compact)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#eef1f5;color:#191919;font-size:13.5px}
+  .wrap{display:flex;min-height:100vh}
+  .side{width:72px;background:#1e293b;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px;flex-shrink:0}
+  .side .logo{width:38px;height:38px;border-radius:10px;background:#f59e0b;color:#1e293b;display:grid;place-items:center;font-weight:800;font-size:13px;margin-bottom:12px}
+  .side a{width:52px;padding:8px 0;border-radius:10px;color:#94a3b8;font-size:10.5px;text-align:center;text-decoration:none}
+  .side a .ic{display:block;font-size:17px;margin-bottom:2px}
+  .side a.on{background:#334155;color:#fff}
+  main{flex:1;min-width:0}
+  /* ribbon */
+  .ribbon{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 22px 0;position:sticky;top:0;z-index:20}
+  .rtop{display:flex;align-items:center;gap:12px}
+  .rtop h1{font-size:16px;margin:0}
+  .rtop .s{font-size:12px;color:#64748b}
+  .rtop .tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
+  .seg button{border:0;border-right:1px solid #cbd5e1;background:#fff;padding:6px 11px;font-size:12.5px;cursor:pointer;color:#334155}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:#1e293b;color:#fff}
+  .ghost{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;color:#334155;cursor:pointer}
+  .ghost.on{background:#fff6e0;border-color:#e0b44a;color:#8a5a00}
+  .strip{display:grid;grid-template-columns:repeat(6,1fr);margin:12px 0 0;border-top:1px solid #f1f5f9}
+  .strip > div{padding:10px 14px 12px;border-right:1px solid #f1f5f9}
+  .strip > div:last-child{border-right:0}
+  .strip .l{font-size:11.5px;color:#64748b;text-transform:uppercase;letter-spacing:.03em}
+  .strip .v{font-size:19px;font-weight:700;margin:3px 0 1px;font-variant-numeric:tabular-nums}
+  .strip .delta em{display:none}
+  .tabs{display:flex;gap:2px;margin-top:2px}
+  .tabs button{border:0;background:none;padding:11px 14px;font-size:13px;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;font-weight:500}
+  .tabs button.on{color:#1e293b;border-color:#f59e0b;font-weight:700}
+  .tabs .b{background:#dc3c3d;color:#fff;border-radius:9px;font-size:10.5px;padding:1px 6px;margin-left:5px}
+  .content{padding:18px 22px 60px}
+  .pane{display:none}.pane.on{display:block}
+  .g{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c6{grid-column:span 6}.c12{grid-column:span 12}.c3{grid-column:span 3}
+  .card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 1px 8px rgba(15,23,42,.04)}
+  .card h3{font-size:13.5px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+  .card .sub{font-size:12px;color:#64748b;margin-bottom:10px}
+  .inbox a{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #f1f5f9;text-decoration:none;color:#1e293b;cursor:pointer}
+  .inbox a:last-child{border-bottom:0}
+  .inbox .n{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:16px;background:#f1f5f9}
+  .inbox .n.hot{background:#fdecec;color:#b42323}
+  .inbox .t{font-weight:600}
+  .inbox .d{font-size:12px;color:#64748b}
+  .inbox .go{margin-left:auto;color:#94a3b8}
+  .wal .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .wal .r{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #f1f5f9;font-size:13px}
+  .wal .r b{font-variant-numeric:tabular-nums}
+  .btn{border:0;background:#1e293b;color:#fff;border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer}
+  .btn.am{background:#f59e0b;color:#1e293b;font-weight:700}
+  .btn.sm{padding:4px 9px;font-size:12px}
+  .ck{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+  .ck .x{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:10px}
+  .ck .x.y{background:#16a34a;color:#fff}.ck .x.n{border:1.5px solid #94a3b8}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-weight:600;color:#64748b;font-size:11.5px;padding:7px 6px;border-bottom:1px solid #e2e8f0;text-transform:uppercase;letter-spacing:.03em}
+  td{padding:9px 6px;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums}
+  td.r,th.r{text-align:right}
+  .chips{display:flex;gap:4px;margin-left:auto}
+  .chips button{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer;color:#334155}
+  .chips button.on{background:#1e293b;color:#fff;border-color:#1e293b}
+  .refund{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .refund div{background:#f8fafc;border-radius:10px;padding:10px 12px}
+  .refund b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+  .refund span{font-size:12px;color:#64748b}
+  .neg{color:var(--critical);font-weight:600}
+  .pos{color:var(--good-text);font-weight:600}
+  .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+  .note{font-size:12px;color:#64748b;margin-top:8px;line-height:1.5}
+  @media (max-width:1100px){.strip{grid-template-columns:repeat(3,1fr)}[class*="c"]{grid-column:span 12}}
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <nav class="side">
+    <div class="logo">TB</div>
+    <a class="on"><span class="ic">◧</span>Home</a><a><span class="ic">▤</span>Orders</a><a><span class="ic">◫</span>Products</a><a><span class="ic">✦</span>Promos</a><a><span class="ic">◎</span>Finance</a><a><span class="ic">⚙</span>Shop</a>
+  </nav>
+  <main>
+    <div class="ribbon">
+      <div class="rtop">
+        <div><h1 id="shopName"></h1><div class="s" id="nowTxt"></div></div>
+        <div class="tools"><button class="ghost" id="apiBtn">Show API notes</button><div class="seg" id="range"></div></div>
+      </div>
+      <div class="strip" id="strip"></div>
+      <div class="api" style="margin:0 0 8px">/index?dateLimit= · followNum · balance from /balance/settlement/summary — always visible across tabs</div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+
+    <div class="content">
+      <!-- OVERVIEW -->
+      <div class="pane" data-p="overview">
+        <div class="g">
+          <div class="card c4"><h3>Inbox</h3><div class="sub">Things waiting for you · live</div><div class="inbox" id="inbox"></div><div class="api">/operating/data · /product/low/stock</div></div>
+          <div class="card c5"><div style="display:flex;align-items:center"><h3 style="margin:0">GMV</h3><span class="live" style="margin-left:8px" id="ovLive"></span></div><div class="sub" style="margin-top:2px">Open the Sales tab for more measures</div><div id="ovTrend"></div><div class="api">/trend?dateLimit= → salesTrend</div></div>
+          <div class="c3" style="display:flex;flex-direction:column;gap:14px">
+            <div class="card wal"><h3>Wallet</h3><div class="sub">Available to settle</div><div class="v" id="bal"></div>
+              <div class="r"><span>Pending settlement</span><b id="pend"></b></div><div class="r"><span>Settled this month</span><b id="settled"></b></div>
+              <button class="btn am" style="width:100%;margin-top:8px">Request settlement</button><div class="api">/balance/settlement/summary</div></div>
+            <div class="card"><h3>Shop setup <span style="margin-left:auto;font-size:12px;color:#64748b" id="ckc"></span></h3><div id="ck"></div><div class="api">/setup/checklist — hide when allCompleted</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SALES -->
+      <div class="pane" data-p="sales">
+        <div class="g">
+          <div class="card c8"><div style="display:flex;align-items:center;margin-bottom:6px"><h3 style="margin:0">Sales trend</h3><div class="chips" id="mchips"></div></div><div id="trend"></div><div class="api">/trend?dateLimit=</div></div>
+          <div class="card c4"><h3>Completed sales</h3><div class="sub">Counted at order completion · final money</div><div class="big" id="comp"></div><div id="compD"></div>
+            <div class="note">GMV counts an order when it's paid. Completed sales counts it when it finishes, minus partial refunds. Both exclude shipping.</div><div class="api">/index → completedSalesAmount</div></div>
+          <div class="card c6"><div style="display:flex;align-items:center"><h3 style="margin:0">Top selling products</h3><div class="chips" id="sortChips"><button class="on" data-k="salesAmount">Amount</button><button data-k="salesNum">Qty</button></div></div><div class="sub" style="margin-top:2px">After refunds · includes today</div><div id="sell"></div><div class="api">/product/pay/ranking?dateLimit=&sortKey=</div></div>
+          <div class="card c6"><h3>Sales by category</h3><div class="sub">GMV per product category</div><div id="cat"></div><div class="api">/product/pay/ranking/category?dateLimit=</div></div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="pane" data-p="orders">
+        <div class="g">
+          <div class="card c5"><h3>Order status</h3><div class="sub">Paid orders placed in this period, by current status</div><div id="status"></div>
+            <div class="refund"><div><b id="rN"></b><span>Refunded orders</span></div><div><b id="rR"></b><span>Refund rate</span></div><div><b id="rA" class="neg"></b><span>Refund amount</span></div></div>
+            <div class="api">/order/status?dateLimit=</div></div>
+          <div class="card c7"><h3>Orders to ship <span style="font-size:12px;color:#64748b;font-weight:400">oldest first · live</span></h3>
+            <table id="shipT"></table><div class="api">/order/pending/shipment — amount = product total excl. shipping, before discounts</div></div>
+          <div class="card c12"><h3>Refund requests to review</h3><table id="refT"></table><div class="api">/order/pending/refund</div></div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="pane" data-p="products">
+        <div class="g">
+          <div class="card c4"><h3>Most viewed</h3><div class="sub">Page views · includes today</div><div id="viewed"></div><div class="api">/product/pageview/ranking?dateLimit=</div></div>
+          <div class="card c8"><h3>Profitability</h3><div class="sub">ROI = (revenue − cost) ÷ cost</div><table id="profT"></table><div class="api">/product/top/roi + /product/not/earning ?dateLimit=</div></div>
+          <div class="card c12"><h3>Low stock <span style="font-size:12px;color:#64748b;font-weight:400">per variant · live</span></h3><table id="lowT"></table><div class="api">/product/low/stock (per SKU after fix J)</div></div>
+        </div>
+      </div>
+
+      <!-- MARKETING -->
+      <div class="pane" data-p="marketing">
+        <div class="g">
+          <div class="card c8"><h3>Coupons</h3><div class="sub">Claimed in this period</div><div id="coupons"></div><div class="api">/coupon/status?dateLimit=</div></div>
+          <div class="c4" style="display:flex;flex-direction:column;gap:14px">
+            <div class="card"><h3>Reviews</h3><div class="big" id="rev"></div><div class="note" id="rev7"></div><div class="api">/review/stats</div></div>
+            <div class="card"><h3>Followers</h3><div class="big" id="fans"></div><div class="note">All-time followers of your shop</div><div class="api">/index → followNum</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="common.js"></script>
+<script>
+injectBaseCSS();
+let range = 'today', tab = 'overview', metric = 'sales', sortK = 'salesAmount', pts;
+document.getElementById('shopName').textContent = DATA.shop.name;
+document.getElementById('nowTxt').textContent = 'Updated ' + DATA.now;
+bindApiToggle(document.getElementById('apiBtn'));
+
+const rangeEl = document.getElementById('range');
+rangeEl.innerHTML = Object.values(RANGES).map(r => `<button data-k="${r.key}">${r.label}</button>`).join('') + '<button disabled style="opacity:.5">Custom</button>';
+rangeEl.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { range = b.dataset.k; render(); });
+
+const TABS = [['overview', 'Overview', DATA.todo.notShipping + DATA.todo.refunding], ['sales', 'Sales'], ['orders', 'Orders'], ['products', 'Products'], ['marketing', 'Marketing']];
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = TABS.map(t => `<button data-k="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}${t[2] ? `<span class="b">${t[2]}</span>` : ''}</button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.k; renderTabs(); render(); });
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.p === tab));
+}
+
+// static (live) blocks
+document.getElementById('bal').textContent = fmtRM(DATA.balance.balance);
+document.getElementById('pend').textContent = fmtRM(DATA.balance.pendingSettlement);
+document.getElementById('settled').textContent = fmtRM(DATA.balance.settledThisMonth);
+const done = DATA.checklist.filter(c => c.done).length;
+document.getElementById('ckc').textContent = `${done}/${DATA.checklist.length}`;
+document.getElementById('ck').innerHTML = DATA.checklist.map(c => `<div class="ck"><span class="x ${c.done ? 'y' : 'n'}">${c.done ? '✓' : ''}</span>${c.label}${c.done ? '' : '<a style="margin-left:auto;font-size:12px;color:#b45309">Fix</a>'}</div>`).join('');
+const T = DATA.todo;
+const inbox = [
+  [T.notShipping, 'Orders to ship', '1 waiting over 2 days', true, 'orders'],
+  [T.refunding, 'Refund requests', '1 waiting over 2 days', true, 'orders'],
+  [DATA.lowStock.length, 'Low-stock variants', '1 sold out', false, 'products'],
+  [T.awaitVerification, 'Pickups to verify', 'Self-pickup orders', false],
+  [T.awaitAudit, 'Products in review', `${T.onSale} products on sale`, false],
+];
+document.getElementById('inbox').innerHTML = inbox.map(i => `<a data-t="${i[4] || ''}"><span class="n ${i[3] ? 'hot' : ''}">${i[0]}</span><span><div class="t">${i[1]}</div><div class="d">${i[2]}</div></span><span class="go">›</span></a>`).join('');
+document.querySelectorAll('.inbox a').forEach(a => a.onclick = () => { if (a.dataset.t) { tab = a.dataset.t; renderTabs(); render(); } });
+document.getElementById('shipT').innerHTML = `<tr><th>Order</th><th>Placed</th><th>Buyer</th><th class="r">Amount</th><th></th></tr>` + DATA.shipQueue.map(o => `<tr><td>${o.orderNo}</td><td>${o.createTime}${o.overdue ? ' <span class="status-ic critical">● late</span>' : ''}</td><td>${o.buyerName}</td><td class="r">${fmtRM(o.amount)}</td><td class="r"><button class="btn sm">Ship</button></td></tr>`).join('');
+document.getElementById('refT').innerHTML = `<tr><th>Order</th><th>Requested</th><th>Buyer</th><th class="r">Refund</th><th></th></tr>` + DATA.refundQueue.map(o => `<tr><td>${o.orderNo}</td><td>${o.createTime}${o.overdue ? ' <span class="status-ic critical">● late</span>' : ''}</td><td>${o.buyerName}</td><td class="r">${fmtRM(o.amount)}</td><td class="r"><button class="btn sm">Review</button></td></tr>`).join('');
+document.getElementById('lowT').innerHTML = `<tr><th>Product</th><th>Variant</th><th class="r">Stock</th><th class="r">Alert below</th><th></th></tr>` + DATA.lowStock.map(p => `<tr><td>${p.productName}</td><td>${p.sku}</td><td class="r">${p.stock === 0 ? '<span class="status-ic critical">● Sold out</span>' : p.stock}</td><td class="r">${p.threshold}</td><td class="r"><button class="btn sm">Restock</button></td></tr>`).join('');
+document.getElementById('rev').textContent = fmtInt(DATA.reviews.totalReviewCount);
+document.getElementById('rev7').textContent = `+${DATA.reviews.newReviewsLast7Days} new in the last 7 days`;
+document.getElementById('fans').textContent = fmtInt(DATA.followers);
+
+const mchips = document.getElementById('mchips');
+mchips.innerHTML = Object.entries(METRICS).map(([k, m]) => `<button data-k="${k}">${m.label}</button>`).join('');
+mchips.querySelectorAll('button').forEach(b => b.onclick = () => { metric = b.dataset.k; render(); });
+document.querySelectorAll('#sortChips button').forEach(b => b.onclick = () => { sortK = b.dataset.k; document.querySelectorAll('#sortChips button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+
+function render() {
+  rangeEl.querySelectorAll('button[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === range));
+  const k = DATA.kpi[range];
+  pts = buildTrend(range);
+  const conv = k.orders / k.visitors, convP = k.ordersPrev / k.visitorsPrev;
+  document.getElementById('strip').innerHTML = [
+    ['GMV', fmtRM(k.gmv), deltaHTML(k.gmv, k.gmvPrev, range)],
+    ['Completed sales', fmtRM(k.completed), deltaHTML(k.completed, k.completedPrev, range)],
+    ['Paid orders', fmtInt(k.orders), deltaHTML(k.orders, k.ordersPrev, range)],
+    ['Visitors', fmtInt(k.visitors), deltaHTML(k.visitors, k.visitorsPrev, range)],
+    ['Conversion', fmtPct(conv, 2), deltaHTML(conv, convP, range)],
+    ['Wallet balance', fmtRM(DATA.balance.balance), '<span class="delta flat">live</span>'],
+  ].map(c => `<div><div class="l">${c[0]}</div><div class="v">${c[1]}</div>${c[2]}</div>`).join('');
+
+  if (tab === 'overview') {
+    document.getElementById('ovLive').textContent = range === 'today' ? 'Live · 2-hour steps' : 'Today live';
+    lineChart(document.getElementById('ovTrend'), pts, 'sales', { height: 230, color: '#1e293b' });
+  }
+  if (tab === 'sales') {
+    mchips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === metric));
+    lineChart(document.getElementById('trend'), pts, metric, { height: 260, color: '#1e293b' });
+    document.getElementById('comp').textContent = fmtRM(k.completed);
+    document.getElementById('compD').innerHTML = deltaHTML(k.completed, k.completedPrev, range);
+    const rows = scaledRows(DATA.topSelling, range, ['salesNum', 'salesAmount']).sort((a, b) => b[sortK] - a[sortK]);
+    barList(document.getElementById('sell'), rows, { label: 'proName', value: sortK, fmt: sortK === 'salesNum' ? (v) => fmtInt(v) + ' sold' : fmtRM, swatch: true, color: '#1e293b', sub: (r) => sortK === 'salesNum' ? fmtRM(r.salesAmount) : fmtInt(r.salesNum) + ' sold' });
+    barList(document.getElementById('cat'), scaledRows(DATA.categories, range, ['salesAmount']), { label: 'categoryName', value: 'salesAmount', fmt: fmtRM, color: '#1e293b' });
+  }
+  if (tab === 'orders') {
+    const s = DATA.status[range];
+    stackedBar(document.getElementById('status'), s);
+    document.getElementById('rN').textContent = fmtInt(s.refundOrderNum);
+    document.getElementById('rR').textContent = fmtPct(s.refundRate);
+    document.getElementById('rA').textContent = fmtRM(s.refundAmount);
+  }
+  if (tab === 'products') {
+    barList(document.getElementById('viewed'), scaledRows(DATA.mostViewed, range, ['pageView']), { label: 'proName', value: 'pageView', fmt: fmtInt, color: '#1e293b' });
+    const rows = [...DATA.topRoi.map(p => ({ ...p, profit: p.revenue - p.cost })), ...DATA.notEarning.map(p => ({ ...p, roi: p.profit / p.cost }))].sort((a, b) => b.roi - a.roi);
+    document.getElementById('profT').innerHTML = `<tr><th>Product</th><th class="r">Revenue</th><th class="r">Cost</th><th class="r">Profit</th><th class="r">ROI</th></tr>` + rows.map(p => `<tr><td>${p.profit < 0 ? '<span class="status-ic critical">⚠</span> ' : ''}${p.productName}</td><td class="r">${fmtRM(p.revenue)}</td><td class="r">${fmtRM(p.cost)}</td><td class="r ${p.profit < 0 ? 'neg' : 'pos'}">${p.profit < 0 ? '−' : ''}${fmtRM(Math.abs(p.profit))}</td><td class="r ${p.profit < 0 ? 'neg' : ''}">${fmtPct(p.roi, 0)}</td></tr>`).join('');
+  }
+  if (tab === 'marketing') couponBars(document.getElementById('coupons'), DATA.coupons);
+}
+renderTabs(); render();
+window.addEventListener('resize', render);
+</script>
+</body>
+</html>

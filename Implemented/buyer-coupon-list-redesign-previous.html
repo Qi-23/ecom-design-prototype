@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer Coupons Redesign</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+/*
+  Page: /users/user_coupon (view/mer-pc/pages/users/user_coupon.vue + components/couponList.vue)
+  Same theme as buyer-order-list-redesign.html / buyer-balance-redesign.html
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --green:#00A870;--green-soft:#E8F8F2;--amber:#E37318;--amber-soft:#FFF4E8;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block;flex-shrink:0}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+.num{font-family:var(--din);font-variant-numeric:tabular-nums}
+
+/* ---------- Prototype controls ---------- */
+.ctrl{position:sticky;top:0;z-index:10;background:#1F2329;color:#fff}
+.ctrl .wrap{display:flex;align-items:center;gap:24px;height:56px;flex-wrap:wrap}
+.ctrl h1{font-family:var(--sans-m);font-size:15px;font-weight:500;margin-right:auto}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.1)}
+.seg button{height:28px;padding:0 14px;border-radius:999px;font-size:12px;color:rgba(255,255,255,.7)}
+.seg button.on{background:#fff;color:var(--text)}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.8);cursor:pointer}
+
+/* ---------- Copy table ---------- */
+.section{margin:32px auto}
+.section h2{font-family:var(--sans-m);font-size:18px;font-weight:500;margin-bottom:4px}
+.section .lead{color:var(--text-3);font-size:12px;margin-bottom:16px}
+table.copy{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:12px;overflow:hidden;font-size:13px}
+.copy th,.copy td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.copy th{background:#FAFAFB;font-family:var(--sans-m);font-weight:500;color:var(--text-2);font-size:12px}
+.copy tr:last-child td{border-bottom:0}
+.copy .key{font-family:Consolas,monospace;font-size:12px;color:var(--text-3)}
+.copy .old{color:var(--text-3);text-decoration:line-through;text-decoration-color:rgba(233,51,35,.5)}
+.copy .new{font-family:var(--sans-m);color:var(--text)}
+.copy .why{color:var(--text-2);font-size:12px}
+.notes{margin-top:12px;padding:14px 18px;border-radius:12px;background:#fff;font-size:12px;color:var(--text-2)}
+.notes li{margin-left:16px;line-height:1.8}
+
+/* ---------- Account centre shell ---------- */
+.shell{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.side{background:#fff;border-radius:12px;padding:16px 0}
+.side div{padding:8px 24px;color:var(--text-2);font-size:13px}
+.side .h{font-family:var(--sans-m);color:var(--text);font-size:14px;margin-top:8px}
+.side .on{color:var(--brand)}
+.main{min-width:0}
+.opt-tag{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:var(--text-3)}
+.opt-tag b{height:22px;padding:0 10px;border-radius:999px;background:var(--text);color:#fff;font-family:var(--sans-m);font-weight:500;line-height:22px}
+
+.list-top{display:flex;align-items:center;justify-content:space-between;height:36px;margin-bottom:16px;padding:0 4px}
+.list-title{font-family:var(--sans-m);font-weight:500;font-size:18px}
+.more{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--brand);cursor:pointer}
+.more:hover{text-decoration:underline}
+
+/* Chips: same as order list tabs (border + brand-soft when on) */
+.chips{display:flex;gap:8px;margin:0 0 16px;padding:0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:#fff;color:var(--text-2);font-size:13px;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.chip:hover{border-color:var(--text-3);color:var(--text)}
+.chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-family:var(--sans-m)}
+
+/* Shared bits */
+.tag{display:inline-block;height:18px;padding:0 6px;border-radius:4px;font-size:11px;line-height:18px;white-space:nowrap}
+.tag.scope{background:var(--brand-soft);color:var(--brand)}
+.tag.soon{background:var(--amber-soft);color:var(--amber)}
+.tag.wait{background:var(--bg);color:var(--text-2)}
+.btn{height:28px;line-height:26px;padding:0 14px;border-radius:999px;border:1px solid var(--brand);background:var(--brand);color:#fff;font-size:12px;white-space:nowrap;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.ghost:hover{background:var(--brand-soft)}
+.stamp{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(-12deg);width:64px;height:64px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;font-family:var(--sans-m);font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;pointer-events:none}
+.off .v,.off .v small,.off .v .unit{color:var(--text-3) !important}
+.off .nm{color:var(--text-2)}
+
+/* ---------- Option A: ticket grid (3 columns) ---------- */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tk{position:relative;display:flex;height:132px;background:#fff;border-radius:12px;transition:box-shadow .2s,transform .2s}
+.tk:not(.off):hover{box-shadow:0 8px 24px rgba(31,35,41,.08);transform:translateY(-2px)}
+.tk .stub{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;flex-shrink:0;border-radius:12px 0 0 12px;background:var(--brand-soft);color:var(--brand)}
+.tk.off .stub{background:var(--bg)}
+/* dashed cut line with two notches */
+.tk .stub::after{content:'';position:absolute;right:0;top:12px;bottom:12px;border-right:1px dashed rgba(233,51,35,.3)}
+.tk.off .stub::after{border-color:var(--line-2)}
+.tk::before,.tk::after{content:'';position:absolute;left:88px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.tk::before{top:-8px}
+.tk::after{bottom:-8px}
+.v{display:flex;align-items:baseline;gap:2px;line-height:1}
+.v small{font-family:var(--sans-m);font-size:13px}
+.tk .v span{font-size:30px}
+.v .unit{margin-top:6px;font-size:11px;font-family:var(--sans-m);text-transform:uppercase;letter-spacing:.5px}
+.v-ship{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--sans-m);font-size:12px;text-align:center;line-height:1.2}
+.tk .body{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 16px 14px 18px}
+.tk .row1{display:flex;align-items:center;gap:6px;min-height:18px}
+.nm{margin-top:6px;font-family:var(--sans-m);font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cond{margin-top:2px;font-size:12px;color:var(--text-2)}
+.tk .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.valid{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.valid.soon{color:var(--amber)}
+
+/* ---------- Option B: wide tickets (2 columns), red stub ---------- */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wt{position:relative;display:flex;height:128px;background:#fff;border-radius:12px;overflow:hidden}
+.wt .stub{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:132px;flex-shrink:0;color:#fff;
+  background:linear-gradient(120deg,#E93323 0%,#F25A3C 60%,#FF7F50 100%)}
+.wt .stub::after{content:'';position:absolute;right:-40px;top:-50px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1)}
+.wt.off .stub{background:#C9CDD4}
+.wt .v span{font-size:36px}
+.wt .v small{font-size:15px}
+.wt .min{font-size:11px;opacity:.9}
+.wt .body{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 20px}
+.wt .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.wt.off .stamp{right:20px}
+
+/* ---------- Option C: list rows ---------- */
+.lc{background:#fff;border-radius:12px;padding:4px 24px}
+.grp{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px;font-size:12px;color:var(--text-3)}
+.grp b{font-family:var(--sans-m);font-weight:500;color:var(--text);font-size:13px}
+.lr{position:relative;display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.grp + .lr{border-top:0}
+.lr .badge{display:grid;place-items:center;width:72px;height:56px;flex-shrink:0;border-radius:10px;background:var(--brand-soft);color:var(--brand)}
+.lr.off .badge{background:var(--bg)}
+.lr .v span{font-size:22px}
+.lr .v-ship{font-size:11px}
+.lr .info{flex:1;min-width:0}
+.lr .nm{margin-top:0;-webkit-line-clamp:1}
+.lr .meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--text-2)}
+.lr .meta i{width:1px;height:10px;background:var(--line-2)}
+.lr .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;min-width:120px}
+.lr .st{font-size:12px;color:var(--text-3)}
+
+/* ---------- Pager (same as PillPagination) ---------- */
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:30px;padding:0 2px}
+.pager .tot{font-size:12px;color:var(--text-3)}
+.pager .tot b{margin:0 6px;font-family:var(--din);font-size:14px;color:var(--text)}
+.pill{display:flex;align-items:center;gap:2px;height:44px;padding:4px;background:#fff;border-radius:999px}
+.pill span{min-width:36px;height:36px;line-height:36px;padding:0 6px;border-radius:999px;text-align:center;font-family:var(--din);color:var(--text-2)}
+.pill span.on{background:var(--brand-soft);color:var(--brand)}
+.pill span.nav{background:var(--bg)}
+.pill span.nav:first-child{margin-right:6px;opacity:.35}
+.pill span.nav:last-child{margin-left:6px}
+.size{justify-self:end;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px;background:#fff;border-radius:999px;font-size:12px;color:var(--text-3)}
+.size b{font-family:var(--din);font-size:14px;color:var(--text)}
+
+/* ---------- Empty ---------- */
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:72px 0;background:#fff;border-radius:12px;color:var(--text-3)}
+.empty .ill{width:72px;height:72px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--line-2);margin-bottom:4px}
+.empty .t{font-family:var(--sans-m);color:var(--text-2)}
+.empty .s{font-size:12px}
+.empty .btn{margin-top:8px;height:32px;line-height:30px;padding:0 18px;font-size:13px}
+
+.opt{display:none}
+.opt.on{display:block}
+</style>
+</head>
+<body>
+
+<div class="ctrl">
+  <div class="wrap">
+    <h1>My Coupons · redesign</h1>
+    <div class="seg" id="langSeg">
+      <button data-v="en" class="on">English</button>
+      <button data-v="ms">Bahasa Melayu</button>
+    </div>
+    <div class="seg" id="optSeg">
+      <button data-v="A" class="on">A · Ticket grid</button>
+      <button data-v="B">B · Wide tickets</button>
+      <button data-v="C">C · List</button>
+    </div>
+    <label><input type="checkbox" id="emptyChk"> Empty state</label>
+  </div>
+</div>
+
+<!-- ===================== Copy changes ===================== -->
+<div class="wrap section">
+  <h2>Wording changes (English · Malay)</h2>
+  <p class="lead">中文 / 繁中 不改. Keys in <i>view/mer-pc/lang/*.js</i>, section <i>common</i> unless noted.</p>
+  <table class="copy">
+    <thead>
+      <tr><th>Key</th><th>EN now</th><th>EN new</th><th>BM now</th><th>BM new</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="key">nav.我的优惠券 (title)</td><td>My Coupons</td><td class="new">My Coupons</td><td>Baucar Saya</td><td class="new">Baucar Saya</td><td class="why">OK, keep</td></tr>
+      <tr><td class="key">all</td><td>All</td><td class="new">All</td><td>Semua</td><td class="new">Semua</td><td class="why">OK, keep</td></tr>
+      <tr><td class="key">unused (chip)</td><td class="old">Unused</td><td class="new">Available</td><td class="old">Belum Digunakan</td><td class="new">Boleh digunakan</td><td class="why">Tab also holds coupons that have not started yet; "Available" fits both, "Unused" sounds like a status</td></tr>
+      <tr><td class="key">usedOrExpired (chip)</td><td class="old">Used/Expired</td><td class="new">Used &amp; expired</td><td class="old">Digunakan/Tamat Tempoh</td><td class="new">Digunakan &amp; tamat tempoh</td><td class="why">Sentence case like the other chips; "&amp;" reads better than a slash</td></tr>
+      <tr><td class="key">useNow</td><td class="old">Use Now</td><td class="new">Use now</td><td class="old">Guna Sekarang</td><td class="new">Guna sekarang</td><td class="why">Sentence case, same as other buttons in the redesign</td></tr>
+      <tr><td class="key">minPriceAvailable</td><td class="old">Spend {minPrice} to use</td><td class="new">Min. spend RM {minPrice}</td><td class="old">Belanja {minPrice} untuk guna</td><td class="new">Belanja min. RM {minPrice}</td><td class="why">Today shows "Spend 0 to use" for no-minimum coupons and has no currency</td></tr>
+      <tr><td class="key">noMinSpend (new)</td><td>—</td><td class="new">No min. spend</td><td>—</td><td class="new">Tiada belanja minimum</td><td class="why">Shown when <i>minPrice</i> is 0</td></tr>
+      <tr><td class="key">maxDiscount (new)</td><td>—</td><td class="new">Up to RM {max} off</td><td>—</td><td class="new">Diskaun sehingga RM {max}</td><td class="why">Percentage coupons with a cap (<i>max_discount</i>, see discount coupon spec)</td></tr>
+      <tr><td class="key">couponOff (new)</td><td>—</td><td class="new">off</td><td>—</td><td class="new">diskaun</td><td class="why">Under "15%" on the ticket</td></tr>
+      <tr><td class="key">expiresInDays (new)</td><td>—</td><td class="new">Expires in {day} days</td><td>—</td><td class="new">Tamat dalam {day} hari</td><td class="why">Amber hint when 3 days or less are left; "Expires today" / "Tamat hari ini" for 0</td></tr>
+      <tr><td class="key">notStarted (new)</td><td>—</td><td class="new">Starts {date}</td><td>—</td><td class="new">Bermula {date}</td><td class="why">For <i>validStr = notStart</i>; today it looks exactly like a usable coupon</td></tr>
+      <tr><td class="key">viewItems (new)</td><td>—</td><td class="new">View items</td><td>—</td><td class="new">Lihat produk</td><td class="why">Button for not-started coupons, since "Use now" is not true yet</td></tr>
+      <tr><td class="key">used / invalid (stamp)</td><td>Used / Expired</td><td class="new">Used / Expired</td><td>Digunakan / Tamat Tempoh</td><td class="new">Digunakan / Tamat tempoh</td><td class="why">Shown as a grey stamp instead of the long <i>couponUsed</i> / <i>couponInvalid</i> sentences</td></tr>
+      <tr><td class="key">noCouponsYet</td><td class="old">No coupons yet~</td><td class="new">No coupons yet</td><td class="old">Tiada baucar lagi~</td><td class="new">Tiada baucar lagi</td><td class="why">Drop the "~"</td></tr>
+      <tr><td class="key">noCouponsYetSub (new)</td><td>—</td><td class="new">Claim coupons at the Coupon Centre or in seller shops</td><td>—</td><td class="new">Tuntut baucar di Pusat Baucar atau di kedai penjual</td><td class="why">Sub text, same pattern as the balance empty state</td></tr>
+      <tr><td class="key">getMoreCoupons (new)</td><td>—</td><td class="new">Get more coupons</td><td>—</td><td class="new">Dapatkan baucar lagi</td><td class="why">Header link and empty-state button to <i>/activity/coupon_list</i></td></tr>
+      <tr><td class="key">pagerCoupons (new)</td><td>—</td><td class="new">coupons</td><td>—</td><td class="new">baucar</td><td class="why">Unit for the shared pager: "Showing 12 of 30 coupons"</td></tr>
+      <tr><td class="key">coupon.storeCoupon</td><td class="old">Store Coupon</td><td class="new">Shop coupon</td><td class="old">Baucar Kedai</td><td class="new">Baucar kedai</td><td class="why">"Shop" matches "Followed Shops"; sentence case for the small tag</td></tr>
+      <tr><td class="key">coupon.productCoupon / categoryCoupon / brandCoupon / crossStoreCoupon</td><td class="old">Product Coupon …</td><td class="new">Product coupon / Category coupon / Brand coupon / Multi-shop coupon</td><td class="old">Baucar Produk …</td><td class="new">Baucar produk / Baucar kategori / Baucar jenama / Baucar pelbagai kedai</td><td class="why">Sentence case; "Cross-store" is a direct translation of 跨店</td></tr>
+    </tbody>
+  </table>
+  <ul class="notes">
+    <li>Chips keep the backend <i>type</i> values: <i>all</i>, <i>usable</i>, <i>unusable</i>. No API change.</li>
+    <li>Value: <i>couponType</i> 1 = RM amount, 2 = percentage, 3 = free shipping (same rules as <i>couponList.vue</i>).</li>
+    <li>Scope tag uses <i>couponTypeFilter(category)</i>; hidden for <i>category</i> 3 (general), same as today.</li>
+    <li>Shop name under shop coupons: needs a check that <i>front/coupon/user/list</i> returns the seller name. If not, drop that line.</li>
+    <li>"Up to RM x off": needs a check of the max discount field name in the list response.</li>
+    <li>"Expires in x days" is worked out on the frontend from <i>endTime</i>; validity text keeps <i>getCouponTime</i>.</li>
+    <li>Used / expired coupons: grey value, stamp, no button (today the expired card still has a clickable side bar).</li>
+    <li>Pager reuses <i>PillPagination</i>, sizes 12 / 24 / 48 so 2 and 3 columns both fill evenly; page size saved in cookie like the other pages.</li>
+    <li>Only <i>user_coupon.vue</i> would change. <i>couponList.vue</i> is also used on the seller home page, so it stays as is.</li>
+  </ul>
+</div>
+
+<!-- ===================== Page preview ===================== -->
+<div class="wrap section">
+  <div class="shell">
+    <aside class="side">
+      <div class="h">Orders</div>
+      <div>My Orders</div>
+      <div>Returns & Refunds</div>
+      <div>Reviews</div>
+      <div class="h">Account</div>
+      <div>My Balance</div>
+      <div class="on" data-t="title"></div>
+      <div>Wishlist</div>
+      <div>Followed Shops</div>
+      <div>Addresses</div>
+    </aside>
+
+    <main class="main">
+      <section class="opt on" data-opt="A">
+        <div class="opt-tag"><b>A</b>3-column ticket cards, soft red value stub, notched cut line</div>
+        <div class="list-top"><h1 class="list-title" data-t="title"></h1><span class="more" data-more></span></div>
+        <div class="chips" data-tabs></div>
+        <div data-list="A"></div>
+      </section>
+
+      <section class="opt" data-opt="B">
+        <div class="opt-tag"><b>B</b>2-column wide tickets, red gradient stub like the balance tile</div>
+        <div class="list-top"><h1 class="list-title" data-t="title"></h1><span class="more" data-more></span></div>
+        <div class="chips" data-tabs></div>
+        <div data-list="B"></div>
+      </section>
+
+      <section class="opt" data-opt="C">
+        <div class="opt-tag"><b>C</b>One card with rows, grouped by Available / Used &amp; expired</div>
+        <div class="list-top"><h1 class="list-title" data-t="title"></h1><span class="more" data-more></span></div>
+        <div class="chips" data-tabs></div>
+        <div data-list="C"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const T = {
+  en: {
+    title: 'My Coupons', more: 'Get more coupons',
+    tabs: { all: 'All', usable: 'Available', unusable: 'Used & expired' },
+    useNow: 'Use now', viewItems: 'View items', used: 'Used', expired: 'Expired', free: 'Free shipping', off: 'off',
+    minSpend: (m) => `Min. spend RM ${m}`, noMin: 'No min. spend', upTo: (m) => `Up to RM ${m} off`,
+    validUntil: (d) => `Valid until ${d}`, starts: (d) => `Starts ${d}`,
+    expiresIn: (n) => (n === 0 ? 'Expires today' : `Expires in ${n} day${n > 1 ? 's' : ''}`),
+    scope: { 1: 'Shop coupon', 2: 'Product coupon', 4: 'Category coupon', 5: 'Brand coupon', 6: 'Multi-shop coupon' },
+    grpOn: 'Available', grpOff: 'Used & expired', count: (n) => `${n} coupons`,
+    empty: 'No coupons yet', emptySub: 'Claim coupons at the Coupon Centre or in seller shops',
+    showing: (n, t) => `Showing <b>${n}</b> of ${t} coupons`, show: 'Show', per: '/ page',
+  },
+  ms: {
+    title: 'Baucar Saya', more: 'Dapatkan baucar lagi',
+    tabs: { all: 'Semua', usable: 'Boleh digunakan', unusable: 'Digunakan & tamat tempoh' },
+    useNow: 'Guna sekarang', viewItems: 'Lihat produk', used: 'Digunakan', expired: 'Tamat tempoh', free: 'Penghantaran percuma', off: 'diskaun',
+    minSpend: (m) => `Belanja min. RM ${m}`, noMin: 'Tiada belanja minimum', upTo: (m) => `Diskaun sehingga RM ${m}`,
+    validUntil: (d) => `Sah sehingga ${d}`, starts: (d) => `Bermula ${d}`,
+    expiresIn: (n) => (n === 0 ? 'Tamat hari ini' : `Tamat dalam ${n} hari`),
+    scope: { 1: 'Baucar kedai', 2: 'Baucar produk', 4: 'Baucar kategori', 5: 'Baucar jenama', 6: 'Baucar pelbagai kedai' },
+    grpOn: 'Boleh digunakan', grpOff: 'Digunakan & tamat tempoh', count: (n) => `${n} baucar`,
+    empty: 'Tiada baucar lagi', emptySub: 'Tuntut baucar di Pusat Baucar atau di kedai penjual',
+    showing: (n, t) => `Memaparkan <b>${n}</b> daripada ${t} baucar`, show: 'Papar', per: '/ halaman',
+  },
+}
+// type: 1 amount, 2 percentage, 3 free shipping | cat: couponTypeFilter category | st: validStr
+// name / shop come from backend as-is (not translated by frontend)
+const NOW = new Date('2026-11-02T10:00:00')
+const DATA = [
+  { type: 1, money: 10, min: 50, cat: 1, shop: 'Gadget Hub', name: 'Year-end sale RM10 off', st: 'usable', start: '2026-10-20 00:00', end: '2026-11-03 23:59' },
+  { type: 2, pct: 15, max: 30, min: 100, cat: 3, name: '11.11 Mega Sale 15% off sitewide', st: 'usable', start: '2026-11-01 00:00', end: '2026-11-11 23:59' },
+  { type: 3, min: 30, cat: 3, name: 'Free shipping week', st: 'usable', start: '2026-11-01 00:00', end: '2026-11-30 23:59' },
+  { type: 2, pct: 10, min: 0, cat: 5, name: 'Brand day 10% off', st: 'usable', start: '2026-10-28 00:00', end: '2026-11-04 23:59' },
+  { type: 1, money: 5, min: 0, cat: 2, shop: 'Kedai Buku Ilmu', name: 'RM5 off selected books', st: 'usable', start: '2026-10-01 00:00', end: '2026-12-31 23:59' },
+  { type: 1, money: 20, min: 150, cat: 4, name: 'Beauty week RM20 off', st: 'notStart', start: '2026-11-08 00:00', end: '2026-11-15 23:59' },
+  { type: 1, money: 8, min: 40, cat: 1, shop: 'Gadget Hub', name: 'New follower RM8 off', st: 'unusable', start: '2026-09-01 00:00', end: '2026-10-31 23:59' },
+  { type: 3, min: 20, cat: 3, name: 'Free shipping on your first order', st: 'overdue', start: '2026-09-01 00:00', end: '2026-09-30 23:59' },
+  { type: 1, money: 50, min: 300, cat: 6, name: 'Mid-year multi-shop RM50 off', st: 'overdue', start: '2026-06-01 00:00', end: '2026-07-31 23:59' },
+]
+const isOn = (c) => c.st === 'usable' || c.st === 'notStart'
+const dot = (s) => s.slice(0, 16).replace(/-/g, '.')
+const daysLeft = (c) => Math.floor((new Date(c.end.replace(' ', 'T')) - NOW) / 86400000)
+
+let lang = 'en', opt = 'A', tab = 'all', empty = false
+
+const ICON_SHIP = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>'
+const ICON_ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'
+const ICON_TICKET = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>'
+
+function list() {
+  return DATA.filter((c) => tab === 'all' || (tab === 'usable' ? isOn(c) : !isOn(c)))
+}
+
+// value block: RM amount / percentage / free shipping
+function valueHtml(c, L) {
+  if (c.type === 3) return `<div class="v-ship">${ICON_SHIP}${L.free}</div>`
+  if (c.type === 2) return `<div style="text-align:center"><div class="v num"><span>${c.pct}</span><small>%</small></div><div class="v"><span class="unit">${L.off}</span></div></div>`
+  return `<div class="v num"><small>RM</small><span>${c.money}</span></div>`
+}
+function condHtml(c, L) {
+  const parts = [c.min > 0 ? L.minSpend(c.min) : L.noMin]
+  if (c.type === 2 && c.max) parts.push(L.upTo(c.max))
+  return parts.join(' · ')
+}
+function tagsHtml(c, L) {
+  let h = c.cat !== 3 ? `<span class="tag scope">${L.scope[c.cat]}</span>` : ''
+  if (c.st === 'notStart') h += `<span class="tag wait">${L.starts(dot(c.start).slice(0, 10))}</span>`
+  else if (c.st === 'usable' && daysLeft(c) <= 3) h += `<span class="tag soon">${L.expiresIn(daysLeft(c))}</span>`
+  return h
+}
+function validHtml(c, L) {
+  const soon = c.st === 'usable' && daysLeft(c) <= 3
+  return `<span class="valid${soon ? ' soon' : ''}">${L.validUntil(dot(c.end))}</span>`
+}
+function actHtml(c, L) {
+  if (c.st === 'usable') return `<button class="btn">${L.useNow}</button>`
+  if (c.st === 'notStart') return `<button class="btn ghost">${L.viewItems}</button>`
+  return ''
+}
+const stampHtml = (c, L) => (isOn(c) ? '' : `<span class="stamp">${c.st === 'unusable' ? L.used : L.expired}</span>`)
+const nameHtml = (c) => `${c.shop ? `<span style="color:var(--text-3);font-family:var(--sans)">${c.shop} · </span>` : ''}${c.name}`
+
+function emptyHtml(L) {
+  return `<div class="empty"><div class="ill">${ICON_TICKET}</div><div class="t">${L.empty}</div><div class="s">${L.emptySub}</div><button class="btn ghost">${L.more}</button></div>`
+}
+function pagerHtml(L, n) {
+  const total = tab === 'all' ? 30 : n
+  const controls = total > 12
+  return `<div class="pager"><span class="tot">${L.showing(n, total)}</span>${controls ? `<div class="pill"><span class="nav">‹</span><span class="on">1</span><span>2</span><span>3</span><span class="nav">›</span></div><div class="size">${L.show}<b>12</b>${L.per} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></div>` : ''}</div>`
+}
+
+function listA(L, rows) {
+  return `<div class="grid3">` + rows.map((c) => `<div class="tk${isOn(c) ? '' : ' off'}">
+    <div class="stub">${valueHtml(c, L)}</div>
+    <div class="body">
+      <div class="row1">${tagsHtml(c, L)}</div>
+      <div class="nm" title="${c.name}">${nameHtml(c)}</div>
+      <div class="cond">${condHtml(c, L)}</div>
+      <div class="foot">${validHtml(c, L)}${actHtml(c, L)}</div>
+      ${stampHtml(c, L)}
+    </div>
+  </div>`).join('') + `</div>`
+}
+
+function listB(L, rows) {
+  return `<div class="grid2">` + rows.map((c) => `<div class="wt${isOn(c) ? '' : ' off'}">
+    <div class="stub">${valueHtml(c, L)}<div class="min">${c.min > 0 ? L.minSpend(c.min) : L.noMin}</div></div>
+    <div class="body">
+      <div class="row1" style="display:flex;gap:6px;min-height:18px">${tagsHtml(c, L)}</div>
+      <div class="nm" title="${c.name}">${nameHtml(c)}</div>
+      ${c.type === 2 && c.max ? `<div class="cond">${L.upTo(c.max)}</div>` : ''}
+      <div class="foot">${validHtml(c, L)}${actHtml(c, L)}</div>
+      ${stampHtml(c, L)}
+    </div>
+  </div>`).join('') + `</div>`
+}
+
+function rowC(c, L) {
+  const right = isOn(c) ? actHtml(c, L) : `<span class="st">${c.st === 'unusable' ? L.used : L.expired}</span>`
+  return `<div class="lr${isOn(c) ? '' : ' off'}">
+    <div class="badge">${valueHtml(c, L)}</div>
+    <div class="info">
+      <div class="nm" title="${c.name}">${nameHtml(c)}</div>
+      <div class="meta">${c.cat !== 3 ? `<span class="tag scope">${L.scope[c.cat]}</span>` : ''}<span>${condHtml(c, L)}</span><i></i>${validHtml(c, L)}</div>
+    </div>
+    <div class="right">${right}${isOn(c) ? tagsHtml({ ...c, cat: 3 }, L) : ''}</div>
+  </div>`
+}
+function listC(L, rows) {
+  const on = rows.filter(isOn), off = rows.filter((c) => !isOn(c))
+  let h = ''
+  if (on.length) h += `<div class="grp"><b>${L.grpOn}</b><span>${L.count(on.length)}</span></div>` + on.map((c) => rowC(c, L)).join('')
+  if (off.length) h += `<div class="grp"><b>${L.grpOff}</b><span>${L.count(off.length)}</span></div>` + off.map((c) => rowC(c, L)).join('')
+  return `<div class="lc">${h}</div>`
+}
+
+function render() {
+  const L = T[lang]
+  document.documentElement.lang = lang
+  document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = L[el.dataset.t]))
+  document.querySelectorAll('[data-more]').forEach((el) => (el.innerHTML = L.more + ICON_ARROW))
+  document.querySelectorAll('[data-tabs]').forEach((el) => (el.innerHTML = Object.entries(L.tabs).map(([k, v]) =>
+    `<div class="chip${tab === k ? ' on' : ''}" data-k="${k}">${v}</div>`).join('')))
+  const rows = list()
+  document.querySelectorAll('[data-list]').forEach((el) => {
+    if (empty || !rows.length) { el.innerHTML = emptyHtml(L); return }
+    const f = { A: listA, B: listB, C: listC }[el.dataset.list]
+    el.innerHTML = f(L, rows) + pagerHtml(L, rows.length)
+  })
+  document.querySelectorAll('.opt').forEach((el) => el.classList.toggle('on', el.dataset.opt === opt))
+}
+
+function bindSeg(id, set) {
+  const seg = document.getElementById(id)
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return
+    seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b))
+    set(b.dataset.v); render()
+  })
+}
+bindSeg('langSeg', (v) => (lang = v))
+bindSeg('optSeg', (v) => (opt = v))
+document.getElementById('emptyChk').addEventListener('change', (e) => { empty = e.target.checked; render() })
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-k]'); if (!t) return
+  tab = t.dataset.k; render()
+})
+render()
+</script>
+</body>
+</html>

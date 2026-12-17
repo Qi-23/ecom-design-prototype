@@ -1,0 +1,656 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Platform Admin Dashboard - Grid Layout Test</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    background: #f6f7f9;
+    color: #333;
+  }
+  a { color: #0256FF; text-decoration: none; }
+  a:hover { color: #0047d6; }
+  .icon { display: inline-flex; align-items: center; justify-content: center; }
+  .icon svg { width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+
+<div style="display:flex; flex-direction:column; min-height:100vh; background:#f6f7f9;">
+
+  <!-- ===================== TOP BAR ===================== -->
+  <div style="display:flex; align-items:center; padding:5px 16px; background:#ffffff; border-bottom:1px solid #ebeef5; flex-shrink:0; height:46px;">
+    <div style="display:flex; align-items:center; cursor:pointer;">
+      <div style="height:28px; width:28px; border-radius:6px; background:#0256FF; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px;">9S</div>
+      <span style="margin-left:8px; font-size:14px; font-weight:700; color:#515a6e;">9sen Platform</span>
+    </div>
+    <div style="margin-left:auto; display:flex; align-items:center;">
+      <div style="width:34px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#515a6e;">
+        <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span>
+      </div>
+      <div style="width:34px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#515a6e;">
+        <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+      </div>
+      <div style="width:34px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#515a6e;">
+        <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/></svg></span>
+      </div>
+      <div style="width:34px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#515a6e;">
+        <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+      </div>
+      <div style="width:1px; height:22px; background:#ebeef5; margin:0 8px;"></div>
+      <div style="display:inline-flex; align-items:center; background:#0256FF; color:#fff; font-size:12px; font-weight:700; padding:0 12px; height:30px; border-radius:6px; margin-right:10px; white-space:nowrap;">Platform</div>
+      <div style="height:100%; display:flex; align-items:center; white-space:nowrap; padding:0 10px; color:#515a6e; font-size:12.5px; font-weight:700; cursor:pointer;">
+        Admin
+        <span class="icon" style="width:12px;height:12px; margin-left:4px;"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </div>
+      <div style="width:34px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#515a6e;">
+        <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== BODY: SIDEBAR + MAIN ===================== -->
+  <div style="display:flex; flex:1; min-height:0;">
+
+    <!-- ---------- SIDEBAR (Default layout) ---------- -->
+    <div style="width:206px; flex-shrink:0; background:#ffffff; border-right:1px solid #ebeef5; box-shadow:1px 1px 4px rgba(0,21,41,0.06); display:flex; flex-direction:column;">
+
+      <div style="margin:0 8px; padding-bottom:10px; display:flex; flex-direction:column; gap:2px;">
+
+        <!-- active: Dashboard -->
+        <div style="height:42px; display:flex; align-items:center; padding:0 14px; border-radius:6px; background:#E5EEFF; color:#0256FF; font-size:13px; font-weight:600;">
+          <span class="icon" style="width:16px;height:16px; margin-right:10px; flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+          Dashboard
+        </div>
+
+        <div style="height:42px; display:flex; align-items:center; padding:0 14px; border-radius:6px; color:#515a6e; font-size:13px;">
+          <span class="icon" style="width:16px;height:16px; margin-right:10px; flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          User Management
+        </div>
+
+        <div style="height:42px; display:flex; align-items:center; padding:0 14px; border-radius:6px; color:#515a6e; font-size:13px;">
+          <span class="icon" style="width:16px;height:16px; margin-right:10px; flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V13h6v9"/></svg></span>
+          Merchant Management
+        </div>
+
+        <div style="height:42px; display:flex; align-items:center; padding:0 14px; border-radius:6px; color:#515a6e; font-size:13px;">
+          <span class="icon" style="width:16px;height:16px; margin-right:10px; flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+          Product Management
+        </div>
+
+        <div style="height:42px; display:flex; align-items:center; padding:0 14px; border-radius:6px; color:#515a6e; font-size:13px;">
+          <span class="icon" style="width:16px;height:16px; margin-right:10px; flex-shrink:0;"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+          Order Management
+        </div>
+
+        <div style="height:42px; display:flex; align-items:center; padding:0 14px; border-radius:6px; color:#515a6e; font-size:13px;">
+          <span class="icon" style="width:16px;height:16px; margin-right:10px; flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
+          Marketing
+        </div>
+
+        <div style="height:42px; display:flex; align-items:center; padding:0 14px; border-radius:6px; color:#515a6e; font-size:13px;">
+          <span class="icon" style="width:16px;height:16px; margin-right:10px; flex-shrink:0;"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
+          Finance
+        </div>
+
+        <div style="height:42px; display:flex; align-items:center; padding:0 14px; border-radius:6px; color:#515a6e; font-size:13px;">
+          <span class="icon" style="width:16px;height:16px; margin-right:10px; flex-shrink:0;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          Operation Settings
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ---------- MAIN AREA ---------- -->
+    <div style="flex:1; min-width:0; display:flex; flex-direction:column;">
+
+      <!-- breadcrumb bar -->
+      <div style="height:50px; flex-shrink:0; display:flex; align-items:center; background:#ffffff; padding:0 10px 0 16px;">
+        <button style="width:26px; height:26px; border:none; border-radius:6px; background:transparent; display:flex; align-items:center; justify-content:center; margin-right:8px; color:#515a6e; opacity:0.8;">
+          <span class="icon" style="width:15px;height:15px;"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+        </button>
+        <div style="font-size:13px; color:#515a6e; opacity:0.6;">Dashboard</div>
+        <span style="margin:0 6px; color:#c7c9cc; font-size:12px;">/</span>
+        <div style="font-size:13px; color:#515a6e; opacity:0.9; font-weight:600;">Overview</div>
+      </div>
+
+      <!-- tagsView bar : smooth curved-tab style (tags-style-five) -->
+      <div style="height:34px; flex-shrink:0; background:#ffffff; border-bottom:2px solid #f6f7f9; display:flex; align-items:center;">
+        <span style="width:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; margin:0 8px 0 6px; flex-shrink:0; color:#909399;">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7v5l3.5 2"/><circle cx="12" cy="12" r="9"/></svg>
+        </span>
+
+        <div style="display:flex; align-items:flex-end; height:100%; gap:8px; padding:0 8px;">
+
+          <!-- active tab: rounded top + concave corner notches flowing into the content-colour band below -->
+          <div style="position:relative; height:32px;">
+            <div style="position:relative; z-index:2; height:32px; display:flex; align-items:center; padding:0 16px; border-radius:8px 8px 0 0; background:#f6f7f9; font-size:12px; font-weight:600; color:#282c34; white-space:nowrap;">
+              Dashboard
+            </div>
+            <span style="position:absolute; left:-10px; bottom:0; width:10px; height:10px; background:radial-gradient(circle at top left, transparent 10px, #f6f7f9 0); z-index:1;"></span>
+            <span style="position:absolute; right:-10px; bottom:0; width:10px; height:10px; background:radial-gradient(circle at top right, transparent 10px, #f6f7f9 0); z-index:1;"></span>
+          </div>
+
+          <div style="height:26px; margin-bottom:3px; display:flex; align-items:center; padding:0 14px; border-radius:5px; font-size:12px; color:#606266; gap:8px; white-space:nowrap;">
+            Merchant List
+            <span class="icon" style="width:10px;height:10px; color:#c0c4cc;"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+          </div>
+
+          <div style="height:26px; margin-bottom:3px; display:flex; align-items:center; padding:0 14px; border-radius:5px; font-size:12px; color:#606266; gap:8px; white-space:nowrap;">
+            Order List
+            <span class="icon" style="width:10px;height:10px; color:#c0c4cc;"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+          </div>
+
+        </div>
+
+        <div style="margin-left:auto; padding:0 10px; color:#909399; cursor:pointer;">
+          <span class="icon" style="width:15px;height:15px;"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
+        </div>
+      </div>
+
+      <!-- =============== DASHBOARD CONTENT =============== -->
+      <div style="flex:1; padding:20px; background:#f6f7f9;">
+
+        <!-- Filter header : date-range toggle, date picker and refresh removed -->
+        <div style="margin-bottom:24px;">
+          <div style="font-size:20px; font-weight:600; color:#333;">Dashboard Overview</div>
+          <div style="font-size:13px; color:#888; margin-top:4px;">Monitor marketplace performance</div>
+        </div>
+
+        <!-- KPI row (moved to first row, stat-card style matching reference) -->
+        <div style="display:flex; gap:14px; margin-bottom:14px;">
+
+          <div style="flex:1; min-width:0; background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:16px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+              <span style="font-size:13px; color:#8a8a8a;">Total Users</span>
+              <div style="width:34px; height:34px; border-radius:10px; background:#FFF7EC; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#EF9C20;">
+                <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              </div>
+            </div>
+            <div style="font-size:24px; font-weight:700; color:#1a1a1a; margin-top:10px;">2,481</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:6px; font-size:12px;">
+              <span style="display:flex; align-items:center; gap:2px; font-weight:600; color:#1BBE6B;">
+                <span class="icon" style="width:11px;height:11px;"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                13.29%
+              </span>
+              <span style="color:#999;">vs Yesterday</span>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:0; background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:16px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+              <span style="font-size:13px; color:#8a8a8a;">Total Merchants</span>
+              <div style="width:34px; height:34px; border-radius:10px; background:#F5EEFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#A277FF;">
+                <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V13h6v9"/></svg></span>
+              </div>
+            </div>
+            <div style="font-size:24px; font-weight:700; color:#1a1a1a; margin-top:10px;">318</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:6px; font-size:12px;">
+              <span style="display:flex; align-items:center; gap:2px; font-weight:600; color:#1BBE6B;">
+                <span class="icon" style="width:11px;height:11px;"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                4.26%
+              </span>
+              <span style="color:#999;">vs Yesterday</span>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:0; background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:16px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+              <span style="font-size:13px; color:#8a8a8a;">Orders Today</span>
+              <div style="width:34px; height:34px; border-radius:10px; background:#E6F7FF; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#1890FF;">
+                <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+              </div>
+            </div>
+            <div style="font-size:24px; font-weight:700; color:#1a1a1a; margin-top:10px;">1,096</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:6px; font-size:12px;">
+              <span style="display:flex; align-items:center; gap:2px; font-weight:600; color:#F56C6C;">
+                <span class="icon" style="width:11px;height:11px;"><svg viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></span>
+                8.90%
+              </span>
+              <span style="color:#999;">vs Yesterday</span>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:0; background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:16px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+              <span style="font-size:13px; color:#8a8a8a;">Sales Today</span>
+              <div style="width:34px; height:34px; border-radius:10px; background:#EBF9EE; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#1BBE6B;">
+                <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+              </div>
+            </div>
+            <div style="font-size:24px; font-weight:700; color:#1a1a1a; margin-top:10px;">RM 48,260.00</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:6px; font-size:12px;">
+              <span style="display:flex; align-items:center; gap:2px; font-weight:600; color:#1BBE6B;">
+                <span class="icon" style="width:11px;height:11px;"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                9.38%
+              </span>
+              <span style="color:#999;">vs Yesterday</span>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:0; background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:16px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+              <span style="font-size:13px; color:#8a8a8a;">Page Views Today</span>
+              <div style="width:34px; height:34px; border-radius:10px; background:#FFF7EC; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#EF9C20;">
+                <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+              </div>
+            </div>
+            <div style="font-size:24px; font-weight:700; color:#1a1a1a; margin-top:10px;">18,942</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:6px; font-size:12px;">
+              <span style="display:flex; align-items:center; gap:2px; font-weight:600; color:#1BBE6B;">
+                <span class="icon" style="width:11px;height:11px;"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                8.06%
+              </span>
+              <span style="color:#999;">vs Yesterday</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 12-column layout : row2/row3 first two slots now hold the KPI cards -->
+        <div style="display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); grid-template-rows:400px 28px 250px 250px 200px; gap:14px; margin-bottom:14px;">
+
+          <!-- row 1, slot 1: bar chart -->
+          <div style="grid-column:1 / 9; grid-row:1 / 2; background:#fff; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:20px; display:flex; flex-direction:column;">
+            <div style="font-size:14px; font-weight:500; color:#333; margin-bottom:10px;">Sales Overview</div>
+            <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:10px;">
+              <div style="font-size:24px; font-weight:600; color:#333;">RM 35,234,123</div>
+              <div style="color:#dcdfe6;">|</div>
+              <div style="font-size:13px; color:#999;">12,345 products sold</div>
+            </div>
+            <div style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center;">
+              <svg id="salesBarSvg" viewBox="0 0 510 130" style="width:100%; height:auto; max-height:100%; display:block;" preserveAspectRatio="xMidYMid meet">
+                <!-- y-axis gridlines + value labels -->
+                <line x1="30" y1="25" x2="470" y2="25" stroke="#f0f0f0" stroke-dasharray="3,3"/>
+                <line x1="30" y1="50" x2="470" y2="50" stroke="#f0f0f0" stroke-dasharray="3,3"/>
+                <line x1="30" y1="75" x2="470" y2="75" stroke="#f0f0f0" stroke-dasharray="3,3"/>
+                <line x1="30" y1="100" x2="470" y2="100" stroke="#e4e7ed"/>
+                <text x="26" y="28" font-size="6" fill="#999" text-anchor="end">100</text>
+                <text x="26" y="53" font-size="6" fill="#999" text-anchor="end">75</text>
+                <text x="26" y="78" font-size="6" fill="#999" text-anchor="end">50</text>
+                <text x="26" y="103" font-size="6" fill="#999" text-anchor="end">25</text>
+
+                <!-- bars: generated by script below, one per day of the current month -->
+                <g id="salesBars"></g>
+
+                <!-- x-axis day labels: generated by script below -->
+                <g id="salesXLabels"></g>
+              </svg>
+            </div>
+          </div>
+          <!-- row 1, slot 2: Action Required (title outside the card) -->
+          <div style="grid-column:9 / 13; grid-row:1 / 2; display:flex; flex-direction:column;">
+            <div style="margin-bottom:14px;">
+              <div style="font-size:16px; font-weight:600; color:#333;">Action Required</div>
+            </div>
+            <div style="flex:1; min-height:0; background:#fff; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:0 16px; display:flex; flex-direction:column;">
+              <div style="flex:1; display:grid; grid-template-rows:repeat(4, 1fr);">
+
+                <div style="display:flex; flex-direction:column; justify-content:flex-start; padding-top:16px; padding-bottom:16px; border-bottom:1px solid #f0f0f0; cursor:pointer;">
+                  <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Products Pending Audit</span>
+                    <span class="icon" style="width:18px;height:18px; flex-shrink:0; color:#EF9C20;"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+                    <span style="font-size:24px; font-weight:600; color:#333;">36</span>
+                    <span class="icon" style="width:14px;height:14px; flex-shrink:0; color:#1890FF;"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; justify-content:flex-start; padding-top:16px; padding-bottom:16px; border-bottom:1px solid #f0f0f0; cursor:pointer;">
+                  <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Orders Pending Shipment</span>
+                    <span class="icon" style="width:18px;height:18px; flex-shrink:0; color:#F56C6C;"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+                    <span style="font-size:24px; font-weight:600; color:#333;">54</span>
+                    <span class="icon" style="width:14px;height:14px; flex-shrink:0; color:#1890FF;"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; justify-content:flex-start; padding-top:16px; padding-bottom:16px; border-bottom:1px solid #f0f0f0; cursor:pointer;">
+                  <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Orders Pending Refund</span>
+                    <span class="icon" style="width:18px;height:18px; flex-shrink:0; color:#EF9C20;"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+                    <span style="font-size:24px; font-weight:600; color:#333;">12</span>
+                    <span class="icon" style="width:14px;height:14px; flex-shrink:0; color:#1890FF;"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; justify-content:flex-start; padding-top:16px; padding-bottom:16px; cursor:pointer;">
+                  <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Seller Settlement</span>
+                    <span class="icon" style="width:18px;height:18px; flex-shrink:0; color:#1890FF;"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+                    <span style="font-size:24px; font-weight:600; color:#333;">8</span>
+                    <span class="icon" style="width:14px;height:14px; flex-shrink:0; color:#1890FF;"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- row 2, slot 1: Sales Trend (stat-card style) -->
+          <!-- label row: Business Performance / Marketplace Status -->
+          <div style="grid-column:1 / 9; grid-row:2 / 3; display:flex; align-items:center;">
+            <span style="font-size:16px; font-weight:600; color:#333;">Business Performance</span>
+          </div>
+          <div style="grid-column:9 / 13; grid-row:2 / 3; display:flex; align-items:center;">
+            <span style="font-size:16px; font-weight:600; color:#333;">Marketplace Status</span>
+          </div>
+
+          <div style="grid-column:1 / 5; grid-row:3 / 4; background:#fff; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,0.05); display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:16px 16px 0 16px;">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+                <span style="font-size:13px; color:#8a8a8a;">Sales Trend</span>
+                <div style="width:34px; height:34px; border-radius:10px; background:#FFF7EC; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#EF9C20;">
+                  <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                </div>
+              </div>
+              <div style="font-size:26px; font-weight:700; color:#1a1a1a; margin-top:8px;">RM 6,120.00</div>
+              <div style="display:flex; align-items:center; gap:4px; margin-top:4px; font-size:12px; font-weight:600; color:#1BBE6B;">
+                <span class="icon" style="width:12px;height:12px;"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                +18.2%
+              </div>
+            </div>
+            <svg viewBox="0 0 200 70" style="width:100%; height:100%; flex:1; margin-top:6px;" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gradSales" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#EF9C20" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#EF9C20" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,55 C16.5,55 16.5,48 33,48 C50,48 50,50 67,50 C83.5,50 83.5,38 100,38 C116.5,38 116.5,30 133,30 C150,30 150,20 167,20 C183.5,20 183.5,10 200,10 L200,65 L0,65 Z" fill="url(#gradSales)"/>
+              <path d="M0,55 C16.5,55 16.5,48 33,48 C50,48 50,50 67,50 C83.5,50 83.5,38 100,38 C116.5,38 116.5,30 133,30 C150,30 150,20 167,20 C183.5,20 183.5,10 200,10" fill="none" stroke="#EF9C20" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- row 2, slot 2: Orders Trend (stat-card style) -->
+          <div style="grid-column:5 / 9; grid-row:3 / 4; background:#fff; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,0.05); display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:16px 16px 0 16px;">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+                <span style="font-size:13px; color:#8a8a8a;">Orders Trend</span>
+                <div style="width:34px; height:34px; border-radius:10px; background:#E6F7FF; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#1890FF;">
+                  <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+                </div>
+              </div>
+              <div style="font-size:26px; font-weight:700; color:#1a1a1a; margin-top:8px;">142</div>
+              <div style="display:flex; align-items:center; gap:4px; margin-top:4px; font-size:12px; font-weight:600; color:#1BBE6B;">
+                <span class="icon" style="width:12px;height:12px;"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                +9.4%
+              </div>
+            </div>
+            <svg viewBox="0 0 200 70" style="width:100%; height:100%; flex:1; margin-top:6px;" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gradOrders" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1890FF" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#1890FF" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,50 C16.5,50 16.5,55 33,55 C50,55 50,42 67,42 C83.5,42 83.5,45 100,45 C116.5,45 116.5,30 133,30 C150,30 150,25 167,25 C183.5,25 183.5,15 200,15 L200,65 L0,65 Z" fill="url(#gradOrders)"/>
+              <path d="M0,50 C16.5,50 16.5,55 33,55 C50,55 50,42 67,42 C83.5,42 83.5,45 100,45 C116.5,45 116.5,30 133,30 C150,30 150,25 167,25 C183.5,25 183.5,15 200,15" fill="none" stroke="#1890FF" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- row 2-3, spanning slot: Marketplace Status (4x1) -->
+          <div style="grid-column:9 / 13; grid-row:3 / 5; background:#fff; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:0 16px; display:flex; flex-direction:column;">
+            <div style="flex:1; display:grid; grid-template-rows:repeat(4, 1fr);">
+
+              <div style="display:flex; flex-direction:column; justify-content:flex-start; padding-top:16px; padding-bottom:16px; border-bottom:1px solid #f0f0f0;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">On Sale Products</span>
+                  <span class="icon" style="width:18px;height:18px; flex-shrink:0; color:#1BBE6B;"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+                </div>
+                <div style="font-size:24px; font-weight:600; color:#333; margin-top:6px;">642</div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; justify-content:flex-start; padding-top:16px; padding-bottom:16px; border-bottom:1px solid #f0f0f0;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pending Audit</span>
+                  <span class="icon" style="width:18px;height:18px; flex-shrink:0; color:#EF9C20;"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                </div>
+                <div style="font-size:24px; font-weight:600; color:#333; margin-top:6px;">36</div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; justify-content:flex-start; padding-top:16px; padding-bottom:16px; border-bottom:1px solid #f0f0f0;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Active Sellers</span>
+                  <span class="icon" style="width:18px;height:18px; flex-shrink:0; color:#A277FF;"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V13h6v9"/></svg></span>
+                </div>
+                <div style="font-size:24px; font-weight:600; color:#333; margin-top:6px;">274</div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; justify-content:flex-start; padding-top:16px; padding-bottom:16px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">New Sellers Today</span>
+                  <span class="icon" style="width:18px;height:18px; flex-shrink:0; color:#1890FF;"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span>
+                </div>
+                <div style="font-size:24px; font-weight:600; color:#333; margin-top:6px;">5</div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- row 3, slot 1: Page Views Trend (stat-card style) -->
+          <div style="grid-column:1 / 5; grid-row:4 / 5; background:#fff; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,0.05); display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:16px 16px 0 16px;">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+                <span style="font-size:13px; color:#8a8a8a;">Page Views Trend</span>
+                <div style="width:34px; height:34px; border-radius:10px; background:#F5EEFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#A277FF;">
+                  <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                </div>
+              </div>
+              <div style="font-size:26px; font-weight:700; color:#1a1a1a; margin-top:8px;">2,410</div>
+              <div style="display:flex; align-items:center; gap:4px; margin-top:4px; font-size:12px; font-weight:600; color:#1BBE6B;">
+                <span class="icon" style="width:12px;height:12px;"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                +12.7%
+              </div>
+            </div>
+            <svg viewBox="0 0 200 70" style="width:100%; height:100%; flex:1; margin-top:6px;" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gradPageViews" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#A277FF" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#A277FF" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,45 C16.5,45 16.5,50 33,50 C50,50 50,40 67,40 C83.5,40 83.5,35 100,35 C116.5,35 116.5,28 133,28 C150,28 150,32 167,32 C183.5,32 183.5,15 200,15 L200,65 L0,65 Z" fill="url(#gradPageViews)"/>
+              <path d="M0,45 C16.5,45 16.5,50 33,50 C50,50 50,40 67,40 C83.5,40 83.5,35 100,35 C116.5,35 116.5,28 133,28 C150,28 150,32 167,32 C183.5,32 183.5,15 200,15" fill="none" stroke="#A277FF" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- row 3, slot 2: New Users Trend (stat-card style) -->
+          <div style="grid-column:5 / 9; grid-row:4 / 5; background:#fff; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,0.05); display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:16px 16px 0 16px;">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+                <span style="font-size:13px; color:#8a8a8a;">New Users Trend</span>
+                <div style="width:34px; height:34px; border-radius:10px; background:#EBF9EE; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#1BBE6B;">
+                  <span class="icon" style="width:17px;height:17px;"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span>
+                </div>
+              </div>
+              <div style="font-size:26px; font-weight:700; color:#1a1a1a; margin-top:8px;">96</div>
+              <div style="display:flex; align-items:center; gap:4px; margin-top:4px; font-size:12px; font-weight:600; color:#1BBE6B;">
+                <span class="icon" style="width:12px;height:12px;"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                +22.5%
+              </div>
+            </div>
+            <svg viewBox="0 0 200 70" style="width:100%; height:100%; flex:1; margin-top:6px;" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gradNewUsers" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1BBE6B" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#1BBE6B" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,58 C16.5,58 16.5,50 33,50 C50,50 50,45 67,45 C83.5,45 83.5,38 100,38 C116.5,38 116.5,30 133,30 C150,30 150,25 167,25 C183.5,25 183.5,12 200,12 L200,65 L0,65 Z" fill="url(#gradNewUsers)"/>
+              <path d="M0,58 C16.5,58 16.5,50 33,50 C50,50 50,45 67,45 C83.5,45 83.5,38 100,38 C116.5,38 116.5,30 133,30 C150,30 150,25 167,25 C183.5,25 183.5,12 200,12" fill="none" stroke="#1BBE6B" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- row 4, slot 1: Top Pending Overview (title sits outside the card) -->
+          <div style="grid-column:1 / 7; grid-row:5 / 6; margin-top:20px; display:flex; flex-direction:column;">
+            <div style="margin-bottom:14px;">
+              <div style="font-size:16px; font-weight:600; color:#333;">Top Pending Overview</div>
+            </div>
+            <div style="background:#fff; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:16px; display:flex; flex-direction:column;">
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f9f9f9;">
+                <div style="display:flex; align-items:center;">
+                  <div style="width:28px; height:28px; border-radius:50%; background:#FFF0F0; display:flex; align-items:center; justify-content:center; margin-right:10px; flex-shrink:0; color:#F56C6C;">
+                    <span class="icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+                  </div>
+                  <span style="font-size:12px; color:#666;">Pending Shipment &gt; 3 Days</span>
+                </div>
+                <span style="font-size:14px; font-weight:600; color:#333;">21</span>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f9f9f9;">
+                <div style="display:flex; align-items:center;">
+                  <div style="width:28px; height:28px; border-radius:50%; background:#FFF7EC; display:flex; align-items:center; justify-content:center; margin-right:10px; flex-shrink:0; color:#EF9C20;">
+                    <span class="icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
+                  </div>
+                  <span style="font-size:12px; color:#666;">Pending Refund &gt; 3 Days</span>
+                </div>
+                <span style="font-size:14px; font-weight:600; color:#333;">4</span>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f9f9f9;">
+                <div style="display:flex; align-items:center;">
+                  <div style="width:28px; height:28px; border-radius:50%; background:#E6F7FF; display:flex; align-items:center; justify-content:center; margin-right:10px; flex-shrink:0; color:#1890FF;">
+                    <span class="icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                  </div>
+                  <span style="font-size:12px; color:#666;">Products Pending Audit</span>
+                </div>
+                <span style="font-size:14px; font-weight:600; color:#333;">36</span>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 0;">
+                <div style="display:flex; align-items:center;">
+                  <div style="width:28px; height:28px; border-radius:50%; background:#F5EEFF; display:flex; align-items:center; justify-content:center; margin-right:10px; flex-shrink:0; color:#A277FF;">
+                    <span class="icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V13h6v9"/></svg></span>
+                  </div>
+                  <span style="font-size:12px; color:#666;">Sellers Pending Review</span>
+                </div>
+                <span style="font-size:14px; font-weight:600; color:#333;">7</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- row 4, slot 2: System Overview (title sits outside the card) -->
+          <div style="grid-column:7 / 13; grid-row:5 / 6; margin-top:20px; display:flex; flex-direction:column;">
+            <div style="margin-bottom:14px;">
+              <div style="font-size:16px; font-weight:600; color:#333;">System Overview</div>
+            </div>
+            <div style="background:#fff; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.05); padding:16px; display:flex; flex-direction:column;">
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f9f9f9;">
+                <div style="display:flex; align-items:center;">
+                  <div style="width:28px; height:28px; border-radius:6px; background:#EBF9EE; display:flex; align-items:center; justify-content:center; margin-right:10px; flex-shrink:0; color:#1BBE6B;">
+                    <span class="icon" style="width:16px;height:16px;"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+                  </div>
+                  <span style="font-size:12px; color:#666;">System Status</span>
+                </div>
+                <span style="font-size:12px; font-weight:600; color:#1BBE6B;">Healthy</span>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f9f9f9;">
+                <div style="display:flex; align-items:center;">
+                  <div style="width:28px; height:28px; border-radius:6px; background:#E6F7FF; display:flex; align-items:center; justify-content:center; margin-right:10px; flex-shrink:0; color:#1890FF;">
+                    <span class="icon" style="width:16px;height:16px;"><svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
+                  </div>
+                  <span style="font-size:12px; color:#666;">Last Backup</span>
+                </div>
+                <span style="font-size:12px; color:#333; font-weight:500;">Aug 24, 2026 2:00 AM</span>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0;">
+                <div style="display:flex; align-items:center;">
+                  <div style="width:28px; height:28px; border-radius:6px; background:#F5EEFF; display:flex; align-items:center; justify-content:center; margin-right:10px; flex-shrink:0; color:#A277FF;">
+                    <span class="icon" style="width:16px;height:16px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                  </div>
+                  <span style="font-size:12px; color:#666;">Server Time</span>
+                </div>
+                <span style="font-size:12px; color:#333; font-weight:500;">Aug 24, 2026 3:47 PM</span>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+      <!-- =============== /DASHBOARD CONTENT =============== -->
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var svgNS = 'http://www.w3.org/2000/svg';
+  var barsGroup = document.getElementById('salesBars');
+  var labelsGroup = document.getElementById('salesXLabels');
+  if (!barsGroup || !labelsGroup) return;
+
+  var today = new Date();
+  var year = today.getFullYear();
+  var month = today.getMonth();
+  // day 0 of next month = last day of this month; robust for 28/29/30/31
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  var plotLeft = 30, plotRight = 470, baseline = 100;
+  var plotWidth = plotRight - plotLeft;
+  var slot = plotWidth / daysInMonth;
+  var barWidth = Math.max(2.5, slot * 0.6);
+
+  function trend(i) {
+    var wave = 0.5 + 0.35 * Math.sin(i * 0.6 + 1.2) + 0.15 * Math.sin(i * 1.9 + 0.5);
+    return Math.min(1, Math.max(0, wave));
+  }
+
+  for (var i = 0; i < daysInMonth; i++) {
+    var isLast = i === daysInMonth - 1;
+    var h = isLast ? 92 : 12 + trend(i) * 70;
+    var x = plotLeft + i * slot + (slot - barWidth) / 2;
+    var y = baseline - h;
+
+    var rect = document.createElementNS(svgNS, 'rect');
+    rect.setAttribute('x', x.toFixed(2));
+    rect.setAttribute('y', y.toFixed(2));
+    rect.setAttribute('width', barWidth.toFixed(2));
+    rect.setAttribute('height', h.toFixed(2));
+    rect.setAttribute('rx', '2');
+    rect.setAttribute('fill', isLast ? '#0256FF' : 'rgba(2,86,255,0.18)');
+    barsGroup.appendChild(rect);
+  }
+
+  var labelStep = Math.ceil(daysInMonth / 6);
+  for (var d = 1; d <= daysInMonth; d += labelStep) {
+    labelsGroup.appendChild(makeLabel(d));
+  }
+  if ((daysInMonth - 1) % labelStep !== 0) {
+    labelsGroup.appendChild(makeLabel(daysInMonth));
+  }
+
+  function makeLabel(day) {
+    var idx = day - 1;
+    var cx = plotLeft + idx * slot + slot / 2;
+    var text = document.createElementNS(svgNS, 'text');
+    text.setAttribute('x', cx.toFixed(2));
+    text.setAttribute('y', '114');
+    text.setAttribute('font-size', '6');
+    text.setAttribute('fill', '#999');
+    text.setAttribute('text-anchor', 'middle');
+    text.textContent = day;
+    return text;
+  }
+})();
+</script>
+</body>
+</html>

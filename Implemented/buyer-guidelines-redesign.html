@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer Guidelines Pages</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+
+/*
+  Same theme as buyer-profile-security-redesign.html
+  Page: users/agreement_rules (one page for all 8 Guidelines items, picked by ?type=)
+  Data: agreementInfoApi(lang prefix + type) -> { agreement: '<html>' }  (rich text from admin, no title / date fields)
+  So the layout only styles generic HTML (h2 / h3 / p / ul / ol / table / blockquote / img / a)
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --fs-xl:20px;--fs-lg:16px;--fs-md:14px;--fs-sm:12px;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);font-size:var(--fs-md);line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none;cursor:pointer}
+svg{display:block;flex-shrink:0}
+[hidden]{display:none !important}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+
+/* ---------- Site header (same as current site) ---------- */
+.topbar{background:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:56px;height:92px}
+.logo{font-family:var(--sans-m);font-size:46px;letter-spacing:-2px;line-height:1}
+.logo span{color:#2F86F6}
+.search{flex:1;max-width:560px;display:flex;align-items:center;height:40px;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden}
+.search .scope{display:flex;align-items:center;gap:16px;padding:0 16px 0 20px;color:var(--text-2);border-right:1px solid var(--line);height:20px}
+.search input{flex:1;border:0;outline:0;padding:0 16px;font:inherit}
+.search input::placeholder{color:var(--text-3)}
+.search .go{width:80px;height:100%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.cart{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;border:1px solid #DCDFE3;border-radius:999px;color:var(--brand)}
+.nav{background:#fff;border-bottom:2px solid var(--brand)}
+.nav .wrap{display:flex;align-items:flex-end;gap:28px;height:42px}
+.cat{width:240px;flex-shrink:0;height:40px;background:var(--brand);color:#fff;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-lg)}
+.nav a{font-size:var(--fs-md);white-space:nowrap;padding-bottom:10px}
+.nav a:hover{color:var(--brand)}
+
+/* ---------- Layout (users.vue: left 200px + right, no white bg) ---------- */
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);padding:20px 0 80px;align-items:start}
+.layout main{padding:20px;min-width:0}
+
+/* ---------- Sidebar ---------- */
+.side{background:#fff;border-radius:12px;padding:16px 12px}
+.grp + .grp{margin-top:8px}
+.grp-head{width:100%;height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border-radius:8px;font-family:var(--sans-m)}
+.grp-head span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.grp-head:hover{background:var(--bg)}
+.grp-head svg{color:var(--text-3);transition:transform .2s}
+.grp.closed .grp-head svg{transform:rotate(-90deg)}
+.grp-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .2s ease}
+.grp.closed .grp-body{grid-template-rows:0fr}
+.grp-body > div{overflow:hidden}
+.s-item{width:100%;min-height:36px;display:flex;align-items:center;padding:8px 12px 8px 24px;border-radius:8px;color:var(--text-2);text-align:left;line-height:1.35;transition:background .15s,color .15s}
+.s-item:hover{background:var(--bg);color:var(--text)}
+.s-item.on{background:var(--brand-soft);color:var(--brand)}
+
+/* ---------- Page header (36px, same as My Orders) ---------- */
+.b-top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px;margin-bottom:16px;padding:0 4px}
+.b-top h1{font-family:var(--sans-m);font-weight:500;font-size:18px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Buttons (same as My Orders) ---------- */
+.btn{height:32px;min-width:88px;padding:0 18px;font-size:13px;border-radius:999px;border:1px solid #DCDFE3;background:#fff;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:border-color .15s,background .15s,color .15s}
+.btn:hover{border-color:var(--text-3)}
+.btn.ghost{border-color:var(--brand);color:var(--brand)}
+.btn.ghost:hover{background:var(--brand-soft)}
+
+.fade > *{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Doc card ---------- */
+.card{background:#fff;border:1px solid var(--line-2);border-radius:12px}
+.doc{padding:32px 40px 40px;min-height:480px}
+
+/* ---------- Rich text from admin (.rt = the v-html box) ---------- */
+.rt{max-width:720px;color:var(--text);font-size:var(--fs-md);line-height:1.85;word-break:break-word}
+.rt > :first-child{margin-top:0 !important}
+.rt h2{margin:32px 0 10px;font-family:var(--sans-m);font-weight:500;font-size:var(--fs-lg);line-height:1.5}
+.rt h3{margin:20px 0 6px;font-family:var(--sans-m);font-weight:500;font-size:var(--fs-md)}
+.rt p{margin:0 0 12px;color:#3A3F47}
+.rt ul,.rt ol{margin:0 0 12px;padding-left:22px;color:#3A3F47}
+.rt li{margin:4px 0;padding-left:4px}
+.rt li::marker{color:var(--text-3)}
+.rt a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+.rt b,.rt strong{font-family:var(--sans-m);font-weight:500;color:var(--text)}
+.rt blockquote{margin:16px 0;padding:12px 16px;border-radius:8px;background:var(--bg);border-left:3px solid var(--line-2);color:var(--text-2);font-size:13px}
+.rt blockquote p:last-child{margin:0}
+.rt table{width:100%;margin:12px 0 16px;border-collapse:separate;border-spacing:0;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;font-size:13px}
+.rt th,.rt td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.rt th{background:var(--bg);font-family:var(--sans-m);font-weight:500;color:var(--text-2)}
+.rt tr:last-child td{border-bottom:0}
+.rt td + td,.rt th + th{border-left:1px solid var(--line)}
+.rt img{display:block;max-width:100%;height:auto;margin:16px 0;border-radius:10px}
+.rt hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+
+/* ---------- Loading / empty ---------- */
+.sk{background:linear-gradient(90deg,#F0F1F3 25%,#F7F8F9 50%,#F0F1F3 75%);background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:6px}
+@keyframes sk{from{background-position:100% 0}to{background-position:-100% 0}}
+.sk-h{height:20px;width:38%;margin:0 0 16px}
+.sk-l{height:13px;margin:0 0 12px}
+.sk-gap{height:20px}
+.empty{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.empty .e-ic{width:64px;height:64px;border-radius:50%;background:var(--bg);color:var(--text-3);display:grid;place-items:center;margin-bottom:16px}
+.empty b{font-family:var(--sans-m);font-weight:500;font-size:15px}
+.empty small{font-size:13px;color:var(--text-3);margin:4px 0 18px}
+
+/* ---------- Back to top ---------- */
+.to-top{position:fixed;right:32px;bottom:32px;width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--line-2);color:var(--text-2);display:grid;place-items:center;box-shadow:0 4px 14px rgba(31,35,41,.08);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s,color .15s;z-index:50}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{color:var(--brand)}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:rgba(31,35,41,.9);color:#fff;padding:8px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Prototype-only settings (bottom left) ---------- */
+.proto{position:fixed;left:24px;bottom:24px;z-index:60}
+.proto-btn{width:44px;height:44px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(31,35,41,.25);transition:transform .2s}
+.proto-btn:hover{transform:rotate(30deg)}
+.proto-panel{position:absolute;left:0;bottom:56px;width:300px;max-height:calc(100vh - 120px);overflow:auto;padding:16px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(31,35,41,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .15s,transform .15s}
+.proto.open .proto-panel{opacity:1;transform:none;pointer-events:auto}
+.proto-title{font-family:var(--sans-m);margin-bottom:4px}
+.proto-hint{font-size:var(--fs-sm);color:var(--text-3);margin:12px 0 8px}
+.p-opt{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-align:left}
+.p-opt + .p-opt{margin-top:4px}
+.p-opt:hover{background:var(--bg)}
+.p-opt i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);flex-shrink:0}
+.p-opt.on{background:var(--brand-soft)}
+.p-opt.on i{border:5px solid var(--brand)}
+.p-opt small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .side{display:none}
+  .doc{padding:24px 20px 32px}
+  .to-top{right:16px;bottom:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- Site header -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="logo">crm<span>eb</span></div>
+    <div class="search">
+      <div class="scope">Product <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <input placeholder="Search products/shops">
+      <button class="go" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </div>
+    <a class="cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L22 7H6"/></svg>Cart(0)</a>
+  </div>
+</div>
+<div class="nav">
+  <div class="wrap">
+    <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Category</div>
+    <a>Flash Sale</a><a>Brand Shops</a><a>Coupon Center</a><a>My Orders</a><a>News</a><a>My Coupons</a><a>Recently Viewed</a><a>Returns &amp; Refunds</a>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <aside class="side" id="side"></aside>
+
+  <!-- users/agreement_rules -->
+  <main>
+    <div class="b-top"><h1 id="title"></h1></div>
+    <article class="card doc" id="doc"></article>
+  </main>
+</div>
+
+<button class="to-top" id="toTop" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<!-- Prototype-only settings -->
+<div class="proto" id="proto">
+  <div class="proto-panel">
+    <div class="proto-title">Prototype settings</div>
+    <div id="settings"></div>
+  </div>
+  <button class="proto-btn" data-proto title="Prototype settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Icons ---------- */
+const sv = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  down: sv('<path d="M6 9l6 6 6-6"/>', 14),
+  doc: sv('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', 28),
+};
+
+/* ---------- Demo data: agreementInfoApi('en/' + type).agreement ---------- */
+const ABOUT_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3DD"/><stop offset="1" stop-color="#FFB199"/></linearGradient></defs><rect width="720" height="260" fill="url(#g)"/><g fill="#E93323" opacity=".9"><rect x="250" y="70" width="220" height="140" rx="14"/><path d="M290 70a70 50 0 0 1 140 0" fill="none" stroke="#E93323" stroke-width="14"/></g><text x="360" y="155" text-anchor="middle" font-family="Arial" font-size="40" font-weight="700" fill="#fff">The9Sen</text></svg>');
+
+const DOCS = [
+  { id:'userinfo', name:'Terms & Conditions', html:`
+<p>Welcome to The9Sen. These Terms &amp; Conditions apply when you browse, buy or use any service on our website and app. By creating an account or placing an order, you agree to these terms.</p>
+<h2>1. Your account</h2>
+<p>You must be at least 18 years old, or have a parent's consent, to create an account.</p>
+<ul><li>Keep your password and verification codes private.</li><li>Tell us right away if you think someone else is using your account.</li><li>One person may hold only one buyer account.</li></ul>
+<h2>2. Placing orders</h2>
+<p>Products on The9Sen are sold by independent sellers. When you place an order, the contract of sale is between you and the seller. The9Sen provides the platform and handles payment.</p>
+<h3>2.1 Prices</h3>
+<p>All prices are in Malaysian Ringgit (RM) and include SST where it applies. Shipping fees are shown at checkout before you pay.</p>
+<h3>2.2 Cancelling an order</h3>
+<p>You may cancel an order before the seller ships it. Once shipped, please use <b>Returns &amp; Refunds</b> instead.</p>
+<h2>3. Payment</h2>
+<p>We accept FPX online banking, credit and debit cards, e-wallets and your The9Sen balance. Your payment is held by The9Sen and released to the seller only after you confirm receipt, or 7 days after delivery.</p>
+<blockquote><p>The9Sen will never ask for your card number or verification code by phone, chat or email.</p></blockquote>
+<h2>4. Reviews and content</h2>
+<p>Reviews must be honest and about the product you bought. We may remove reviews that contain abuse, personal details, links or advertising.</p>
+<h2>5. Prohibited use</h2>
+<ul><li>Buying in bulk to resell where the seller does not allow it.</li><li>Abusing coupons, points or promotions, including with multiple accounts.</li><li>Any action that breaks Malaysian law.</li></ul>
+<h2>6. Changes to these terms</h2>
+<p>We may update these terms from time to time. We will tell you of major changes by app notification or email at least 7 days before they take effect.</p>
+<h2>7. Contact us</h2>
+<p>Questions about these terms? Email <a>support@the9sen.com</a> or use Live Chat in the app.</p>` },
+
+  { id:'userprivacyinfo', name:'Privacy Policy', html:`
+<p>This Privacy Policy explains what personal data The9Sen collects, why we collect it and how we keep it safe, in line with the Personal Data Protection Act 2010 (PDPA).</p>
+<h2>1. Data we collect</h2>
+<table><thead><tr><th>Type</th><th>Examples</th><th>When</th></tr></thead><tbody>
+<tr><td>Account</td><td>Nickname, phone number, email, password</td><td>When you sign up</td></tr>
+<tr><td>Profile</td><td>Photo, gender, birthday, state and area</td><td>When you edit your profile</td></tr>
+<tr><td>Orders</td><td>Shipping address, items bought, payment status</td><td>When you check out</td></tr>
+<tr><td>Device</td><td>Device model, IP address, app version</td><td>When you use the app</td></tr>
+</tbody></table>
+<h2>2. How we use your data</h2>
+<ul><li>To process orders, payments, returns and refunds.</li><li>To send order updates and verification codes.</li><li>To recommend products based on what you viewed.</li><li>To detect fraud and keep accounts safe.</li></ul>
+<h2>3. Sharing with sellers and partners</h2>
+<p>We share your name, phone number and shipping address with the seller and courier only to deliver your order. We never sell your personal data.</p>
+<h2>4. How long we keep it</h2>
+<p>We keep order records for 7 years as required by tax law. Other data is deleted within 90 days after you delete your account.</p>
+<h2>5. Your rights</h2>
+<p>You can view and correct your data in <b>Profile</b>, and ask for a copy or deletion by emailing <a>privacy@the9sen.com</a>. We reply within 21 days.</p>
+<h2>6. Cookies</h2>
+<p>We use cookies to keep you logged in and remember your cart and language. You can turn cookies off in your browser, but some features may stop working.</p>` },
+
+  { id:'merincomminginfo', name:'Seller Agreement', html:`
+<p>This agreement applies to businesses and individuals who open a shop on The9Sen. Buyers do not need to accept it, but it explains what sellers have promised you.</p>
+<h2>1. Who can sell</h2>
+<ul><li>A business registered with SSM, or a Malaysian citizen aged 18 or above.</li><li>A valid Malaysian bank account in the same name.</li></ul>
+<h2>2. Products and listings</h2>
+<p>Sellers must describe products truthfully, show the real price and keep stock up to date. Counterfeit, illegal and restricted items are not allowed.</p>
+<h2>3. Shipping</h2>
+<p>Sellers must ship within the handling time shown on the product page, usually 2 working days, and upload a valid tracking number.</p>
+<h2>4. Returns and refunds</h2>
+<p>Sellers must accept return and refund requests that meet <b>Platform Rules</b>, and reply to each request within 48 hours.</p>
+<h2>5. Fees and payout</h2>
+<table><thead><tr><th>Fee</th><th>Rate</th></tr></thead><tbody>
+<tr><td>Commission</td><td>3% – 8% by category</td></tr>
+<tr><td>Payment processing</td><td>2% of the order total</td></tr>
+<tr><td>Payout</td><td>Free, every 7 days</td></tr>
+</tbody></table>
+<h2>6. Ending the agreement</h2>
+<p>Either side may end this agreement with 30 days' notice. Open orders must still be completed.</p>` },
+
+  { id:'aboutusinfo', name:'About Us', html:`
+<img src="${ABOUT_IMG}" alt="The9Sen">
+<p>The9Sen is a Malaysian online marketplace that brings trusted local sellers and everyday shoppers together. We started in 2023 in Kuala Lumpur with one goal: make good products easy to find and fair to buy.</p>
+<h2>What we do</h2>
+<ul><li>Over 12,000 sellers across all 13 states.</li><li>Secure payment held until you receive your order.</li><li>Easy returns and refunds, handled in the app.</li></ul>
+<h2>Our promise</h2>
+<p>Every seller is verified before opening a shop. If something goes wrong with an order, our support team steps in.</p>
+<h2>Contact</h2>
+<table><tbody>
+<tr><td>Customer service</td><td>support@the9sen.com · 9am – 6pm, Mon – Fri</td></tr>
+<tr><td>Seller support</td><td>seller@the9sen.com</td></tr>
+<tr><td>Office</td><td>Level 12, Menara Example, Jalan Ampang, 50450 Kuala Lumpur</td></tr>
+</tbody></table>` },
+
+  { id:'platfromruleinfo', name:'Platform Rules', html:`
+<p>These rules keep The9Sen fair for buyers and sellers. They apply to every order on the platform.</p>
+<h2>1. Shipping times</h2>
+<p>Sellers ship within 2 working days unless the product page says otherwise. If an order is not shipped in 5 working days, you may cancel it for a full refund.</p>
+<h2>2. Returns and refunds</h2>
+<table><thead><tr><th>Reason</th><th>Time limit</th><th>Return shipping paid by</th></tr></thead><tbody>
+<tr><td>Wrong or damaged item</td><td>7 days after delivery</td><td>Seller</td></tr>
+<tr><td>Not as described</td><td>7 days after delivery</td><td>Seller</td></tr>
+<tr><td>Changed my mind</td><td>7 days after delivery, if the seller allows it</td><td>Buyer</td></tr>
+<tr><td>Item not received</td><td>15 days after shipping</td><td>Not needed</td></tr>
+</tbody></table>
+<h3>2.1 If the seller declines</h3>
+<p>You can open a dispute from the refund details page. The9Sen will review the evidence from both sides and decide within 5 working days.</p>
+<h2>3. Order confirmation</h2>
+<p>Orders are confirmed automatically 7 days after delivery. After that, payment is released to the seller.</p>
+<h2>4. Reviews</h2>
+<p>You can review a product within 30 days after confirming receipt. Sellers may not offer rewards for good reviews.</p>
+<h2>5. Penalties</h2>
+<ul><li>Late shipping, fake tracking numbers or selling banned items lead to warnings, then shop suspension.</li><li>Buyers who abuse returns or coupons may lose access to promotions.</li></ul>` },
+
+  { id:'useraccountcancelinfo', name:'Account Deletion Terms', html:`
+<p>Please read these terms before you delete your The9Sen account. Deleting an account is permanent.</p>
+<h2>1. Before you delete</h2>
+<p>You can delete your account only when:</p>
+<ol><li>You have no unpaid, unshipped or in-transit orders.</li><li>You have no open return, refund or dispute.</li><li>Your balance is RM 0.00 (withdraw it first).</li></ol>
+<h2>2. What you will lose</h2>
+<ul><li>Your order history, reviews and Recently Viewed list.</li><li>Unused coupons and points. These cannot be moved or refunded.</li><li>Your followed shops and wishlist.</li></ul>
+<blockquote><p>The phone number and email of a deleted account can be used to sign up again after 30 days.</p></blockquote>
+<h2>3. Records we must keep</h2>
+<p>We keep order and payment records for 7 years as required by Malaysian tax law. They are not linked to an active account.</p>` },
+
+  { id:'useraccountcancelnoticeinfo', name:'Account Deletion Notice', html:`
+<p>You have asked to delete your The9Sen account. Here is what happens next.</p>
+<h2>Waiting period</h2>
+<p>Your account will be deleted 7 days after your request. During this time you can log in to cancel the request.</p>
+<h2>After deletion</h2>
+<ul><li>You will be logged out on all devices.</li><li>You will no longer receive order or promotion messages.</li><li>Your profile and reviews will no longer be shown.</li></ul>
+<h2>Need help?</h2>
+<p>If you did not make this request, contact <a>support@the9sen.com</a> right away.</p>` },
+
+  { id:'coupon/agreement/info', name:'Coupon Terms', html:`
+<p>These terms apply to every coupon you collect or receive on The9Sen, including platform coupons, shop coupons and free-shipping coupons.</p>
+<h2>1. Types of coupons</h2>
+<table><thead><tr><th>Type</th><th>Issued by</th><th>Where it works</th></tr></thead><tbody>
+<tr><td>Platform coupon</td><td>The9Sen</td><td>Eligible items from any shop</td></tr>
+<tr><td>Shop coupon</td><td>The seller</td><td>That shop only</td></tr>
+<tr><td>Free-shipping coupon</td><td>The9Sen</td><td>Shipping fee of eligible orders</td></tr>
+</tbody></table>
+<h2>2. Using coupons</h2>
+<ul><li>Each coupon can be used once, before its expiry date.</li><li>One platform coupon and one shop coupon can be used per shop in an order.</li><li>The order must meet the minimum spend after other discounts.</li></ul>
+<h2>3. Refunds and cancelled orders</h2>
+<p>If you cancel an unpaid order, the coupon is returned to your account if it has not expired. Coupons used on refunded orders are not returned.</p>
+<h2>4. Misuse</h2>
+<p>Coupons have no cash value and cannot be sold or exchanged. We may cancel coupons collected with fake or multiple accounts.</p>` },
+];
+
+/* ---------- Settings ---------- */
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (_) { return null; } };
+const SETTINGS = [
+  { key:'glState', hint:'State', def:'ok', opts:[
+    { v:'ok', name:'Loaded', desc:'API returned the HTML' },
+    { v:'loading', name:'Loading', desc:'Skeleton while waiting' },
+    { v:'empty', name:'Empty / failed', desc:'No HTML set in admin, or API error' },
+  ]},
+];
+const S = {};
+SETTINGS.forEach(s => { const v = store(s.key); S[s.key] = s.opts.some(o => o.v === v) ? v : s.def; });
+S.glState = 'ok';
+let cur = DOCS.some(d => d.id === store('glDoc')) ? store('glDoc') : DOCS[0].id;
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600); }
+
+/* ---------- Sidebar (pages/users/defaultUser.ts) ---------- */
+const SIDE = [
+  { name:'Orders', items:['My Orders','Review & Gallery'] },
+  { name:'Favourites', items:['Wishlist','Followed Shops'] },
+  { name:'My Wallet', items:['Balance','Coupons','Points'] },
+  { name:'History', items:['Recently Viewed'] },
+  { name:'Customer Service', items:['Returns & Refunds'] },
+  { name:'Account Settings', items:['Shipping Address','Profile','Password & Security'] },
+];
+function renderSide() {
+  $('side').innerHTML = SIDE.map(g => `
+    <div class="grp closed">
+      <button class="grp-head"><span>${g.name}</span>${I.down}</button>
+      <div class="grp-body"><div>${g.items.map(n => `<button class="s-item" data-nav>${n}</button>`).join('')}</div></div>
+    </div>`).join('') + `
+    <div class="grp">
+      <button class="grp-head"><span>Guidelines</span>${I.down}</button>
+      <div class="grp-body"><div>${DOCS.map(d => `<button class="s-item ${d.id === cur ? 'on' : ''}" data-doc="${d.id}">${d.name}</button>`).join('')}</div></div>
+    </div>`;
+}
+
+/* ---------- Page ---------- */
+function renderPage() {
+  const d = DOCS.find(x => x.id === cur);
+  $('title').textContent = d.name;
+  document.title = `${d.name} - The9Sen`;
+
+  const doc = $('doc');
+
+  if (S.glState === 'loading') {
+    const lines = w => w.map(x => `<div class="sk sk-l" style="width:${x}%"></div>`).join('');
+    doc.innerHTML = `<div class="sk sk-h"></div>${lines([96,100,88,72])}<div class="sk-gap"></div><div class="sk sk-h" style="width:28%"></div>${lines([100,94,60])}<div class="sk-gap"></div><div class="sk sk-h" style="width:34%"></div>${lines([92,100,80,45])}`;
+  } else if (S.glState === 'empty') {
+    doc.innerHTML = `<div class="empty"><div class="e-ic">${I.doc}</div><b>Nothing to show yet</b><small>This page hasn't been published, or it didn't load.</small><button class="btn ghost" data-retry>Try Again</button></div>`;
+  } else {
+    doc.innerHTML = `<div class="rt">${d.html}</div>`;
+  }
+
+
+  doc.classList.remove('fade'); void doc.offsetWidth; doc.classList.add('fade');
+  spy();
+}
+
+/* Back to top shows after scrolling down */
+function spy() { $('toTop').classList.toggle('show', window.scrollY > 600); }
+
+function renderSettings() {
+  $('settings').innerHTML = SETTINGS.map(s => `
+    <div class="proto-hint">${s.hint}</div>
+    ${s.opts.map(o => `<button class="p-opt ${S[s.key] === o.v ? 'on' : ''}" data-set="${s.key}|${o.v}"><i></i><span>${o.name}<small>${o.desc}</small></span></button>`).join('')}`).join('');
+}
+
+function render() { renderSide(); renderPage(); renderSettings(); }
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  if (!e.target.closest('#proto')) $('proto').classList.remove('open');
+  const el = e.target.closest('[data-proto],[data-set],[data-doc],[data-nav],.grp-head,[data-retry]');
+  if (!el) return;
+  const d = el.dataset;
+
+  if (el.hasAttribute('data-proto')) { $('proto').classList.toggle('open'); return; }
+  if (d.set) { const [k, v] = d.set.split('|'); S[k] = v; if (k !== 'glState') store(k, v); renderPage(); renderSettings(); return; }
+  if (d.doc) {
+    if (d.doc === cur) return;
+    cur = d.doc; store('glDoc', cur);
+    document.querySelectorAll('[data-doc]').forEach(b => b.classList.toggle('on', b.dataset.doc === cur));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    renderPage(); return;
+  }
+  if (el.hasAttribute('data-nav')) { toast('Other page (not part of this prototype)'); return; }
+  if (el.classList.contains('grp-head')) { el.parentElement.classList.toggle('closed'); return; }
+  if (el.hasAttribute('data-retry')) { S.glState = 'loading'; renderPage(); renderSettings(); setTimeout(() => { S.glState = 'ok'; renderPage(); renderSettings(); }, 900); return; }
+});
+$('toTop').addEventListener('click', () => window.scrollTo({ top: 0 }));
+window.addEventListener('scroll', spy, { passive: true });
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Details Refunds</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+
+/*
+  Same system as buyer-order-list-redesign.html
+  Type scale: 20 page title / grand total · 16 status & card titles · 14 default · 12 secondary
+  Spacing scale: 4 · 8 · 12 · 16 · 24 · 32
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --t-red:#E93323;--t-orange:#F77234;--t-dark:#1F2329;--t-green:#14A44D;--t-grey:#999FA8;
+  --fs-xl:20px;--fs-lg:16px;--fs-md:14px;--fs-sm:12px;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:var(--fs-md);line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none;cursor:pointer}
+ol{list-style:none}
+svg{display:block;flex-shrink:0}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+
+/* ---------- Site header (same as current site) ---------- */
+.topbar{background:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:56px;height:92px}
+.logo{font-family:var(--sans-m);font-size:46px;letter-spacing:-2px;line-height:1}
+.logo span{color:#2F86F6}
+.search{flex:1;max-width:560px;display:flex;align-items:center;height:40px;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden}
+.search .scope{display:flex;align-items:center;gap:16px;padding:0 16px 0 20px;color:var(--text-2);border-right:1px solid var(--line);height:20px}
+.search input{flex:1;border:0;outline:0;padding:0 16px;font:inherit}
+.search input::placeholder{color:var(--text-3)}
+.search .go{width:80px;height:100%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.cart{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;border:1px solid #DCDFE3;border-radius:999px;color:var(--brand)}
+.nav{background:#fff;border-bottom:2px solid var(--brand)}
+.nav .wrap{display:flex;align-items:flex-end;gap:28px;height:42px}
+.cat{width:240px;flex-shrink:0;height:40px;background:var(--brand);color:#fff;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-lg)}
+.nav a{font-size:var(--fs-md);white-space:nowrap;padding-bottom:10px}
+.nav a:hover,.nav a.on{color:var(--brand)}
+
+/* ---------- Page header ---------- */
+.page{padding:16px 0 80px}
+.crumb{display:flex;align-items:center;gap:8px;height:20px;padding:0 4px;font-size:var(--fs-sm);color:var(--text-3)}
+.crumb a:hover{color:var(--brand)}
+.crumb b{font-weight:400;color:var(--text-2)}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 4px}
+.title-row h1{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-xl)}
+.meta{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap}
+.copy{display:inline-grid;place-items:center;color:var(--text-3);transition:color .15s}
+.copy:hover{color:var(--brand)}
+.link{flex-shrink:0;font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap}
+.link:hover{color:var(--brand)}
+.body.fade > *{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Status hero: status, next step, actions, progress ---------- */
+.hero{position:relative;z-index:2;background:#fff;border-radius:12px;padding:24px 32px;margin-top:8px}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.hero-main{min-width:0}
+.hero-status{--tone:var(--t-dark);display:flex;align-items:center;gap:8px;font-family:var(--sans-m);font-size:15px;color:var(--tone)}
+.hero-status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.hero-desc{margin-top:4px;color:var(--text-2)}
+.hero-desc b{font-family:var(--din);font-weight:600;color:var(--brand)}
+.acts{display:flex;align-items:center;gap:12px;flex-shrink:0;font-size:13px}
+.acts .menu{font-size:var(--fs-md)}  /* only the button row is smaller, not the More dropdown */
+.acts .btn{height:32px;min-width:88px;padding:0 18px}  /* same size as My Orders buttons */
+.acts .more > button{height:32px}
+
+.steps{display:grid;grid-template-columns:repeat(5,1fr);margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.step{position:relative;display:flex;flex-direction:column;align-items:center}
+.step + .step::before{content:"";position:absolute;top:11px;left:calc(-50% + 20px);right:calc(50% + 20px);height:2px;border-radius:2px;background:var(--line-2)}
+.step.done::before{background:var(--brand)}
+.s-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-2);background:#fff;display:grid;place-items:center;color:#fff}
+.step.done .s-dot{border-color:var(--brand);background:var(--brand)}
+.step.now .s-dot{box-shadow:0 0 0 4px var(--brand-soft)}
+.s-name{margin-top:8px;color:var(--text-3)}
+.step.done .s-name{color:var(--text)}
+.step.now .s-name{font-family:var(--sans-m)}
+.s-time{min-height:18px;font-size:var(--fs-sm);color:var(--text-3)}
+
+/* ---------- Two columns: details left, payment right ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.aside{position:sticky;top:16px}
+.panel{background:#fff;border-radius:12px;padding:24px 32px;transition:box-shadow .3s}
+.panel.flash{box-shadow:0 0 0 2px var(--brand)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.panel-title{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-lg)}
+
+/* Delivery: address, parcel, tracking updates */
+.d-row{display:flex;align-items:center;gap:16px}
+.d-row + .d-row{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.d-ico{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--bg);color:var(--text-2)}
+.d-info{flex:1;min-width:0}
+.d-line{display:flex;align-items:center;gap:8px;min-width:0}
+.d-sub{margin-top:4px;font-size:var(--fs-sm);color:var(--text-3)}
+.d-side{flex-shrink:0;font-size:var(--fs-sm);color:var(--text-2)}
+.tl{margin:16px 0 0 52px}
+.ev{position:relative;display:flex;align-items:baseline;gap:16px;padding:0 0 12px 20px;color:var(--text-2)}
+.ev::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--line-2)}
+.ev::after{content:"";position:absolute;left:3px;top:19px;bottom:-3px;width:2px;border-radius:2px;background:var(--line)}
+.ev:first-child{color:var(--text)}
+.ev:first-child::before{background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.ev time{width:112px;flex-shrink:0;font-size:var(--fs-sm);color:var(--text-3)}
+.ev span{min-width:0}
+.ev.extra{display:none}
+.tl.all .ev.extra{display:flex}
+.ev:last-child{padding-bottom:0}
+.ev:last-child::after,.tl:not(.all) .ev.cut::after{display:none}
+.tl-more{display:flex;align-items:center;gap:4px;margin:4px 0 0 72px;font-size:var(--fs-sm);color:var(--text-3)}
+.tl-more:hover{color:var(--brand)}
+.tl-more svg{transition:transform .2s}
+.tl-more.all svg{transform:rotate(180deg)}
+
+/* Items: same card + status sections as the order list */
+.card{background:#fff;border-radius:12px}
+.c-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 32px;border-bottom:1px solid var(--line)}
+.store{display:flex;align-items:center;gap:8px;min-width:0}
+.store svg{color:var(--text-3)}
+.store-name{font-family:var(--sans-m)}
+.store-name:hover{color:var(--brand)}
+.chat{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--text-3)}
+.chat:hover{background:var(--bg);color:var(--brand)}
+.c-body{padding:0 32px 8px}
+/* Gap rule: last item bottom -> line = line -> next status = 16px (8 item padding + 8 sec padding); status -> first item = 12px (4 head margin + 8 item padding) */
+.sec{padding:16px 0 8px}
+.sec + .sec{border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;height:20px;margin-bottom:4px}
+.sec-label{--tone:var(--t-dark);display:flex;align-items:center;gap:8px;font-family:var(--sans-m);color:var(--tone)}
+.sec-label::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.sec-side{font-size:var(--fs-sm);color:var(--text-3)}
+a.sec-side:hover{color:var(--brand)}
+.item{display:flex;align-items:center;gap:16px;padding:8px 0;cursor:pointer}
+.thumb{width:64px;height:64px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.thumb svg{width:56%;height:56%}
+.i-info{flex:1;min-width:0}
+.i-name{transition:color .15s}
+.item:hover .i-name{color:var(--brand)}
+.i-sub{margin-top:8px;font-size:var(--fs-sm);color:var(--text-3)}
+.i-price{width:120px;text-align:right;font-family:var(--din)}
+/* Return / Refund request info, under the items it covers */
+
+/* Order info */
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px}
+.kv > div{min-width:0}
+.kv dt{font-size:var(--fs-sm);color:var(--text-3)}
+.kv dd{margin-top:4px}
+.kv dd.muted{color:var(--text-3)}
+.kv dd a:hover{color:var(--brand)}
+
+/* Payment summary */
+.pay{padding:24px}
+.p-row{display:flex;align-items:center;justify-content:space-between;gap:16px;height:32px;color:var(--text-2)}
+.p-row .num{font-family:var(--din);color:var(--text)}
+.p-total{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-top:12px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--sans-m)}
+.p-total b{font-family:var(--din);font-weight:600;font-size:var(--fs-xl)}
+.p-note{margin-top:4px;text-align:right;font-size:var(--fs-sm);color:var(--text-3)}
+.p-refunds{margin-top:16px;padding-top:8px;border-top:1px solid var(--line)}
+.p-lbl{--tone:var(--t-dark);display:flex;align-items:center;gap:8px;color:var(--tone)}
+.p-lbl::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-sub{margin-top:-4px;text-align:right;font-size:var(--fs-sm);color:var(--text-3)}
+.p-net{color:var(--text);font-family:var(--sans-m)}
+
+/* Buttons */
+.btn{height:36px;min-width:96px;padding:0 20px;border-radius:999px;border:1px solid #DCDFE3;background:#fff;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.btn:hover{border-color:var(--text-3)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+.more{position:relative}
+.more > button{height:36px;padding:0 8px;color:var(--text-3)}
+.more > button:hover{color:var(--text)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:168px;padding:8px;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(31,35,41,.12);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .15s;z-index:4}
+.more.open .menu{opacity:1;transform:none;pointer-events:auto}
+.menu button{width:100%;height:36px;padding:0 12px;border-radius:6px;text-align:left;color:var(--text-2)}
+.menu button:hover{background:var(--bg);color:var(--text)}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:rgba(31,35,41,.9);color:#fff;padding:8px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.dlg{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(31,35,41,.4);opacity:0;pointer-events:none;transition:opacity .15s}
+.dlg.show{opacity:1;pointer-events:auto}
+.dlg-box{width:400px;max-width:calc(100% - 32px);padding:24px;border-radius:12px;background:#fff}
+.dlg-title{font-family:var(--sans-m);font-size:var(--fs-lg)}
+.dlg-text{margin-top:8px;color:var(--text-2)}
+.dlg-acts{display:flex;justify-content:flex-end;margin-top:24px}
+
+/* ---------- Prototype-only settings (bottom left) ---------- */
+.proto{position:fixed;left:24px;bottom:24px;z-index:60}
+.proto-btn{width:44px;height:44px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(31,35,41,.25);transition:transform .2s}
+.proto-btn:hover{transform:rotate(30deg)}
+.proto-panel{position:absolute;left:0;bottom:56px;width:360px;max-height:calc(100vh - 120px);overflow:auto;padding:16px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(31,35,41,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .15s,transform .15s}
+.proto.open .proto-panel{opacity:1;transform:none;pointer-events:auto}
+.proto-title{font-family:var(--sans-m);margin-bottom:4px}
+.proto-hint{font-size:var(--fs-sm);color:var(--text-3);margin-bottom:12px}
+.opt{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-align:left}
+.opt + .opt{margin-top:4px}
+.opt:hover{background:var(--bg)}
+.opt i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);flex-shrink:0}
+.opt > span{min-width:0}
+.opt > span > span{display:block}
+.opt.on{background:var(--brand-soft)}
+.opt.on i{border:5px solid var(--brand)}
+.opt small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+.proto-link{display:block;margin-top:12px;padding:12px 12px 0;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--text-2)}
+.proto-link:hover{color:var(--brand)}
+
+@media (max-width:1000px){
+  .title-row{height:auto;padding:12px 4px;flex-direction:column;align-items:flex-start;gap:4px}
+  .hero-top{flex-direction:column;align-items:flex-start;gap:16px}
+  .grid{grid-template-columns:1fr}
+  .aside{position:static}
+  .kv{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Site header -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="logo">crm<span>eb</span></div>
+    <div class="search">
+      <div class="scope">Product <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <input placeholder="Search products/shops">
+      <button class="go" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </div>
+    <a class="cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L22 7H6"/></svg>Cart(0)</a>
+  </div>
+</div>
+<div class="nav">
+  <div class="wrap">
+    <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Category</div>
+    <a>Flash Sale</a><a>Brand Shops</a><a>Coupon Center</a><a class="on">My Orders</a><a>News</a><a>My Coupons</a><a>Recently Viewed</a><a>Returns &amp; Refunds</a>
+  </div>
+</div>
+
+<div class="wrap page">
+  <div class="crumb"><a data-act="Back to My Orders">My Orders</a><span>›</span><b>Order Details</b></div>
+  <div class="title-row"><h1>Order Details</h1><div class="meta" id="meta"></div></div>
+  <div class="body" id="body">
+    <section class="hero" id="hero"></section>
+    <div class="grid">
+      <div class="col" id="main"></div>
+      <div class="aside" id="aside"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Prototype-only: switch order scenario -->
+<div class="proto" id="proto">
+  <div class="proto-panel">
+    <div class="proto-title">Prototype settings</div>
+    <div class="proto-hint">Refund amounts in Payment summary · chosen: B</div>
+    <div id="rfOpts"></div>
+    <div class="proto-hint" style="margin-top:16px">Order scenario</div>
+    <div id="opts"></div>
+    <a class="proto-link" id="other"></a>
+  </div>
+  <button class="proto-btn" data-proto title="Prototype settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Shown when "Order received" is clicked while a Return / Refund request is still open -->
+<div class="dlg" id="dlg" role="dialog" aria-modal="true">
+  <div class="dlg-box">
+    <div class="dlg-title">Open Return / Refund request</div>
+    <div class="dlg-text">Cancel your open Return / Refund request before confirming you've received this order.</div>
+    <div class="dlg-acts"><button class="btn primary" data-dlg>OK</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Icons ---------- */
+const sv = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  store: sv('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-5h4v5"/>'),
+  chat: sv('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'),
+  copy: sv('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', 12),
+  down: sv('<path d="M6 9l6 6 6-6"/>', 14),
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 14),
+  pin: sv('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+  truck: sv('<path d="M2 6h12v10H2z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="6.5" cy="17.5" r="1.5"/><circle cx="17.5" cy="17.5" r="1.5"/>'),
+};
+
+/* ---------- Product thumbnails (placeholder art) ---------- */
+const ART = {
+  tee:'<path d="M23 12l-9 4-7 10 8 5 3-4v25h28V27l3 4 8-5-7-10-9-4c-2 4-5 6-9 6s-7-2-9-6z"/>',
+  shoe:'<path d="M6 42c0-8 3-14 8-15l10-1c3 4 7 6 12 6l9 2c8 2 13 5 13 10v2H6z"/><rect x="6" y="46" width="52" height="5" rx="2.5" opacity=".55"/>',
+  buds:'<circle cx="22" cy="24" r="9"/><rect x="19" y="28" width="6" height="22" rx="3"/><circle cx="42" cy="24" r="9"/><rect x="39" y="28" width="6" height="22" rx="3"/>',
+  case:'<rect x="19" y="7" width="26" height="50" rx="7"/><circle cx="27" cy="16" r="3.5" fill="#fff" opacity=".7"/>',
+  mug:'<rect x="12" y="20" width="30" height="32" rx="5"/><path d="M42 27h5a7 7 0 010 14h-5" fill="none" stroke="currentColor" stroke-width="5"/>',
+  watch:'<rect x="24" y="5" width="16" height="14" rx="3" opacity=".6"/><rect x="24" y="45" width="16" height="14" rx="3" opacity=".6"/><rect x="18" y="16" width="28" height="32" rx="8"/><circle cx="32" cy="32" r="8" fill="#fff" opacity=".5"/>',
+  bottle:'<rect x="26" y="8" width="12" height="10" rx="2" opacity=".6"/><rect x="21" y="18" width="22" height="38" rx="6"/>',
+  lamp:'<path d="M20 10h24l8 18H12z"/><rect x="30" y="28" width="4" height="20"/><rect x="18" y="48" width="28" height="6" rx="3"/>',
+  mat:'<rect x="8" y="26" width="48" height="16" rx="8"/><circle cx="48" cy="34" r="5" fill="#fff" opacity=".5"/>',
+  socks:'<path d="M20 8h14v26l12 8c4 3 3 10-3 11l-4 1c-3 0-5-1-7-3L20 41z"/>',
+  sheet:'<rect x="14" y="10" width="36" height="44" rx="5"/><circle cx="26" cy="28" r="3" fill="#fff" opacity=".6"/><circle cx="38" cy="28" r="3" fill="#fff" opacity=".6"/><path d="M25 40q7 5 14 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>',
+  cable:'<path d="M14 52c0-14 8-16 18-16s18-2 18-16V14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="44" y="6" width="12" height="12" rx="2"/>',
+  vase:'<path d="M24 8h16v8c8 6 10 14 8 24-2 10-8 16-16 16s-14-6-16-16c-2-10 0-18 8-24z"/>',
+  dress:'<path d="M26 6h12l-2 12 12 38H16l12-38z"/>',
+  belt:'<rect x="6" y="26" width="52" height="12" rx="3"/><rect x="22" y="22" width="14" height="20" rx="3" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>',
+};
+const thumb = p => `<div class="thumb" style="--c:${p.color}"><svg viewBox="0 0 64 64" fill="currentColor">${ART[p.kind]}</svg></div>`;
+const fmt = n => (n < 0 ? '−' : '') + 'RM' + Math.abs(n).toFixed(2);
+
+/* ---------- Mock data (same products as the order list prototype) ---------- */
+const P = {
+  sneaker:{name:'Runner X Lightweight Sneakers',spec:'White, EU 42',price:239,kind:'shoe',color:'#5B6CFF'},
+  socks:{name:'Ankle Sports Socks (3 pairs)',spec:'Grey, Free size',price:19.9,kind:'socks',color:'#8A94A6'},
+  boots:{name:'Trail Hiking Boots',spec:'Brown, EU 43',price:289,kind:'shoe',color:'#8B5E3C'},
+  spray:{name:'Waterproof Shoe Spray 200ml',spec:'Default',price:25,kind:'bottle',color:'#0EA5E9'},
+  tee:{name:'Trailblazer Sports Tee',spec:'Default',price:45,kind:'tee',color:'#2B2F36'},
+  tshirt:{name:'T-shirt',spec:'Black, S',price:28,kind:'tee',color:'#5A6270'},
+  jacket:{name:'Classic Denim Jacket',spec:'Blue, M',price:159,kind:'tee',color:'#3B5B92'},
+  dress:{name:'Floral Midi Dress',spec:'Navy, M',price:129,kind:'dress',color:'#4F46E5'},
+  shirt:{name:'Oxford Button-down Shirt',spec:'White, L',price:89,kind:'tee',color:'#7C8DA6'},
+  belt:{name:'Leather Belt',spec:'Tan, 90cm',price:59,kind:'belt',color:'#A0703C'},
+  buds:{name:'Wireless Earbuds Pro',spec:'Black',price:189,kind:'buds',color:'#1F2937'},
+  pcase:{name:'Clear Phone Case',spec:'iPhone 16',price:25,kind:'case',color:'#3B9BF5'},
+  power:{name:'Power Bank 20000mAh',spec:'Black',price:99,kind:'case',color:'#475569'},
+  cable:{name:'USB-C Fast Charging Cable 1m',spec:'White',price:15,kind:'cable',color:'#64748B'},
+  mug:{name:'Stoneware Mug Set (2 pcs)',spec:'Sage green',price:59.9,kind:'mug',color:'#5E9C72'},
+  lamp:{name:'Linen Table Lamp',spec:'Warm white',price:129,kind:'lamp',color:'#C08A4B'},
+  vase:{name:'Glass Flower Vase',spec:'Clear, 30cm',price:69,kind:'vase',color:'#38A3C7'},
+  runner:{name:'Linen Table Runner',spec:'Beige',price:39,kind:'mat',color:'#C8A26E'},
+  diffuser:{name:'Aroma Diffuser 300ml',spec:'Stone grey',price:69,kind:'bottle',color:'#94A3B8'},
+  watch:{name:'Smart Watch S2',spec:'Midnight, 44mm',price:399,kind:'watch',color:'#334155'},
+  mat:{name:'Pro Grip Yoga Mat 6mm',spec:'Lavender',price:79,kind:'mat',color:'#8B5CF6'},
+  serum:{name:'Hydra Glow Serum',spec:'30ml',price:89,kind:'bottle',color:'#EC4899'},
+  mask:{name:'Aqua Sheet Mask (5 pcs)',spec:'Hydrating',price:39,kind:'sheet',color:'#38BDF8'},
+};
+
+const TONE = {
+  'To pay':'red', 'Paid':'dark', 'In transit':'dark', 'Delivered':'dark', 'Completed':'green', 'Cancelled':'grey',
+  'Refund in progress':'orange', 'Return and refund in progress':'orange', 'In dispute':'red', 'Refunded':'grey',
+};
+const LINK = {
+  'Refund in progress':'Refund details', 'Return and refund in progress':'Return and refund details',
+  'In dispute':'Dispute details', 'Refunded':'Refund details',
+};
+// Open requests block "Order received" until they are cancelled
+const OPEN = ['Refund in progress', 'Return and refund in progress', 'In dispute'];
+const x = (p, qty = 1) => ({ ...p, qty });
+const S = (label, ...items) => ({ label, items });
+// R = Return / Refund section: one request covering the items listed
+const R = (label, refund, ...items) => ({ label, refund, items });
+
+const ADDRESS = { name:'Tan Mei Ling', phone:'+60 12-345 6789', line:'No. 12, Jalan SS 2/24, SS 2, 47300 Petaling Jaya, Selangor, Malaysia' };
+const FPX = 'Online banking (FPX)';
+const VISA = 'Credit card (Visa •••• 4242)';
+const EINV_LATER = 'Available after the order is completed';
+
+/*
+  status  = fulfilment status shown in the hero (same as the order list tab)
+  steps   = timestamps of the steps done so far (Placed · Paid · Shipped · Delivered · Completed); null = no progress bar
+  secs    = status sections, every product (or qty unit) sits in exactly one
+  fees    = payment lines after the items subtotal
+  Buttons: max 2 visible, the rest in "More". Rules follow the current system (order_list.vue / order_details.vue):
+  - Refund (money only): Paid, not shipped yet (status 1) · section "Refund in progress"
+  - Return and Refund: Delivered, before "Order received" (status 5) · section "Return and refund in progress"
+  - Once shipped, a request is always Return and Refund, and it can only start after delivery (none while In transit)
+  - Wording: only "Refund" or "Return and Refund"; write "Return / Refund" only when the type is not known
+  - "Delivered" button: In transit (status 4) → order becomes Delivered
+  - Order received: Delivered (status 5) → order completes; blocked while a Return / Refund is open
+  - Buy again: any order after payment, except whole-order refunded
+  - Delete order: Completed / Cancelled, not whole-order refunded
+*/
+const SCENARIOS = [
+  { key:'paid-refunded', no:'SH853179239649717187036', store:'TechHub Store', placed:'2026-10-26 15:54', status:'Paid',
+    desc:'The seller is preparing your parcel. Ships by 2026-10-29.',
+    steps:['2026-10-26 15:54', '2026-10-26 15:56'],
+    ship:{ courier:'J&T Express', pending:'Not shipped yet', eta:'Ships by 2026-10-29', events:[
+      ['2026-10-26 15:56', 'Payment confirmed. Waiting for the seller to ship.'] ] },
+    secs:[
+      S('Paid', x(P.buds)),
+      R('Refunded', { no:'RF2026102716080517', amount:25, note:'Refunded to Online banking (FPX) · 2026-10-27 16:20' }, x(P.pcase)),
+    ],
+    fees:[['Shipping fee', 0]],
+    method:FPX, receipt:true, einvoice:EINV_LATER, remark:'',
+    secondary:'Refund', more:['Buy again', 'Change address', 'Remind seller'] },
+
+  { key:'transit-refund', no:'SH636179239728697536113', store:'SportZone Store', placed:'2026-10-19 16:08', status:'In transit',
+    desc:'Your parcel is on the way.',
+    steps:['2026-10-19 16:08', '2026-10-19 16:10', '2026-10-20 09:30'],
+    ship:{ courier:'J&T Express', track:'JT6200123456789', events:[
+      ['2026-10-21 14:20', 'Arrived at sorting hub, Shah Alam'],
+      ['2026-10-21 06:10', 'Departed from origin hub, Johor Bahru'],
+      ['2026-10-20 18:40', 'Arrived at origin hub, Johor Bahru'],
+      ['2026-10-20 09:30', 'Picked up by J&T Express'],
+      ['2026-10-19 16:10', 'Payment confirmed. Waiting for the seller to ship.'] ] },
+    secs:[
+      S('In transit', x(P.tee)),
+      R('Refunded', { no:'RF2026101917204409', amount:28, note:'Refunded before shipping · Online banking (FPX) · 2026-10-19 18:05' }, x(P.tshirt)),
+    ],
+    fees:[['Shipping fee', 5.4]],
+    method:FPX, receipt:true, einvoice:EINV_LATER, remark:'Please pack carefully',
+    primary:'Delivered', more:['Buy again', 'Contact seller'] },
+
+  { key:'delivered-return', no:'SH889179239400172265510', store:'Urban Kicks', placed:'2026-10-20 13:40', status:'Delivered',
+    desc:'Delivered on 2026-10-23 12:30.',
+    steps:['2026-10-20 13:40', '2026-10-20 13:42', '2026-10-21 10:00', '2026-10-23 12:30'],
+    ship:{ courier:'J&T Express', track:'JT6200121873360', eta:'Delivered 2026-10-23', events:[
+      ['2026-10-23 12:30', 'Delivered · Received by Tan Mei Ling'],
+      ['2026-10-23 08:15', 'Out for delivery, Petaling Jaya'],
+      ['2026-10-22 19:50', 'Arrived at sorting hub, Shah Alam'],
+      ['2026-10-21 10:00', 'Picked up by J&T Express'] ] },
+    secs:[
+      S('Delivered', x(P.spray)),
+      R('Return and refund in progress', { no:'RF2026102409125581', amount:289, note:'Send the item back by 2026-10-31' }, x(P.boots)),
+    ],
+    fees:[['Shipping fee', 8], ['Shipping discount', -8]],
+    method:FPX, receipt:true, einvoice:EINV_LATER, remark:'',
+    secondary:'Return and Refund', primary:'Order received', more:['Buy again', 'Contact seller'] },
+
+  { key:'delivered-refunded', no:'SH845179238902553187409', store:'PixelGear', placed:'2026-10-17 18:25', status:'Delivered',
+    desc:'Delivered on 2026-10-19 16:00. This order completes automatically on 2026-10-26.',
+    steps:['2026-10-17 18:25', '2026-10-17 18:27', '2026-10-18 10:40', '2026-10-19 16:00'],
+    ship:{ courier:'Ninja Van', track:'NVMY0921837465', eta:'Delivered 2026-10-19', events:[
+      ['2026-10-19 16:00', 'Delivered · Received by Tan Mei Ling'],
+      ['2026-10-19 09:05', 'Out for delivery, Petaling Jaya'],
+      ['2026-10-18 10:40', 'Picked up by Ninja Van'] ] },
+    secs:[
+      S('Delivered', x(P.power), x(P.cable)),
+      R('Refunded', { no:'RF2026101920110839', amount:15, note:'Refunded to Online banking (FPX) · 2026-10-20 10:15' }, x(P.cable)),
+    ],
+    fees:[['Shipping fee', 5], ['Platform voucher', -5]],
+    method:FPX, receipt:true, einvoice:EINV_LATER, remark:'',
+    secondary:'Return and Refund', primary:'Order received', more:['Buy again', 'Contact seller'] },
+
+  { key:'delivered-dispute', no:'SH812179238517740096632', store:'HomeNest', placed:'2026-10-15 11:02', status:'Delivered',
+    desc:'Delivered on 2026-10-18 14:45.',
+    steps:['2026-10-15 11:02', '2026-10-15 11:05', '2026-10-16 09:20', '2026-10-18 14:45'],
+    ship:{ courier:'J&T Express', track:'JT6200120554918', eta:'Delivered 2026-10-18', events:[
+      ['2026-10-18 14:45', 'Delivered · Received by Tan Mei Ling'],
+      ['2026-10-18 08:30', 'Out for delivery, Petaling Jaya'],
+      ['2026-10-17 20:10', 'Arrived at sorting hub, Shah Alam'],
+      ['2026-10-16 09:20', 'Picked up by J&T Express'] ] },
+    secs:[
+      S('Delivered', x(P.runner)),
+      R('In dispute', { no:'RF2026102117304416', amount:69, note:'Platform reviewing · Decision by 2026-10-28' }, x(P.vase)),
+    ],
+    fees:[['Shipping fee', 0]],
+    method:FPX, receipt:true, einvoice:EINV_LATER, remark:'Fragile, please wrap the vase',
+    secondary:'Return and Refund', primary:'Order received', more:['Buy again', 'Contact seller', 'Contact platform'] },
+
+  { key:'delivered-return-refunded', no:'SH803179238144906631275', store:'ModeStore', placed:'2026-10-12 21:47', status:'Delivered',
+    desc:'Delivered on 2026-10-14 11:00.',
+    steps:['2026-10-12 21:47', '2026-10-12 21:50', '2026-10-13 10:30', '2026-10-14 11:00'],
+    ship:{ courier:'Pos Laju', track:'ER102938466MY', eta:'Delivered 2026-10-14', events:[
+      ['2026-10-14 11:00', 'Delivered · Received by Tan Mei Ling'],
+      ['2026-10-14 07:45', 'Out for delivery, Petaling Jaya'],
+      ['2026-10-13 10:30', 'Picked up by Pos Laju'] ] },
+    secs:[
+      S('Delivered', x(P.dress)),
+      R('Return and refund in progress', { no:'RF2026101609415528', amount:89, note:'Return parcel on the way · Pos Laju ER102938475MY' }, x(P.shirt)),
+      R('Refunded', { no:'RF2026101415203377', amount:59, note:'Refunded to Credit card (Visa •••• 4242) · 2026-10-15 09:10' }, x(P.belt)),
+    ],
+    fees:[['Shipping fee', 6], ['Seller voucher', -6]],
+    method:VISA, receipt:true, einvoice:EINV_LATER, remark:'',
+    secondary:'Return and Refund', primary:'Order received', more:['Buy again', 'Contact seller'] },
+
+  { key:'completed-refunded', no:'SH318179236604438827715', store:'BeautyLab Official', placed:'2026-10-02 11:47', status:'Completed',
+    desc:'Completed on 2026-10-12 15:30. Share a review to help other buyers.',
+    steps:['2026-10-02 11:47', '2026-10-02 11:50', '2026-10-03 10:00', '2026-10-05 15:30', '2026-10-12 15:30'],
+    ship:{ courier:'J&T Express', track:'JT6200118803127', eta:'Delivered 2026-10-05', events:[
+      ['2026-10-05 15:30', 'Delivered · Received by Tan Mei Ling'],
+      ['2026-10-05 08:50', 'Out for delivery, Petaling Jaya'],
+      ['2026-10-04 21:15', 'Arrived at sorting hub, Shah Alam'],
+      ['2026-10-03 10:00', 'Picked up by J&T Express'] ] },
+    secs:[
+      S('Completed', x(P.serum), x(P.mask)),
+      R('Refunded', { no:'RF2026100610225647', amount:39, note:'Refunded to Online banking (FPX) · 2026-10-07 09:30' }, x(P.mask)),
+    ],
+    fees:[['Shipping fee', 0]],
+    method:FPX, receipt:true, einvoice:{ act:'Request e-invoice', text:'Request by 2026-10-31' }, remark:'',
+    secondary:'Buy again', primary:'Write review', more:['Delete order'] },
+
+  { key:'refunded', no:'SH291179235640281174523', store:'StyleHub', placed:'2026-09-30 19:36', status:'Refunded',
+    desc:'RM159.00 was refunded to Online banking (FPX) on 2026-10-01 16:30.',
+    steps:null, ship:null,
+    secs:[
+      R('Refunded', { no:'RF2026100114081962', amount:159, note:'Refunded to Online banking (FPX) · 2026-10-01 16:30' }, x(P.jacket)),
+    ],
+    fees:[['Shipping fee', 0]],
+    // Whole-order refunded: current details page shows no Buy again / Delete order
+    method:FPX, receipt:'Not available for refunded orders', einvoice:'Not available for refunded orders', remark:'' },
+];
+const DEFAULT = 'transit-refund';
+const STORE_KEY = 'orderDetailRefundScenario';
+const OTHER = { href:'buyer-order-details-redesign.html', text:'Open the version without refund items ›' };
+
+/* ---------- Helpers ---------- */
+const toneOf = l => `var(--t-${TONE[l]})`;
+const units = o => o.secs.flatMap(s => s.items);
+const subtotal = o => units(o).reduce((a, it) => a + it.price * it.qty, 0);
+const qtyOf = o => units(o).reduce((a, it) => a + it.qty, 0);
+const totalOf = o => subtotal(o) + o.fees.reduce((a, f) => a + f[1], 0);
+const panel = (title, body, id, cls = '') => `<section class="panel ${cls}"${id ? ` id="${id}"` : ''}><div class="panel-head"><h2 class="panel-title">${title}</h2></div>${body}</section>`;
+const copyBtn = v => `<button class="copy" title="Copy" data-copy="${v}">${I.copy}</button>`;
+
+const btns = o => `
+  ${o.more ? `<div class="more"><button data-more>More</button><div class="menu">${o.more.map(m => `<button data-act="${m}">${m}</button>`).join('')}</div></div>` : ''}
+  ${o.secondary ? `<button class="btn" data-act="${o.secondary}">${o.secondary}</button>` : ''}
+  ${o.primary ? `<button class="btn primary" data-act="${o.primary}">${o.primary}</button>` : ''}`;
+
+/* ---------- Hero: status + next step + actions + progress ---------- */
+const STEPS = ['Paid', 'Shipped', 'In transit', 'Delivered', 'Completed'];
+// o.steps = [placed, paid, shipped, delivered, completed]; In transit = first tracking update after pickup
+const stepTimes = o => {
+  const [, paid, shipped, delivered, completed] = o.steps;
+  let transit;
+  if (shipped) {
+    const ev = ((o.ship && o.ship.events) || []).map(e => e[0]).filter(t => t > shipped && (!delivered || t < delivered)).sort();
+    transit = ev[0] || (delivered ? shipped : undefined);
+  }
+  return [paid, shipped, transit, delivered, completed];
+};
+const hero = o => `
+  <div class="hero-top">
+    <div class="hero-main">
+      <div class="hero-status" style="--tone:${toneOf(o.status)}">${o.status}</div>
+      <div class="hero-desc one">${o.desc}</div>
+    </div>
+    <div class="acts">${btns(o)}</div>
+  </div>
+  ${o.steps ? `<ol class="steps">${STEPS.map((n, i, arr, times = stepTimes(o)) => {
+    const t = times[i];
+    const last = times.reduce((a, x, j) => x ? j : a, -1);
+    const cls = t ? (i === last ? 'done now' : 'done') : '';
+    return `<li class="step ${cls}"><span class="s-dot">${t ? I.check : ''}</span><span class="s-name">${n}</span><span class="s-time">${t || ''}</span></li>`;
+  }).join('')}</ol>` : ''}`;
+
+/* ---------- Delivery: address + parcel + tracking updates ---------- */
+const delivery = o => {
+  const a = ADDRESS, s = o.ship;
+  const canChange = o.status === 'To pay' || o.status === 'Paid';
+  let html = `
+    <div class="d-row">
+      <span class="d-ico">${I.pin}</span>
+      <div class="d-info"><div class="one">${a.name} · ${a.phone}</div><div class="d-sub one">${a.line}</div></div>
+      ${canChange ? `<a class="link" data-act="Change address">Change</a>` : ''}
+    </div>`;
+  if (s) {
+    const id = s.track ? `<span class="one">${s.courier} · ${s.track}</span>${copyBtn(s.track)}` : `<span class="one">${s.courier}</span>`;
+    html += `
+      <div class="d-row">
+        <span class="d-ico">${I.truck}</span>
+        <div class="d-info"><div class="d-line">${id}</div><div class="d-sub one">${s.track ? 'Standard delivery' : s.pending}</div></div>
+        ${s.eta ? `<span class="d-side">${s.eta}</span>` : ''}
+      </div>`;
+    if (s.events.length) {
+      const many = s.events.length > 2;
+      html += `<ol class="tl">${s.events.map(([t, txt], i) =>
+        `<li class="ev${i > 1 ? ' extra' : ''}${i === 1 && many ? ' cut' : ''}"><time>${t}</time><span class="one">${txt}</span></li>`).join('')}</ol>`;
+      if (many) html += `<button class="tl-more" data-tl>Show all updates${I.down}</button>`;
+    }
+  }
+  return panel('Delivery', html, 'delivery');
+};
+
+/* ---------- Items: store + status sections ---------- */
+const itemRow = it => `
+  <div class="item" data-act="View product">
+    ${thumb(it)}
+    <div class="i-info">
+      <div class="i-name one">${it.name}</div>
+      <div class="i-sub one">${it.spec} · ×${it.qty}</div>
+    </div>
+    <div class="i-price">${fmt(it.price)}</div>
+  </div>`;
+
+const section = s => {
+  const link = LINK[s.label];
+  const side = !link ? ''
+    : `<a class="sec-side" data-act="${link}">${link} ›</a>`;
+  return `
+    <div class="sec">
+      <div class="sec-head"><span class="sec-label" style="--tone:${toneOf(s.label)}">${s.label}</span>${side}</div>
+      ${s.items.map(itemRow).join('')}
+    </div>`;
+};
+
+const items = o => `
+  <article class="card">
+    <header class="c-head">
+      <div class="store">${I.store}<a class="store-name one" data-act="Visit ${o.store}">${o.store}</a><button class="chat" title="Contact seller" data-act="Contact seller">${I.chat}</button></div>
+      <a class="link" data-act="Visit ${o.store}">Visit shop ›</a>
+    </header>
+    <div class="c-body">${o.secs.map(section).join('')}</div>
+  </article>`;
+
+/* ---------- Order info ---------- */
+// string = plain (muted) note, { act, text } = link
+const dd = v => !v || typeof v === 'string'
+  ? `<dd class="one muted">${v || '—'}</dd>`
+  : `<dd class="one"><a data-act="${v.act}">${v.text} ›</a></dd>`;
+const info = o => panel('Order info', `
+  <dl class="kv">
+    <div><dt>Payment method</dt>${o.method ? `<dd class="one">${o.method}</dd>` : dd()}</div>
+    <div><dt>Receipt</dt>${dd(o.receipt === true ? { act:'View receipt', text:'View receipt' } : o.receipt)}</div>
+    <div><dt>E-invoice</dt>${dd(o.einvoice)}</div>
+    <div><dt>Remarks to seller</dt>${o.remark ? `<dd class="one">${o.remark}</dd>` : dd()}</div>
+  </dl>`);
+
+/* ---------- Payment summary (+ Return / Refund amounts) ---------- */
+// DECISION (chosen): B · one row per status. Same status labels as the item sections
+// (Refund in progress / Return and refund in progress / In dispute / Refunded), amounts added up per status;
+// covers "some refunded + some in progress" and "all refunded". A and C kept only for comparison.
+const RF_VIEWS = [
+  { v:'status', name:'B · One row per status (chosen)', desc:'Refund / Return and refund in progress, In dispute, Refunded' },
+  { v:'fixed', name:'A · Refunded / In progress', desc:'Two fixed rows + Net paid after refunds' },
+  { v:'line', name:'C · One line with breakdown', desc:'Refunds total, split in a grey line below' },
+];
+const RF_KEY = 'orderDetailRefundViewChosen';
+let rfView = 'status';
+try { const v = localStorage.getItem(RF_KEY); if (RF_VIEWS.some(x => x.v === v)) rfView = v; } catch (_) {}
+
+const pRow = (label, v, tone) => `<div class="p-row"><span class="p-lbl" style="--tone:${tone}">${label}</span><span class="num">${fmt(v)}</span></div>`;
+const refundBlock = o => {
+  const list = o.secs.filter(s => s.refund);
+  if (!list.length) return '';
+  const done = list.filter(s => s.label === 'Refunded').reduce((a, s) => a + s.refund.amount, 0);
+  const open = list.filter(s => s.label !== 'Refunded').reduce((a, s) => a + s.refund.amount, 0);
+  let html = '';
+  if (rfView === 'fixed') {
+    // A: a row only shows when its amount > 0; Net paid once something is refunded
+    html = (done ? pRow('Refunded', done, 'var(--t-grey)') : '')
+      + (open ? pRow('In progress', open, 'var(--t-orange)') : '')
+      + (done ? `<div class="p-row p-net"><span>Net paid</span><span class="num">${fmt(totalOf(o) - done)}</span></div>` : '');
+  } else if (rfView === 'status') {
+    // B: one row per status label
+    const by = {};
+    list.forEach(s => { by[s.label] = (by[s.label] || 0) + s.refund.amount; });
+    html = Object.entries(by).map(([l, v]) => pRow(l, v, toneOf(l))).join('');
+  } else {
+    // C: one Refunds row + breakdown
+    const parts = [done && `${fmt(done)} refunded`, open && `${fmt(open)} in progress`].filter(Boolean);
+    html = `<div class="p-row"><span>Refunds</span><span class="num">${fmt(done + open)}</span></div>`
+      + (parts.length ? `<div class="p-sub">${parts.join(' · ')}</div>` : '');
+  }
+  return `<div class="p-refunds">${html}</div>`;
+};
+
+const pay = o => {
+  const rows = [[`Items (${qtyOf(o)})`, subtotal(o)], ...o.fees];
+  return panel('Payment summary', `
+    ${rows.map(([l, v]) => `<div class="p-row"><span>${l}</span><span class="num">${v === 0 ? 'Free' : fmt(v)}</span></div>`).join('')}
+    <div class="p-total"><span>${o.totalLabel || 'Total paid'}</span><b>${fmt(totalOf(o))}</b></div>
+    ${o.payNote ? `<div class="p-note">${o.payNote}</div>` : ''}
+    ${refundBlock(o)}`,
+    '', 'pay');
+};
+
+/* ---------- Render ---------- */
+let current = DEFAULT;
+try { current = localStorage.getItem(STORE_KEY) || DEFAULT; } catch (_) {}
+
+const scenarioOf = () => SCENARIOS.find(s => s.key === current) || SCENARIOS.find(s => s.key === DEFAULT);
+
+function render() {
+  const o = scenarioOf();
+  document.getElementById('meta').innerHTML = `Order No ${o.no}${copyBtn(o.no)}·<span>Placed ${o.placed}</span>`;
+  document.getElementById('hero').innerHTML = hero(o);
+  document.getElementById('main').innerHTML = delivery(o) + items(o) + info(o);
+  document.getElementById('aside').innerHTML = pay(o);
+  document.getElementById('rfOpts').innerHTML = RF_VIEWS.map(r =>
+    `<button class="opt ${r.v === rfView ? 'on' : ''}" data-rfview="${r.v}"><i></i><span><span class="one">${r.name}</span><small class="one">${r.desc}</small></span></button>`).join('');
+  document.getElementById('opts').innerHTML = SCENARIOS.map(s =>
+    `<button class="opt ${s.key === o.key ? 'on' : ''}" data-scenario="${s.key}"><i></i><span><span class="one">${s.secs.map(c => c.label).join(' + ')}${s.tag ? ` · ${s.tag}` : ''}</span><small class="one">${s.store} · ${s.no}</small></span></button>`).join('');
+  const body = document.getElementById('body');
+  body.classList.remove('fade'); void body.offsetWidth; body.classList.add('fade');
+  tickCountdown();
+}
+
+/* ---------- Countdown for unpaid order ---------- */
+const payDeadline = Date.now() + (14 * 60 + 32) * 1000;
+function tickCountdown() {
+  const s = Math.max(0, Math.round((payDeadline - Date.now()) / 1000));
+  const txt = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  document.querySelectorAll('[data-countdown]').forEach(el => el.textContent = txt);
+}
+setInterval(tickCountdown, 1000);
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  if (!e.target.closest('.more')) document.querySelectorAll('.more.open').forEach(m => m.classList.remove('open'));
+  if (!e.target.closest('#proto')) document.getElementById('proto').classList.remove('open');
+  if (e.target.id === 'dlg') document.getElementById('dlg').classList.remove('show');
+
+  const el = e.target.closest('[data-rfview],[data-scenario],[data-proto],[data-copy],[data-more],[data-scroll],[data-tl],[data-dlg],[data-act],.nav a');
+  if (!el) return;
+
+  if (el.dataset.rfview) {
+    rfView = el.dataset.rfview;
+    try { localStorage.setItem(RF_KEY, rfView); } catch (_) {}
+    render();
+  } else if (el.dataset.scenario) {
+    current = el.dataset.scenario;
+    try { localStorage.setItem(STORE_KEY, current); } catch (_) {}
+    render();
+  } else if (el.hasAttribute('data-proto')) {
+    document.getElementById('proto').classList.toggle('open');
+  } else if (el.dataset.copy) {
+    try { navigator.clipboard.writeText(el.dataset.copy); } catch (_) {}
+    toast('Copied');
+  } else if (el.hasAttribute('data-more')) {
+    const m = el.parentElement, was = m.classList.contains('open');
+    document.querySelectorAll('.more.open').forEach(o => o.classList.remove('open'));
+    m.classList.toggle('open', !was);
+  } else if (el.dataset.scroll) {
+    const target = document.getElementById(el.dataset.scroll);
+    target.scrollIntoView({ behavior:'smooth', block:'center' });
+    target.classList.add('flash');
+    setTimeout(() => target.classList.remove('flash'), 1200);
+  } else if (el.hasAttribute('data-tl')) {
+    const all = el.previousElementSibling.classList.toggle('all');
+    el.classList.toggle('all', all);
+    el.firstChild.textContent = all ? 'Show less' : 'Show all updates';
+  } else if (el.hasAttribute('data-dlg')) {
+    document.getElementById('dlg').classList.remove('show');
+  } else if (el.dataset.act === 'Order received' && scenarioOf().secs.some(s => OPEN.includes(s.label))) {
+    document.getElementById('dlg').classList.add('show');
+  } else if (el.dataset.act) {
+    el.closest('.more')?.classList.remove('open');
+    toast(el.dataset.act);
+  } else if (el.matches('.nav a')) {
+    e.preventDefault();
+  }
+});
+
+const other = document.getElementById('other');
+other.href = OTHER.href;
+other.textContent = OTHER.text;
+
+render();
+</script>
+</body>
+</html>

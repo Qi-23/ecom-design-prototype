@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer Coupons</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+
+/*
+  Page: /users/user_coupon (view/mer-pc/pages/users/user_coupon.vue)
+  Designs (prototype settings, bottom left), each with 1 / 2 / 3 columns:
+    Current look · pink body + watermark, red strip with vertical text (components/couponList.vue + mycoupon.png)
+    Soft stub    · white ticket, soft red value stub, dashed cut line
+    Red stub     · white ticket, red gradient stub like the balance tile
+    List         · one card with rows, grouped by status (columns not used)
+  Tickets are drawn in CSS so they can stretch past the fixed 306 x 130 png.
+
+  Type scale (page body):
+    28 coupon value · 18 page title (as current system) · 16 value unit (RM / %) · 14 default · 12 chips / secondary info
+  Spacing scale: 4 · 8 · 12 · 16 · 24 · 32
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --amber:#F77234;
+  --tk-on:#FFF4F3;--tk-tag:#FFE1DE;--tk-wait:#F27D72;
+  --tk-off:#F2F3F5;--tk-off-tag:#E5E6EB;--tk-off-strip:#C9CDD4;
+  --fs-val:28px;--fs-xl:20px;--fs-lg:16px;--fs-md:14px;--fs-sm:12px;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:var(--fs-md);line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none;cursor:pointer}
+svg{display:block;flex-shrink:0}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+
+/* ---------- Site header (same as current site) ---------- */
+.topbar{background:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:56px;height:92px}
+.logo{font-family:var(--sans-m);font-size:46px;letter-spacing:-2px;line-height:1}
+.logo span{color:#2F86F6}
+.search{flex:1;max-width:560px;display:flex;align-items:center;height:40px;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden}
+.search .scope{display:flex;align-items:center;gap:16px;padding:0 16px 0 20px;color:var(--text-2);border-right:1px solid var(--line);height:20px}
+.search input{flex:1;border:0;outline:0;padding:0 16px;font:inherit}
+.search input::placeholder{color:var(--text-3)}
+.search .go{width:80px;height:100%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.cart{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;border:1px solid #DCDFE3;border-radius:999px;color:var(--brand)}
+.nav{background:#fff;border-bottom:2px solid var(--brand)}
+.nav .wrap{display:flex;align-items:flex-end;gap:28px;height:42px}
+.cat{width:240px;flex-shrink:0;height:40px;background:var(--brand);color:#fff;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-lg)}
+.nav a{font-size:var(--fs-md);white-space:nowrap;padding-bottom:10px}
+.nav a:hover,.nav a.on{color:var(--brand)}
+
+/* ---------- Layout ---------- */
+/* same as users.vue: left box 200px, right content 1000px with 20px padding, 20px from the nav */
+.layout{display:grid;grid-template-columns:200px minmax(0,1000px);padding:20px 0 80px;align-items:start}
+.layout main{padding:20px}
+
+/* ---------- Sidebar ---------- */
+.side{background:#fff;border-radius:12px;padding:16px 12px}
+.grp + .grp{margin-top:8px}
+.grp-head{width:100%;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:8px;font-family:var(--sans-m)}
+.grp-head:hover{background:var(--bg)}
+.grp-head svg{color:var(--text-3);transition:transform .2s}
+.grp.closed .grp-head svg{transform:rotate(-90deg)}
+.grp-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .2s ease}
+.grp.closed .grp-body{grid-template-rows:0fr}
+.grp-body > div{overflow:hidden}
+.s-item{width:100%;height:36px;display:flex;align-items:center;padding:0 12px 0 24px;border-radius:8px;color:var(--text-2);text-align:left;transition:background .15s,color .15s}
+.s-item:hover{background:var(--bg);color:var(--text)}
+.s-item.on{background:var(--brand-soft);color:var(--brand)}
+
+/* ---------- Page header: same size / position as current order_list.vue (.list-top, .list-tabs) ---------- */
+.b-top{display:flex;align-items:center;justify-content:space-between;height:36px;margin-bottom:16px;padding:0 4px}
+.b-top h1{font-family:var(--sans-m);font-weight:500;font-size:18px}
+.get{display:flex;align-items:center;gap:4px;font-size:var(--fs-sm);color:var(--brand)}
+.get:hover{text-decoration:underline}
+.chips{display:flex;gap:12px;margin:16px 0;padding:0 4px}
+.chip{height:30px;line-height:28px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:#fff;color:var(--text-2);font-size:var(--fs-sm);white-space:nowrap;transition:color .15s,border-color .15s,background .15s}
+.chip:hover{border-color:var(--text-3);color:var(--text)}
+.chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-family:var(--sans-m)}
+
+/* ---------- Coupon tickets: grid + columns ---------- */
+.list{display:grid;gap:16px}
+.cols-1{grid-template-columns:1fr}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.list.fade > *,.lc.fade{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Shared parts: same type scale in every design */
+.amt{display:flex;align-items:baseline;gap:2px;height:32px;line-height:32px;white-space:nowrap}
+.amt b{font-family:var(--din);font-weight:600;font-size:var(--fs-val)}
+.amt small{font-family:var(--sans-m);font-size:var(--fs-lg)}
+.amt svg{align-self:center}
+.tag{height:20px;padding:0 8px;border-radius:8px;background:var(--tk-tag);color:var(--brand);font-size:var(--fs-sm);line-height:20px;white-space:nowrap}
+.nm{font-family:var(--sans-m);line-height:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cond{margin-top:4px;font-size:var(--fs-sm);color:var(--text-2)}
+.valid{min-width:0;font-size:var(--fs-sm);color:var(--text-3)}
+.valid.soon{color:var(--amber)}
+.off .nm,.off .cond{color:var(--text-3)}
+.off .tag{background:var(--tk-off-tag);color:var(--text-3)}
+.tbtn{height:28px;padding:0 16px;border-radius:999px;border:1px solid var(--brand);background:var(--brand);color:#fff;font-size:var(--fs-sm);white-space:nowrap;flex-shrink:0;transition:background .15s}
+.tbtn:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+.tbtn.ghost{background:#fff;color:var(--brand)}
+.tbtn.ghost:hover{background:var(--brand-soft)}
+.stamp{position:absolute;right:16px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;transform:rotate(-12deg);font-size:var(--fs-sm);color:var(--text-3);pointer-events:none}
+
+.tk{position:relative;display:flex;height:130px;border-radius:12px;overflow:hidden}
+.tk .val{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:112px;flex-shrink:0;color:var(--brand)}
+.tk.off .val{color:var(--text-3)}
+.tk .body{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:16px}
+.tk .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;margin-top:auto}
+
+/* Design · Current look: pink body + watermark, red strip with vertical text (couponList.vue) */
+.d-cur .tk{border-radius:8px;background:var(--tk-on)}
+.d-cur .tk.off{background:var(--tk-off)}
+.d-cur .tk::before,.d-cur .tk::after{content:"";position:absolute;right:48px;width:12px;height:12px;border-radius:50%;background:var(--bg);z-index:2}
+.d-cur .tk::before{top:-6px}
+.d-cur .tk::after{bottom:-6px}
+.d-cur .body{padding-left:0}
+.wm{position:absolute;right:62px;bottom:-4px;color:var(--brand);opacity:.07;pointer-events:none}
+.tk.off .wm{color:#000;opacity:.05}
+.strip{width:54px;flex-shrink:0;display:grid;place-items:center;background:var(--brand);color:#fff;font-family:var(--sans-m);
+  writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap;letter-spacing:.1em;transition:background .15s;
+  -webkit-mask:radial-gradient(circle at 0 4px,transparent 2.5px,#000 3px) 0 0/100% 8px repeat-y;
+  mask:radial-gradient(circle at 0 4px,transparent 2.5px,#000 3px) 0 0/100% 8px repeat-y}
+.strip:hover{background:var(--brand-dark)}
+.tk.wait .strip{background:var(--tk-wait)}
+.tk.off .strip{background:var(--tk-off-strip);cursor:default}
+
+/* Design · Soft stub: white ticket, soft red stub, dashed cut line with notches */
+.d-soft .tk{background:#fff;transition:box-shadow .2s,transform .2s}
+.d-soft .tk:not(.off):hover{box-shadow:0 8px 24px rgba(31,35,41,.08);transform:translateY(-2px)}
+.d-soft .val{position:relative;background:var(--brand-soft)}
+.d-soft .tk.off .val{background:var(--bg)}
+.d-soft .val::after{content:"";position:absolute;right:0;top:12px;bottom:12px;border-right:1px dashed rgba(233,51,35,.3)}
+.d-soft .tk.off .val::after{border-color:var(--line-2)}
+/* notches at the cut line: shared with Red stub (same ticket shape) */
+.d-soft .tk::before,.d-soft .tk::after,.d-red .tk::before,.d-red .tk::after{content:"";position:absolute;left:106px;width:12px;height:12px;border-radius:50%;background:var(--bg);z-index:2}
+.d-soft .tk::before,.d-red .tk::before{top:-6px}
+.d-soft .tk::after,.d-red .tk::after{bottom:-6px}
+.d-soft .val .tag{background:#fff}
+
+/* Design · Red stub: white ticket, red gradient stub like the balance tile */
+/* light red body like the current look; grey when used / expired */
+.d-red .tk{background:var(--tk-on)}
+.d-red .tk.off{background:var(--tk-off)}
+/* dashed outline around the body only (not the value block), drawn as one SVG path by drawEdges() so the dashes
+   run on through the notch curves and corners; red when not used (available / not started), grey when used / expired */
+.d-red .edge{position:absolute;left:0;top:0;overflow:visible;color:var(--brand);pointer-events:none;z-index:3}
+.d-red .tk.off .edge{color:var(--tk-off-strip)}
+/* notches sit on top of the border (no clipping), value block keeps the rounded left corners */
+.d-red .tk{overflow:visible}
+.d-red .val{border-radius:12px 0 0 12px}
+/* notches: plain half-circle cut-outs from the edge */
+.d-red .tk::before,.d-red .tk::after{left:104px;width:16px;height:8px}
+.d-red .tk::before{top:0;border-radius:0 0 8px 8px}
+.d-red .tk::after{bottom:0;border-radius:8px 8px 0 0}.d-red .val{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,#E93323 0%,#F25A3C 60%,#FF7F50 100%)}
+.d-red .val::after{content:"";position:absolute;right:-40px;top:-50px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1)}
+/* dashed cut line, same place as Soft stub */
+.d-red .val::before{content:"";position:absolute;right:0;top:12px;bottom:12px;border-right:1px dashed rgba(255,255,255,.5)}
+.d-red .tk.off .val{color:#fff;background:var(--tk-off-strip)}
+.d-red .val .tag,.d-red .tk.off .val .tag{background:rgba(255,255,255,.2);color:#fff}
+.d-red .body{padding:16px}
+
+/* Soft / Red stub footer: type label (at most 1, as today) right above the date, row left out when there is none;
+   button lines up with the date; name on one line */
+.d-soft .nm,.d-red .nm{-webkit-line-clamp:1}
+.d-soft .foot,.d-red .foot{align-items:flex-end;margin-top:8px}
+/* ticket height follows the body content (no fixed 130px) */
+.d-soft .tk,.d-red .tk{height:auto}
+.when{min-width:0}
+.row1{display:flex;align-items:center;min-height:20px;margin-bottom:4px}
+
+/* 3 columns: smaller value block, one-line name; ticket designs with a button stack the footer */
+.cols-3 .tk .val{width:96px}
+.cols-3 .nm{-webkit-line-clamp:1}
+.cols-3.d-soft .tk::before,.cols-3.d-soft .tk::after{left:90px}
+.cols-3.d-red .tk::before,.cols-3.d-red .tk::after{left:88px}
+.cols-3.d-soft .foot,.cols-3.d-red .foot{flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}
+
+/* Design · List: one card, rows grouped by status (columns not used) */
+.lc{padding:4px 24px;background:#fff;border-radius:12px}
+.grp-t{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px;font-size:var(--fs-sm);color:var(--text-3)}
+.grp-t b{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-md);color:var(--text)}
+.lr{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.grp-t + .lr{border-top:0}
+.lr .val{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:112px;height:80px;flex-shrink:0;border-radius:8px;background:var(--brand-soft);color:var(--brand)}
+.lr.off .val{background:var(--bg);color:var(--text-3)}
+.lr .tag{background:#fff}
+.lr .info{flex:1;min-width:0}
+.lr .nm{-webkit-line-clamp:1}
+.lr .valid{margin-top:4px}
+.lr .right{flex-shrink:0;min-width:96px;text-align:right}
+.lr .st{font-size:var(--fs-sm);color:var(--text-3)}
+
+/* ---------- Pager (same as PillPagination) ---------- */
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:32px;padding:0 4px}
+.pager .tot{font-size:var(--fs-sm);color:var(--text-3)}
+.pager .tot b{margin:0 4px;font-family:var(--din);font-size:var(--fs-md);font-weight:600;color:var(--text)}
+.pill{display:flex;align-items:center;gap:4px;height:44px;padding:4px;background:#fff;border-radius:999px}
+.pill button{min-width:36px;height:36px;padding:0 8px;border-radius:999px;font-family:var(--din);color:var(--text-2)}
+.pill button.on{background:var(--brand-soft);color:var(--brand)}
+.pill button.nav-b{background:var(--bg)}
+.pill button:disabled{opacity:.4;cursor:default}
+.size{justify-self:end;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;background:#fff;border-radius:999px;font-size:var(--fs-sm);color:var(--text-3)}
+.size b{font-family:var(--din);font-size:var(--fs-md);font-weight:600;color:var(--text)}
+
+/* ---------- Empty ---------- */
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:72px 0;background:#fff;border-radius:12px;color:var(--text-3)}
+.empty .ill{width:72px;height:72px;margin-bottom:4px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--line-2)}
+.empty .t{font-family:var(--sans-m);color:var(--text-2)}
+.empty .s{font-size:var(--fs-sm)}
+.btn{height:36px;min-width:96px;margin-top:8px;padding:0 20px;border-radius:999px;border:1px solid var(--brand);background:#fff;color:var(--brand);white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--brand-soft)}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:rgba(31,35,41,.9);color:#fff;padding:8px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Prototype-only settings (bottom left) ---------- */
+.proto{position:fixed;left:24px;bottom:24px;z-index:60}
+.proto-btn{width:44px;height:44px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(31,35,41,.25);transition:transform .2s}
+.proto-btn:hover{transform:rotate(30deg)}
+.proto-panel{position:absolute;left:0;bottom:56px;width:300px;padding:16px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(31,35,41,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .15s,transform .15s}
+.proto.open .proto-panel{opacity:1;transform:none;pointer-events:auto}
+.proto-title{font-family:var(--sans-m);margin-bottom:4px}
+.proto-hint{font-size:var(--fs-sm);color:var(--text-3);margin:12px 0 8px}
+.proto-hint:first-of-type{margin-top:0}
+.opt{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-align:left}
+.opt + .opt{margin-top:4px}
+.opt:hover{background:var(--bg)}
+.opt i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);flex-shrink:0}
+.opt.on{background:var(--brand-soft)}
+.opt.on i{border:5px solid var(--brand)}
+.opt small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .side{display:none}
+  .list{grid-template-columns:1fr !important}
+}
+</style>
+</head>
+<body>
+
+<!-- Site header -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="logo">crm<span>eb</span></div>
+    <div class="search">
+      <div class="scope">Product <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <input placeholder="Search products/shops">
+      <button class="go" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </div>
+    <a class="cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L22 7H6"/></svg>Cart(0)</a>
+  </div>
+</div>
+<div class="nav">
+  <div class="wrap">
+    <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Category</div>
+    <a>Flash Sale</a><a>Brand Shops</a><a>Coupon Center</a><a>My Orders</a><a>News</a><a class="on">My Coupons</a><a>Recently Viewed</a><a>Returns &amp; Refunds</a>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <!-- Sidebar: highlight / collapse only, never changes the page body -->
+  <aside class="side" id="side"></aside>
+
+  <main>
+    <section>
+      <div class="b-top"><h1>My Coupons</h1><a class="get" data-act="Open Coupon Center">Get more coupons<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a></div>
+      <nav class="chips" id="chips" role="tablist"></nav>
+    </section>
+    <div id="list"></div>
+  </main>
+</div>
+
+<!-- Prototype-only: switch ticket layout / empty state -->
+<div class="proto" id="proto">
+  <div class="proto-panel">
+    <div class="proto-title">Prototype settings</div>
+    <div class="proto-hint">Design</div>
+    <div id="opts"></div>
+    <div class="proto-hint">Columns (ticket designs only)</div>
+    <div id="colOpts"></div>
+    <div class="proto-hint">Data</div>
+    <div id="dataOpts"></div>
+  </div>
+  <button class="proto-btn" data-proto title="Prototype settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Icons ---------- */
+const sv = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  down: sv('<path d="M6 9l6 6 6-6"/>', 14),
+  ship: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>`,
+  ticket: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>`,
+  // watermark: tilted note, same idea as the note in mycoupon.png
+  wm: `<svg class="wm" width="80" height="60" viewBox="0 0 84 64" fill="none" stroke="currentColor" stroke-width="3"><g transform="rotate(-8 42 32)"><rect x="6" y="12" width="72" height="44" rx="4"/><circle cx="42" cy="34" r="11"/><path d="M14 20h8M62 48h8"/></g></svg>`,
+};
+
+/*
+  Coupon fields (front/coupon/user/list, same as couponList.vue)
+  - couponType: 1 amount (RM money) · 2 percentage · 3 free shipping
+  - category: couponTypeFilter → 1 Shop · 2 Product · 3 General (no tag) · 4 Category · 5 Brand · 6 Multi-shop
+  - validStr: usable · notStart · unusable (used) · overdue (expired)
+  - minPrice 0 → "No min. spend"
+  - shop: needs a check that the list returns the seller name; drop the line if not
+  - max: percentage cap ("Up to RM x off"); needs a check of the field name
+  name / shop come from backend as-is
+*/
+const NOW = new Date('2026-11-03T10:00:00');
+const COUPONS = [
+  { type:1, money:10, min:50, cat:1, shop:'Gadget Hub', name:'Year-end sale RM10 off', st:'usable', start:'2026-10-20 00:00', end:'2026-11-04 23:59' },
+  { type:2, pct:15, max:30, min:100, cat:3, name:'11.11 Mega Sale 15% off sitewide', st:'usable', start:'2026-11-01 00:00', end:'2026-11-11 23:59' },
+  { type:3, min:30, cat:3, name:'Free shipping week', st:'usable', start:'2026-11-01 00:00', end:'2026-11-30 23:59' },
+  { type:2, pct:10, min:0, cat:5, name:'Brand day 10% off', st:'usable', start:'2026-10-28 00:00', end:'2026-11-05 23:59' },
+  { type:1, money:5, min:0, cat:2, shop:'Kedai Buku Ilmu', name:'RM5 off selected books', st:'usable', start:'2026-10-01 00:00', end:'2026-12-31 23:59' },
+  { type:1, money:20, min:150, cat:4, name:'Beauty week RM20 off', st:'notStart', start:'2026-11-08 00:00', end:'2026-11-15 23:59' },
+  { type:1, money:8, min:40, cat:1, shop:'Gadget Hub', name:'New follower RM8 off', st:'unusable', start:'2026-09-01 00:00', end:'2026-10-31 23:59' },
+  { type:3, min:20, cat:3, name:'Free shipping on your first order', st:'overdue', start:'2026-09-01 00:00', end:'2026-09-30 23:59' },
+];
+const SCOPE = { 1:'Shop coupon', 2:'Product coupon', 4:'Category coupon', 5:'Brand coupon', 6:'Multi-shop coupon' };
+const isOn = c => c.st === 'usable' || c.st === 'notStart';
+const dot = s => s.replace(/-/g, '.');
+const daysLeft = c => Math.floor((new Date(c.end.replace(' ', 'T')) - NOW) / 86400000);
+
+/* Same 3 tabs as today (backend type: all / usable / unusable), clearer labels */
+const TABS = [
+  { key:'all', label:'All' },
+  { key:'usable', label:'Available' },
+  { key:'unusable', label:'Used & expired' },
+];
+
+/* ---------- Designs + columns ---------- */
+const DESIGNS = [
+  { key:'cur', name:'Current look', desc:'Pink ticket, red strip with vertical text (as today)' },
+  { key:'soft', name:'Soft stub', desc:'White ticket, soft red value stub, dashed cut line' },
+  { key:'red', name:'Red stub', desc:'White ticket, red gradient stub like the balance tile' },
+  { key:'list', name:'List', desc:'One card with rows, grouped by status' },
+];
+const COLS = [['1', '1 column'], ['2', '2 columns'], ['3', '3 columns']];
+let design = 'cur', cols = '2', empty = false, active = 'all';
+try {
+  design = localStorage.getItem('couponDesign') || 'cur';
+  cols = localStorage.getItem('couponCols') || '2';
+} catch (_) {}
+
+/* ---------- Ticket ---------- */
+// left: value + tag (type tag, or "Free shipping" for couponType 3; General has no tag)
+// scope = false: type tag moves to the footer (Soft / Red stub)
+function valHtml(c, scope = true) {
+  const amt = c.type === 3 ? I.ship
+    : c.type === 2 ? `<b>${c.pct}</b><small>%</small>`
+    : `<small>RM</small><b>${c.money}</b>`;
+  const tag = c.type === 3 ? 'Free shipping' : scope ? SCOPE[c.cat] : '';
+  return `<div class="amt">${amt}</div>${tag ? `<div class="tag">${tag}</div>` : ''}`;
+}
+// shop · min spend · cap
+function condHtml(c) {
+  const parts = [];
+  if (c.shop) parts.push(c.shop);
+  parts.push(c.min > 0 ? `Min. spend RM${c.min}` : 'No min. spend');
+  if (c.type === 2 && c.max) parts.push(`Up to RM${c.max} off`);
+  return parts.join(' · ');
+}
+const isSoon = c => c.st === 'usable' && daysLeft(c) <= 3;
+const leftText = c => { const d = daysLeft(c); return d === 0 ? 'Expires today' : `Expires in ${d} day${d > 1 ? 's' : ''}`; };
+// amber when 3 days or less are left; "Starts …" before the start time
+function validHtml(c) {
+  if (c.st === 'notStart') return `<div class="valid one">Starts ${dot(c.start).slice(0, 10)}</div>`;
+  return `<div class="valid one${isSoon(c) ? ' soon' : ''}">${isSoon(c) ? leftText(c) + ' · ' : 'Valid until '}${dot(c.end).slice(0, 10)}</div>`;
+}
+// Soft / Red stub label above the date: type label only, at most 1 (as today); General has none, row keeps its space
+const labelTag = c => `<div class="row1">${SCOPE[c.cat] ? `<span class="tag">${SCOPE[c.cat]}</span>` : ''}</div>`;
+// action: Use now / View items (not started) / Used / Expired (grey, not clickable)
+const STRIP = { usable:'Use now', notStart:'View items', unusable:'Used', overdue:'Expired' };
+const stateCls = c => isOn(c) ? (c.st === 'notStart' ? ' wait' : '') : ' off';
+const actBtn = c => isOn(c)
+  ? `<button class="tbtn${c.st === 'notStart' ? ' ghost' : ''}" data-act="${STRIP[c.st]}: open products for this coupon">${STRIP[c.st]}</button>` : '';
+const textHtml = c => `<div class="nm" title="${c.name}">${c.name}</div><div class="cond one">${condHtml(c)}</div>`;
+
+function ticket(c) {
+  // Current look: action in the vertical strip
+  if (design === 'cur') return `
+    <article class="tk${stateCls(c)}">
+      ${I.wm}
+      <div class="val">${valHtml(c)}</div>
+      <div class="body">${textHtml(c)}<div class="foot">${validHtml(c)}</div></div>
+      <button class="strip"${isOn(c) ? ` data-act="${STRIP[c.st]}: open products for this coupon"` : ' disabled'}>${STRIP[c.st]}</button>
+    </article>`;
+  // Soft / Red stub: footer has type label over validity on the left, action button on the right; stamp when used / expired
+  return `
+    <article class="tk${stateCls(c)}">
+      <div class="val">${valHtml(c, false)}</div>
+      <div class="body">${textHtml(c)}<div class="foot"><div class="when">${labelTag(c)}${validHtml(c)}</div>${actBtn(c)}</div>${isOn(c) ? '' : `<span class="stamp">${STRIP[c.st]}</span>`}</div>
+    </article>`;
+}
+
+const row = c => `
+  <div class="lr${stateCls(c)}">
+    <div class="val">${valHtml(c)}</div>
+    <div class="info">${textHtml(c)}${validHtml(c)}</div>
+    <div class="right">${isOn(c) ? actBtn(c) : `<span class="st">${STRIP[c.st]}</span>`}</div>
+  </div>`;
+const group = (title, rows) => rows.length
+  ? `<div class="grp-t"><b>${title}</b><span>${rows.length} coupons</span></div>${rows.map(row).join('')}` : '';
+
+/* PillPagination: page sizes 12 / 24 / 48 (fill 1, 2 and 3 columns), saved in cookie */
+const pager = n => {
+  const total = active === 'all' ? 30 : n;
+  return `<div class="pager"><span class="tot">Showing<b>${n}</b>of ${total} coupons</span>${total > 12
+    ? `<div class="pill"><button class="nav-b" disabled>‹</button><button class="on">1</button><button>2</button><button>3</button><button class="nav-b">›</button></div><div class="size">Show<b>12</b>/ page ${I.down}</div>`
+    : ''}</div>`;
+};
+
+const emptyHtml = () => `
+  <div class="empty">
+    <div class="ill">${I.ticket}</div>
+    <div class="t">No coupons yet</div>
+    <div class="s">Claim coupons at the Coupon Center or in seller shops</div>
+    <button class="btn" data-act="Open Coupon Center">Get more coupons</button>
+  </div>`;
+
+function renderChips() {
+  document.getElementById('chips').innerHTML = TABS.map(t =>
+    `<button class="chip ${t.key === active ? 'on' : ''}" role="tab" data-tab="${t.key}">${t.label}</button>`).join('');
+}
+function renderList() {
+  const rows = COUPONS.filter(c => active === 'all' || (active === 'usable' ? isOn(c) : !isOn(c)));
+  const el = document.getElementById('list');
+  if (empty || !rows.length) el.innerHTML = emptyHtml();
+  else if (design === 'list') el.innerHTML = `<div class="lc fade">${group('Available', rows.filter(isOn))}${group('Used & expired', rows.filter(c => !isOn(c)))}</div>${pager(rows.length)}`;
+  else el.innerHTML = `<div class="list fade d-${design} cols-${cols}">${rows.map(ticket).join('')}</div>${pager(rows.length)}`;
+  drawEdges();
+}
+
+/*
+  Red stub outline: one dashed path per body (notch curve → top edge → right corners → bottom edge → notch curve),
+  left side open at the cut line. Notch centre sits on the outer edge at the cut line, cut-out radius 8,
+  stroke S → centre line inset h = S / 2: notch radius 8 - h, corner radius 12 - h.
+*/
+function drawEdges() {
+  const S = 1, h = S / 2, R = 8 - h, C = 12 - h, x0 = Math.sqrt(R * R - h * h).toFixed(2);
+  document.querySelectorAll('.d-red .body').forEach(b => {
+    const W = b.offsetWidth, H = b.offsetHeight;
+    const d = `M0 ${R}A${R} ${R} 0 0 0 ${x0} ${h}H${W - h - C}A${C} ${C} 0 0 1 ${W - h} ${h + C}`
+      + `V${H - h - C}A${C} ${C} 0 0 1 ${W - h - C} ${H - h}H${x0}A${R} ${R} 0 0 0 0 ${H - R}`;
+    b.querySelector('.edge')?.remove();
+    b.insertAdjacentHTML('beforeend', `<svg class="edge" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${S}" stroke-dasharray="6 4"/></svg>`);
+  });
+}
+// redraw when ticket sizes change (window resize, fonts loading)
+new ResizeObserver(() => drawEdges()).observe(document.getElementById('list'));
+function renderOpts() {
+  document.getElementById('opts').innerHTML = DESIGNS.map(v =>
+    `<button class="opt ${v.key === design ? 'on' : ''}" data-design="${v.key}"><i></i><span>${v.name}<small>${v.desc}</small></span></button>`).join('');
+  document.getElementById('colOpts').innerHTML = COLS.map(([k, n]) =>
+    `<button class="opt ${k === cols ? 'on' : ''}" data-cols="${k}"${design === 'list' ? ' style="opacity:.4"' : ''}><i></i><span>${n}</span></button>`).join('');
+  document.getElementById('dataOpts').innerHTML = [['0', 'With coupons'], ['1', 'Empty state']].map(([k, n]) =>
+    `<button class="opt ${String(+empty) === k ? 'on' : ''}" data-empty="${k}"><i></i><span>${n}</span></button>`).join('');
+}
+
+/* ---------- Sidebar (full menu from mer-pc pages/users/defaultUser.ts) ---------- */
+const SIDE = [
+  { name:'Orders', items:['My Orders','My Reviews'] },
+  { name:'Favourites', items:['Wishlist','Followed Shops'] },
+  { name:'My Wallet', items:['Balance','Coupons','Points'] },
+  { name:'History', items:['Recently Viewed'] },
+  { name:'Customer Service', items:['Returns & Refunds'] },
+  { name:'Account Settings', items:['Shipping Address','Profile','Password & Security'] },
+  { name:'Policies', closed:true, items:['Terms of Use','Privacy Policy','Seller Agreement','About Us','Platform Rules','Account Deletion Terms','Account Deletion Notice','Coupon Terms'] },
+];
+document.getElementById('side').innerHTML = SIDE.map(g => `
+  <div class="grp ${g.closed ? 'closed' : ''}">
+    <button class="grp-head">${g.name}${I.down}</button>
+    <div class="grp-body"><div>${g.items.map(n => `<button class="s-item ${n === 'Coupons' ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+  </div>`).join('');
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  if (!e.target.closest('#proto')) document.getElementById('proto').classList.remove('open');
+
+  const el = e.target.closest('[data-tab],[data-design],[data-cols],[data-empty],[data-proto],[data-act],.s-item,.grp-head,.nav a');
+  if (!el) return;
+
+  if (el.dataset.tab) {
+    if (el.dataset.tab === active) return;
+    active = el.dataset.tab;
+    renderChips(); renderList();
+  } else if (el.dataset.design) {
+    design = el.dataset.design;
+    try { localStorage.setItem('couponDesign', design); } catch (_) {}
+    renderOpts(); renderList();
+  } else if (el.dataset.cols) {
+    cols = el.dataset.cols;
+    try { localStorage.setItem('couponCols', cols); } catch (_) {}
+    renderOpts(); renderList();
+  } else if (el.dataset.empty) {
+    empty = el.dataset.empty === '1';
+    renderOpts(); renderList();
+  } else if (el.hasAttribute('data-proto')) {
+    document.getElementById('proto').classList.toggle('open');
+  } else if (el.dataset.act) {
+    toast(el.dataset.act);
+  } else if (el.classList.contains('s-item')) {
+    document.querySelectorAll('.s-item.on').forEach(o => o.classList.remove('on'));
+    el.classList.add('on');
+  } else if (el.classList.contains('grp-head')) {
+    el.parentElement.classList.toggle('closed');
+  } else if (el.matches('.nav a')) {
+    e.preventDefault();
+  }
+});
+
+renderChips();
+renderOpts();
+renderList();
+</script>
+</body>
+</html>

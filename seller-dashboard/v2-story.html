@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller Dashboard — V2 Story (one column, read top to bottom)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#faf9f7;color:#191919;font-size:14px}
+  .top{background:#fff;border-bottom:1px solid #ecebe8;position:sticky;top:0;z-index:20}
+  .top .in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:22px;height:54px;padding:0 20px}
+  .logo{width:30px;height:30px;border-radius:50%;background:#3730a3;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+  .top nav a{color:#666;text-decoration:none;font-size:13.5px;padding:17px 0;border-bottom:2px solid transparent}
+  .top nav{display:flex;gap:20px}
+  .top nav a.on{color:#3730a3;border-color:#3730a3;font-weight:600}
+  .top .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .ghost{border:1px solid #e3e1dc;background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;color:#555;cursor:pointer}
+  .ghost.on{background:#fff6e0;border-color:#e0b44a;color:#8a5a00}
+  main{max-width:1120px;margin:0 auto;padding:26px 20px 80px}
+  /* setup banner */
+  .setup{display:flex;align-items:center;gap:14px;background:#eef0ff;border:1px solid #d9dcfb;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:13px}
+  .setup .ring{width:38px;height:38px;flex-shrink:0}
+  .setup b{display:block;font-size:13.5px}
+  .setup a{margin-left:auto;color:#3730a3;font-weight:600;text-decoration:none;white-space:nowrap}
+  /* todo line */
+  .todo{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+  .todo a{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #ecebe8;border-radius:999px;padding:7px 14px;font-size:13px;color:#333;text-decoration:none}
+  .todo a b{font-size:15px}
+  .todo a.alert{border-color:#f3c4c4;background:#fff7f7}
+  .todo .lbl{font-size:12px;color:#888;align-self:center;margin-right:4px}
+  /* headline */
+  .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .head h1{font-size:26px;margin:0;font-weight:700}
+  select.range{font:inherit;font-size:26px;font-weight:700;color:#3730a3;border:0;border-bottom:2px dashed #a5a8f0;background:transparent;cursor:pointer;padding:0 4px}
+  .head .live{margin-left:8px}
+  .hero{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:0;margin:18px 0 8px;background:#fff;border:1px solid #ecebe8;border-radius:16px;overflow:hidden}
+  .hero > div{padding:20px 22px;border-right:1px solid #f0efec}
+  .hero > div:last-child{border-right:0;background:#f7f7fd}
+  .hero .l{font-size:12.5px;color:#666;display:flex;gap:6px;align-items:center}
+  .hero .v{font-size:34px;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums}
+  .hero .v.sm{font-size:26px}
+  .hero .note{font-size:12px;color:#888;margin-top:6px;line-height:1.5}
+  .hero .w{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px solid #e8e8f5}
+  .hero .w b{font-variant-numeric:tabular-nums}
+  .sentence{font-size:15px;color:#444;margin:14px 2px 30px;line-height:1.6}
+  .sentence b{color:#191919}
+  /* section */
+  section{margin-top:34px}
+  section > h2{font-size:17px;margin:0 0 2px}
+  section > p.d{font-size:13px;color:#777;margin:0 0 14px}
+  .panel{background:#fff;border:1px solid #ecebe8;border-radius:16px;padding:18px 20px}
+  /* metric list + chart */
+  .tm{display:grid;grid-template-columns:220px 1fr;gap:18px}
+  .mlist button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer;font:inherit;color:#555}
+  .mlist button b{font-size:15px;color:#191919;font-variant-numeric:tabular-nums}
+  .mlist button.on{background:#eef0ff;color:#3730a3}
+  .mlist button.on b{color:#3730a3}
+  .mlist .cap{font-size:11.5px;color:#999;padding:10px 12px 0}
+  /* pipeline */
+  .pipe{display:grid;grid-template-columns:1fr 32px 1fr 32px 1fr;align-items:stretch}
+  .stage{background:#fff;border:1px solid #ecebe8;border-radius:14px;padding:16px;position:relative}
+  .stage .k{display:flex;align-items:center;gap:7px;font-size:13px;color:#555}
+  .stage .k i{width:10px;height:10px;border-radius:3px}
+  .stage .n{font-size:30px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+  .stage .p{font-size:12px;color:#888}
+  .arrow{display:grid;place-items:center;color:#bbb;font-size:20px}
+  .side-out{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .side-out div{background:#fff;border:1px dashed #e0ddd6;border-radius:12px;padding:12px 14px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .side-out b{font-size:17px;font-variant-numeric:tabular-nums}
+  /* selling table */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-weight:500;color:#888;font-size:12px;padding:8px 8px;border-bottom:1px solid #f0efec}
+  td{padding:11px 8px;border-bottom:1px solid #f5f4f1;font-variant-numeric:tabular-nums;vertical-align:middle}
+  td.r,th.r{text-align:right}
+  .pn{display:flex;align-items:center;gap:10px}
+  .pn span{width:32px;height:32px;border-radius:8px;flex-shrink:0}
+  .mini{height:6px;background:#f0f0f0;border-radius:4px;width:120px;display:inline-block;vertical-align:middle;margin-right:8px;overflow:hidden}
+  .mini div{height:100%;background:var(--series-1);border-radius:4px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .catbar{display:flex;gap:2px;height:28px;border-radius:6px;overflow:hidden;margin:6px 0 12px}
+  .catbar div{min-width:3px}
+  .catleg{display:grid;grid-template-columns:1fr;gap:6px}
+  .catleg div{display:flex;align-items:center;gap:8px;font-size:13px}
+  .catleg i{width:10px;height:10px;border-radius:3px}
+  .catleg b{margin-left:auto;font-variant-numeric:tabular-nums}
+  .catleg em{font-style:normal;color:#888;width:40px;text-align:right;font-size:12px}
+  /* profit diverging */
+  .div-row{display:grid;grid-template-columns:200px 1fr 1fr 90px;align-items:center;gap:0;padding:6px 0;font-size:13px}
+  .div-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+  .div-row .neg-side{display:flex;justify-content:flex-end;border-right:1px solid #c2c2c2;height:20px;align-items:center}
+  .div-row .pos-side{display:flex;justify-content:flex-start;height:20px;align-items:center}
+  .div-row .bneg{height:14px;background:var(--div-neg);border-radius:4px 0 0 4px}
+  .div-row .bpos{height:14px;background:var(--div-pos);border-radius:0 4px 4px 0}
+  .div-row .val{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .div-head{display:grid;grid-template-columns:200px 1fr 1fr 90px;font-size:11.5px;color:#888;padding-bottom:6px}
+  .div-head span:nth-child(2){text-align:right;padding-right:8px}.div-head span:nth-child(3){padding-left:8px}
+  .three{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px}
+  .stat{background:#fff;border:1px solid #ecebe8;border-radius:16px;padding:18px 20px}
+  .stat .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:12.5px;color:#666}
+  .neg{color:var(--critical)}
+  .tag{font-size:11px;color:#888;background:#f1f0ec;border-radius:999px;padding:2px 8px;margin-left:8px;font-weight:400;vertical-align:middle}
+  @media (max-width:900px){.hero,.three,.cols,.tm{grid-template-columns:1fr}.pipe{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body class="viz-root" style="--div-pos:#257de0;--div-neg:#ec4647">
+<div class="top"><div class="in">
+  <div class="logo">TB</div>
+  <nav><a class="on">Overview</a><a>Orders</a><a>Products</a><a>Marketing</a><a>Finance</a></nav>
+  <div class="r"><button class="ghost" id="apiBtn">Show API notes</button><span style="font-size:13px;color:#555" id="shopName"></span></div>
+</div></div>
+
+<main>
+  <!-- setup banner (only while incomplete) -->
+  <div class="setup" id="setup"></div>
+  <div class="api">/setup/checklist — banner disappears when allCompleted = true</div>
+
+  <!-- to-do pills -->
+  <div class="todo" id="todo"></div>
+  <div class="api">/operating/data · /product/low/stock — live, ignores date filter</div>
+
+  <!-- headline + hero -->
+  <div class="head">
+    <h1>How your shop did</h1>
+    <select class="range" id="range"></select>
+    <span class="live" id="liveTag"></span>
+  </div>
+  <div class="hero">
+    <div>
+      <div class="l">GMV <span class="tag">counted at payment</span></div>
+      <div class="v" id="gmv"></div><div id="gmvD"></div>
+      <div class="note">Paid orders, excluding shipping. Refunds not deducted yet.</div>
+    </div>
+    <div>
+      <div class="l">Completed sales <span class="tag">counted at completion</span></div>
+      <div class="v sm" id="comp"></div><div id="compD"></div>
+      <div class="note">Orders that finished in this period — final money, after partial refunds.</div>
+    </div>
+    <div>
+      <div class="l">Wallet <span class="tag">live</span></div>
+      <div class="v sm" id="bal"></div>
+      <div class="w"><span>Settlement pending</span><b id="pend"></b></div>
+      <div class="w"><span>Settled this month</span><b id="settled"></b></div>
+    </div>
+  </div>
+  <div class="api">/index?dateLimit= (sales → GMV, completedSalesAmount) · /balance/settlement/summary</div>
+  <p class="sentence" id="sentence"></p>
+
+  <!-- trend -->
+  <section>
+    <h2>Over time</h2><p class="d">Pick a measure on the left. Today is live; earlier days are updated every night.</p>
+    <div class="panel tm">
+      <div class="mlist" id="mlist"></div>
+      <div id="trend"></div>
+    </div>
+    <div class="api">/trend?dateLimit= — salesTrend / ordersTrend / visitorsTrend / conversionRateTrend / roiRateTrend</div>
+  </section>
+
+  <!-- pipeline -->
+  <section>
+    <h2>Where this period's orders are now</h2><p class="d">Paid orders placed in this period, by their current status.</p>
+    <div class="pipe" id="pipe"></div>
+    <div class="side-out" id="sideOut"></div>
+    <div class="api">/order/status?dateLimit=</div>
+  </section>
+
+  <!-- selling -->
+  <section>
+    <h2>What's selling</h2><p class="d">After refunds. Includes today.</p>
+    <div class="panel"><table id="sellTbl"></table></div>
+    <div class="api">/product/pay/ranking?dateLimit= (+ pageView merged from /product/pageview/ranking by productId)</div>
+    <div class="cols" style="margin-top:16px">
+      <div class="panel"><h3 style="margin:0 0 2px;font-size:14px">Sales by category</h3><div style="font-size:12px;color:#888">Share of GMV</div><div id="cat"></div><div class="api">/product/pay/ranking/category?dateLimit=</div></div>
+      <div class="panel"><h3 style="margin:0 0 2px;font-size:14px">Most viewed</h3><div style="font-size:12px;color:#888">Product page views</div><div id="viewed"></div><div class="api">/product/pageview/ranking?dateLimit=</div></div>
+    </div>
+  </section>
+
+  <!-- profit -->
+  <section>
+    <h2>Profit check</h2><p class="d">Revenue minus product cost per product. Red = losing money.</p>
+    <div class="panel"><div class="div-head"><span>Product</span><span>Loss</span><span>Profit</span><span style="text-align:right">ROI</span></div><div id="profit"></div></div>
+    <div class="api">/product/top/roi + /product/not/earning ?dateLimit= — merged in frontend</div>
+  </section>
+
+  <!-- customers -->
+  <section>
+    <h2>Customers & marketing</h2><p class="d">Coupons follow the date filter. Reviews and followers are all-time.</p>
+    <div class="three">
+      <div class="stat"><div class="l" style="margin-bottom:6px">Coupons claimed in this period</div><div id="coupons"></div><div class="api">/coupon/status?dateLimit=</div></div>
+      <div class="stat"><div class="l">Reviews</div><div class="v" id="rev"></div><div style="font-size:13px;color:#555" id="rev7"></div><div class="api">/review/stats</div></div>
+      <div class="stat"><div class="l">Followers</div><div class="v" id="fans"></div><div style="font-size:13px;color:#555">People following your shop</div><div class="api">/index → followNum</div></div>
+    </div>
+  </section>
+</main>
+
+<script src="common.js"></script>
+<script>
+injectBaseCSS();
+let range = 'today', metric = 'sales', pts;
+document.getElementById('shopName').textContent = DATA.shop.name;
+bindApiToggle(document.getElementById('apiBtn'));
+
+// setup banner with progress ring
+const done = DATA.checklist.filter(c => c.done).length, tot = DATA.checklist.length;
+const missing = DATA.checklist.filter(c => !c.done).map(c => c.label).join(', ');
+const C = 2 * Math.PI * 15;
+document.getElementById('setup').innerHTML = `<svg class="ring" viewBox="0 0 38 38"><circle cx="19" cy="19" r="15" fill="none" stroke="#d9dcfb" stroke-width="5"/><circle cx="19" cy="19" r="15" fill="none" stroke="#3730a3" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C * done / tot} ${C}" transform="rotate(-90 19 19)"/><text x="19" y="23" text-anchor="middle" font-size="10" font-weight="700" fill="#3730a3">${done}/${tot}</text></svg><div><b>Your shop is almost ready</b>Still missing: ${missing}</div><a>Finish setup →</a>`;
+
+// to-do pills
+const T = DATA.todo;
+document.getElementById('todo').innerHTML = `<span class="lbl">To do now</span>
+  <a class="alert"><b>${T.notShipping}</b> orders to ship</a>
+  <a class="alert"><b>${T.refunding}</b> refund requests</a>
+  <a><b>${DATA.lowStock.length}</b> variants low on stock</a>
+  <a><b>${T.awaitVerification}</b> pickups to verify</a>
+  <a><b>${T.awaitAudit}</b> product in review</a>`;
+
+// range select
+const sel = document.getElementById('range');
+sel.innerHTML = Object.values(RANGES).map(r => `<option value="${r.key}">${r.label.toLowerCase()}</option>`).join('');
+sel.onchange = () => { range = sel.value; render(); };
+
+document.getElementById('bal').textContent = fmtRM(DATA.balance.balance);
+document.getElementById('pend').textContent = fmtRM(DATA.balance.pendingSettlement);
+document.getElementById('settled').textContent = fmtRM(DATA.balance.settledThisMonth);
+document.getElementById('rev').textContent = fmtInt(DATA.reviews.totalReviewCount);
+document.getElementById('rev7').textContent = `+${DATA.reviews.newReviewsLast7Days} in the last 7 days`;
+document.getElementById('fans').textContent = fmtInt(DATA.followers);
+
+function renderMetricList() {
+  const last = (k) => k === 'sales' ? DATA.kpi[range].gmv : k === 'orders' ? DATA.kpi[range].orders : k === 'visitors' ? DATA.kpi[range].visitors : k === 'conversion' ? DATA.kpi[range].orders / DATA.kpi[range].visitors : pts.reduce((a, p) => a + p.roi, 0) / pts.length;
+  document.getElementById('mlist').innerHTML = `<div class="cap" style="padding-top:0">${RANGES[range].label}</div>` + Object.entries(METRICS).map(([k, m]) => `<button data-k="${k}" class="${k === metric ? 'on' : ''}"><span>${m.label}</span><b>${m.fmt(last(k))}</b></button>`).join('') + `<div class="cap">ROI = (revenue − cost) ÷ cost, completed orders</div>`;
+  document.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { metric = b.dataset.k; renderMetricList(); lineChart(document.getElementById('trend'), pts, metric, { height: 290, color: '#3730a3' }); });
+}
+
+function render() {
+  const k = DATA.kpi[range];
+  pts = buildTrend(range);
+  document.getElementById('liveTag').textContent = range === 'today' ? 'Live' : 'Includes today (live)';
+  document.getElementById('gmv').textContent = fmtRM(k.gmv);
+  document.getElementById('gmvD').innerHTML = deltaHTML(k.gmv, k.gmvPrev, range);
+  document.getElementById('comp').textContent = fmtRM(k.completed);
+  document.getElementById('compD').innerHTML = deltaHTML(k.completed, k.completedPrev, range);
+  const conv = k.orders / k.visitors;
+  document.getElementById('sentence').innerHTML = `<b>${fmtInt(k.visitors)}</b> people visited your shop and placed <b>${fmtInt(k.orders)}</b> paid orders — a <b>${fmtPct(conv, 2)}</b> conversion rate. ${deltaHTML(k.orders, k.ordersPrev, range)} in orders.`;
+  renderMetricList();
+  lineChart(document.getElementById('trend'), pts, metric, { height: 290, color: '#3730a3' });
+
+  // pipeline
+  const s = DATA.status[range];
+  const tot = s.pending + s.shipping + s.completed + s.cancelled;
+  const st = (lbl, n, c) => `<div class="stage"><div class="k"><i style="background:${c}"></i>${lbl}</div><div class="n">${fmtInt(n)}</div><div class="p">${fmtPct(n / tot, 0)} of ${fmtInt(tot)} orders</div></div>`;
+  document.getElementById('pipe').innerHTML = st('To ship', s.pending, 'var(--series-1)') + '<div class="arrow">→</div>' + st('Shipping', s.shipping, 'var(--series-2)') + '<div class="arrow">→</div>' + st('Completed', s.completed, 'var(--series-3)');
+  document.getElementById('sideOut').innerHTML = `<div><span>Cancelled</span><b>${fmtInt(s.cancelled)}</b></div><div><span>Refunded · ${fmtInt(s.refundOrderNum)} order${s.refundOrderNum === 1 ? '' : 's'} · ${fmtPct(s.refundRate)} rate</span><b class="neg">${fmtRM(s.refundAmount)}</b></div>`;
+
+  // selling table (ranking + views merged)
+  const rows = scaledRows(DATA.topSelling, range, ['salesNum', 'salesAmount']);
+  const views = Object.fromEntries(scaledRows(DATA.mostViewed, range, ['pageView']).map(v => [v.proName, v.pageView]));
+  const max = Math.max(...rows.map(r => r.salesAmount));
+  document.getElementById('sellTbl').innerHTML = `<tr><th>#</th><th>Product</th><th class="r">Sold</th><th>GMV</th><th class="r">Views</th></tr>` + rows.map((r, i) => `<tr><td style="color:#999">${i + 1}</td><td><div class="pn"><span style="background:${r.swatch}"></span>${r.proName}</div></td><td class="r">${fmtInt(r.salesNum)}</td><td><span class="mini"><div style="width:${r.salesAmount / max * 100}%"></div></span>${fmtRM(r.salesAmount)}</td><td class="r">${views[r.proName] != null ? fmtInt(views[r.proName]) : '—'}</td></tr>`).join('');
+
+  // category share bar (slots 1–5, fixed order by category, labelled)
+  const cats = scaledRows(DATA.categories, range, ['salesAmount']);
+  const ctot = cats.reduce((a, c) => a + c.salesAmount, 0);
+  const cc = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'];
+  document.getElementById('cat').innerHTML = `<div class="catbar">${cats.map((c, i) => `<div data-i="${i}" style="flex:${c.salesAmount};background:${cc[i]}"></div>`).join('')}</div><div class="catleg">${cats.map((c, i) => `<div><i style="background:${cc[i]}"></i>${c.categoryName}<b>${fmtRM(c.salesAmount)}</b><em>${fmtPct(c.salesAmount / ctot, 0)}</em></div>`).join('')}</div>`;
+  document.querySelectorAll('.catbar div').forEach(d => { const c = cats[+d.dataset.i]; d.onmousemove = (e) => showTip(`<b>${c.categoryName}</b><div class="row"><i style="background:${cc[+d.dataset.i]}"></i>GMV<span>${fmtRM(c.salesAmount)} · ${fmtPct(c.salesAmount / ctot, 0)}</span></div>`, e.clientX, e.clientY); d.onmouseleave = hideTip; });
+
+  barList(document.getElementById('viewed'), scaledRows(DATA.mostViewed, range, ['pageView']), { label: 'proName', value: 'pageView', fmt: (v) => fmtInt(v), color: '#3730a3' });
+
+  // profit diverging
+  const prof = [...DATA.topRoi.map(p => ({ n: p.productName, v: p.revenue - p.cost, roi: p.roi })), ...DATA.notEarning.map(p => ({ n: p.productName, v: p.profit, roi: p.profit / p.cost }))].sort((a, b) => b.v - a.v);
+  const pm = Math.max(...prof.map(p => Math.abs(p.v)));
+  document.getElementById('profit').innerHTML = prof.map((p, i) => `<div class="div-row" data-i="${i}"><span class="nm">${p.n}</span><div class="neg-side">${p.v < 0 ? `<div class="bneg" style="width:${-p.v / pm * 100}%"></div>` : ''}</div><div class="pos-side">${p.v > 0 ? `<div class="bpos" style="width:${p.v / pm * 100}%"></div>` : ''}</div><span class="val ${p.v < 0 ? 'neg' : ''}">${fmtPct(p.roi, 0)}</span></div>`).join('');
+  document.querySelectorAll('.div-row').forEach(r => { const p = prof[+r.dataset.i]; r.onmousemove = (e) => showTip(`<b>${p.n}</b><div class="row">${p.v < 0 ? 'Loss' : 'Profit'}<span>${fmtRM(Math.abs(p.v))}</span></div><div class="row">ROI<span>${fmtPct(p.roi, 0)}</span></div>`, e.clientX, e.clientY); r.onmouseleave = hideTip; });
+
+  couponBars(document.getElementById('coupons'), DATA.coupons);
+}
+render();
+window.addEventListener('resize', render);
+</script>
+</body>
+</html>

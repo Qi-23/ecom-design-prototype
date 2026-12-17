@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Login / Register Popup — Design Options</title>
+<style>
+  :root {
+    --brand: #e93323;
+    --brand-dark: #d02818;
+    --brand-soft: #fff2f0;
+    --text: #1f2329;
+    --text-2: #646a73;
+    --text-3: #999fa8;
+    --line: #f0f1f3;
+    --line-2: #e5e6eb;
+    --bg: #f5f6f7;
+    --ok: #14a44d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: var(--text);
+    font-size: 14px;
+    background: #e9eaec;
+    min-height: 100vh;
+  }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  input { font: inherit; color: inherit; }
+
+  /* ---------- 控制栏 ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+    padding: 14px 24px;
+    background: #fff; border-bottom: 1px solid var(--line-2);
+  }
+  .bar h1 { font-size: 16px; font-weight: 600; margin-right: 8px; }
+  .grp { display: flex; align-items: center; gap: 8px; }
+  .grp-label { font-size: 12px; color: var(--text-3); }
+  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bg); }
+  .seg button { padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+  .seg button.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  /* ---------- 舞台 ---------- */
+  .stage {
+    display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px;
+    max-width: 1240px; margin: 24px auto; padding: 0 24px;
+  }
+  .backdrop {
+    position: relative; min-height: 720px;
+    border-radius: 16px; overflow: hidden;
+    background: rgba(31, 35, 41, .55);
+    display: grid; place-items: center; padding: 40px 16px;
+  }
+  .backdrop::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 120px 120px,
+      linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 120px 120px;
+  }
+  .notes { background: #fff; border-radius: 16px; padding: 24px; align-self: start; position: sticky; top: 84px; }
+  .notes h2 { font-size: 16px; margin-bottom: 4px; }
+  .notes .sub { color: var(--text-3); font-size: 12px; margin-bottom: 16px; }
+  .notes h3 { font-size: 13px; margin: 16px 0 6px; }
+  .notes ul { padding-left: 18px; color: var(--text-2); line-height: 1.7; font-size: 13px; }
+  .notes .pick { margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: var(--brand-soft); color: var(--brand-dark); font-size: 12px; line-height: 1.6; }
+
+  /* ---------- 弹窗通用 ---------- */
+  .modal { position: relative; background: #fff; border-radius: 16px; box-shadow: 0 24px 64px rgba(0,0,0,.25); }
+  .close {
+    position: absolute; top: 14px; right: 14px; z-index: 2;
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--text-3);
+  }
+  .close:hover { background: var(--bg); color: var(--text); }
+  .logo { font-weight: 800; font-size: 26px; letter-spacing: -.5px; color: var(--brand); text-align: center; }
+  .logo span { color: var(--text); }
+  .title { font-size: 20px; font-weight: 600; }
+  .muted { color: var(--text-3); font-size: 13px; }
+  .link { color: var(--brand); cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+
+  /* 字段 */
+  .field + .field { margin-top: 14px; }
+  .box {
+    display: flex; align-items: center; gap: 10px;
+    height: 48px; padding: 0 14px;
+    border: 1px solid var(--line-2); border-radius: 10px; background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .box:focus-within { border-color: var(--text-2); }
+  .box.err { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  .box .ico { color: var(--text-3); display: grid; place-items: center; flex-shrink: 0; }
+  .box .pre { color: var(--text-2); padding-right: 10px; border-right: 1px solid var(--line-2); flex-shrink: 0; }
+  .box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 100%; }
+  .box input::placeholder { color: #c2c6cc; }
+  .box .eye { color: var(--text-3); display: grid; place-items: center; }
+  .box .otp-btn {
+    flex-shrink: 0; height: 32px; padding: 0 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; color: var(--brand); background: var(--brand-soft);
+  }
+  .box .otp-btn.wait { color: var(--text-3); background: var(--bg); }
+  .f-err { margin-top: 6px; font-size: 12px; line-height: 18px; color: var(--brand); text-align: left; }
+  .f-hint { margin-top: 6px; font-size: 12px; line-height: 18px; color: var(--text-3); text-align: left; }
+  .form-err {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-top: 16px; padding: 10px 12px; border-radius: 8px;
+    background: var(--brand-soft); color: var(--brand-dark); font-size: 13px; line-height: 18px;
+  }
+  .form-err svg { flex-shrink: 0; margin-top: 1px; }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%; height: 48px; margin-top: 20px; border-radius: 10px;
+    background: var(--brand); color: #fff; font-weight: 600; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background .15s;
+  }
+  .primary:hover { background: var(--brand-dark); }
+  .primary.loading { opacity: .8; cursor: wait; }
+  .form-err + .primary { margin-top: 12px; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-state input { color: var(--text-3); }
+
+  /* 协议 */
+  .agree { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; font-size: 12px; color: var(--text-2); line-height: 18px; text-align: left; }
+  .check { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--line-2); flex-shrink: 0; margin-top: 1px; display: grid; place-items: center; }
+  .check.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  /* 密码规则清单 */
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 8px; font-size: 12px; color: var(--text-3); text-align: left; }
+  .rules li { list-style: none; display: flex; align-items: center; gap: 6px; }
+  .rules li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
+  .rules li.ok { color: var(--ok); }
+  .rules li.ok::before { background: var(--ok); }
+  .rules li.bad { color: var(--brand); }
+  .rules li.bad::before { background: var(--brand); }
+
+  /* ---------- A: 现有布局优化 ---------- */
+  .m-A { width: 440px; padding: 36px 36px 28px; }
+  .m-A .logo { margin-bottom: 20px; }
+  .tabs-pill { display: flex; padding: 4px; border-radius: 999px; background: var(--bg); margin-bottom: 24px; }
+  .tabs-pill button { flex: 1; height: 36px; border-radius: 999px; font-size: 13px; color: var(--text-2); }
+  .tabs-pill button.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+  /* ---------- B: 左右分栏 ---------- */
+  .m-B { width: 820px; display: grid; grid-template-columns: 340px 1fr; overflow: hidden; }
+  .b-side {
+    padding: 40px 32px; color: #fff;
+    background: radial-gradient(circle at 20% 10%, #ff6a4d 0, transparent 50%), linear-gradient(160deg, #e93323, #b81d10);
+    display: flex; flex-direction: column;
+  }
+  .b-side .logo { color: #fff; text-align: left; }
+  .b-side .logo span { color: rgba(255,255,255,.75); }
+  .b-side h2 { font-size: 24px; line-height: 1.3; margin-top: 48px; }
+  .b-side p { margin-top: 10px; color: rgba(255,255,255,.8); line-height: 1.6; }
+  .b-side ul { margin-top: 28px; display: grid; gap: 14px; }
+  .b-side li { list-style: none; display: flex; align-items: center; gap: 10px; }
+  .b-side li i { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-style: normal; }
+  .b-side .foot { margin-top: auto; font-size: 12px; color: rgba(255,255,255,.7); }
+  .b-main { padding: 40px 36px 32px; }
+  .tabs-line { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+  .tabs-line button { position: relative; padding: 0 0 12px; font-size: 16px; color: var(--text-3); }
+  .tabs-line button.on { color: var(--text); font-weight: 600; }
+  .tabs-line button.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--brand); }
+  .switch-line { margin-top: 16px; text-align: center; font-size: 13px; color: var(--text-2); }
+
+  /* ---------- C: 分步 ---------- */
+  .m-C { width: 420px; padding: 36px 36px 28px; }
+  .m-C .logo { font-size: 22px; text-align: left; margin-bottom: 28px; }
+  .steps-dots { display: flex; gap: 6px; margin-bottom: 16px; }
+  .steps-dots i { height: 4px; flex: 1; border-radius: 4px; background: var(--line-2); }
+  .steps-dots i.on { background: var(--brand); }
+  .who {
+    display: flex; align-items: center; gap: 10px; margin: 16px 0 20px;
+    padding: 10px 12px; border-radius: 10px; background: var(--bg);
+  }
+  .who .av { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--text-2); }
+  .who b { flex: 1; font-weight: 600; }
+  .codes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .codes span {
+    height: 52px; border-radius: 10px; border: 1px solid var(--line-2);
+    display: grid; place-items: center; font-size: 20px; font-weight: 600;
+  }
+  .codes span.cur { border-color: var(--text-2); box-shadow: 0 0 0 3px var(--bg); }
+  .codes.err span { border-color: var(--brand); }
+  .resend { margin-top: 14px; font-size: 13px; color: var(--text-3); text-align: left; }
+  .alt-row { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; color: var(--text-3); font-size: 12px; }
+  .alt-row::before, .alt-row::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .ghost { width: 100%; height: 44px; margin-top: 12px; border-radius: 10px; border: 1px solid var(--line-2); font-weight: 600; }
+  .ghost:hover { border-color: var(--text-3); }
+
+  /* ---------- D: 精简 ---------- */
+  .m-D { width: 400px; padding: 32px 32px 24px; }
+  .m-D .head { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .m-D .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 800; display: grid; place-items: center; }
+  .m-D .head .title { font-size: 18px; }
+  .m-D .box { height: 52px; flex-wrap: wrap; align-content: center; position: relative; }
+  .float { display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; }
+  .float label { font-size: 11px; color: var(--text-3); line-height: 14px; }
+  .float input { height: 22px; }
+  .seg-in { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--bg); margin-bottom: 18px; }
+  .seg-in button { flex: 1; height: 32px; border-radius: 8px; font-size: 13px; color: var(--text-2); }
+  .seg-in button.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; }
+  .bottom-cta { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--text-2); }
+
+  @media (max-width: 1100px) {
+    .stage { grid-template-columns: minmax(0, 1fr); }
+    .notes { position: static; }
+  }
+  @media (max-width: 900px) {
+    .m-B { width: 100%; max-width: 460px; grid-template-columns: 1fr; }
+    .b-side { display: none; }
+  }
+  @media (max-width: 520px) {
+    .m-A, .m-C, .m-D { width: 100%; padding: 28px 20px 20px; }
+    .b-main { padding: 28px 20px 20px; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>Login / Register Popup</h1>
+    <div class="grp">
+      <span class="grp-label">Design</span>
+      <div class="seg" id="segDesign"></div>
+    </div>
+    <div class="grp">
+      <span class="grp-label">Screen</span>
+      <div class="seg" id="segView"></div>
+    </div>
+    <div class="grp">
+      <span class="grp-label">State</span>
+      <div class="seg" id="segMode"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="backdrop"><div id="modal"></div></div>
+    <aside class="notes" id="notes"></aside>
+  </div>
+
+<script>
+/* ============ 图标 ============ */
+const I = {
+  close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+  lock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+  eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  alert: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  tick: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  user: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+}
+
+/* ============ 状态 ============ */
+const S = { design: 'A', view: 'login', mode: 'normal' }
+const DESIGNS = { A: 'A · Refined current', B: 'B · Split panel', C: 'C · Step by step', D: 'D · Compact' }
+const VIEWS = { login: 'Login (password)', otp: 'Login (OTP)', register: 'Register' }
+const MODES = { normal: 'Normal', error: 'Errors', loading: 'Loading' }
+
+/* ============ 共用片段 ============ */
+const err = () => S.mode === 'error'
+const loading = () => S.mode === 'loading'
+
+// 字段: icon / 前缀 / 输入 / 右侧动作; 错误显示在字段下方 (左对齐)
+function field({ icon, pre, type = 'text', ph, val = '', error = '', hint = '', right = '' }) {
+  return `
+    <div class="field">
+      <div class="box ${error ? 'err' : ''}">
+        ${icon ? `<span class="ico">${I[icon]}</span>` : ''}
+        ${pre ? `<span class="pre">${pre}</span>` : ''}
+        <input type="${type}" placeholder="${ph}" value="${val}" ${loading() ? 'disabled' : ''} />
+        ${right}
+      </div>
+      ${error ? `<div class="f-err">${error}</div>` : hint ? `<div class="f-hint">${hint}</div>` : ''}
+    </div>`
+}
+// 浮动标签字段 (D)
+function ffield({ label, pre, type = 'text', val = '', error = '', right = '' }) {
+  return `
+    <div class="field">
+      <div class="box ${error ? 'err' : ''}">
+        ${pre ? `<span class="pre">${pre}</span>` : ''}
+        <div class="float"><label>${label}</label><input type="${type}" value="${val}" ${loading() ? 'disabled' : ''} /></div>
+        ${right}
+      </div>
+      ${error ? `<div class="f-err">${error}</div>` : ''}
+    </div>`
+}
+const otpBtn = (waiting) => `<button class="otp-btn ${waiting ? 'wait' : ''}">${waiting ? 'Resend in 42s' : 'Send OTP'}</button>`
+const eyeBtn = `<button class="eye" title="Show password">${I.eye}</button>`
+const formErr = (msg) => (err() ? `<div class="form-err">${I.alert}<span>${msg}</span></div>` : '')
+const primary = (label) => `<button class="primary ${loading() ? 'loading' : ''}">${loading() ? '<span class="spin"></span>' : ''}${label}</button>`
+const agree = (on) => `
+  <div class="agree">
+    <span class="check ${on ? 'on' : ''}">${on ? I.tick : ''}</span>
+    <span>I have read and agree to the <span class="link">Terms &amp; Conditions</span> and <span class="link">Privacy Policy</span></span>
+  </div>`
+
+// 各状态的示例值 / 错误
+const V = {
+  login: () => ({
+    phone: err() ? '' : '12 345 6789',
+    pwd: err() ? '' : '••••••••',
+    phoneErr: err() ? 'Please enter phone number' : '',
+    pwdErr: err() ? 'Please enter password' : '',
+    form: 'Incorrect phone number or password. Please try again.',
+  }),
+  otp: () => ({
+    phone: '12 345 6789',
+    code: err() ? '12' : '482913',
+    codeErr: err() ? 'Please enter the 6-digit OTP' : '',
+    form: 'OTP is incorrect or has expired. Request a new one.',
+  }),
+  register: () => ({
+    phone: '12 345 6789',
+    pwd: err() ? 'abc123' : '••••••••••',
+    confirm: err() ? '' : '••••••••••',
+    otp: err() ? '' : '482913',
+    pwdErr: err() ? 'Password must contain at least 1 uppercase, 1 lowercase, and 1 symbol' : '',
+    confirmErr: err() ? 'Please confirm your password' : '',
+    otpErr: err() ? 'Please enter OTP' : '',
+    form: 'Please agree to the Terms & Conditions and Privacy Policy',
+  }),
+}
+
+/* ============ A: 现有布局优化 ============ */
+function designA() {
+  const tabs = `
+    <div class="tabs-pill">
+      ${['login', 'register', 'otp'].map((v) => `<button class="${S.view === v ? 'on' : ''}" data-view="${v}">${{ login: 'Log In', register: 'Register', otp: 'OTP Login' }[v]}</button>`).join('')}
+    </div>`
+  let body = ''
+  if (S.view === 'login') {
+    const v = V.login()
+    body = field({ icon: 'phone', pre: '+60', ph: 'Mobile number or email', val: v.phone, error: v.phoneErr })
+      + field({ icon: 'lock', type: 'password', ph: 'Password', val: v.pwd, error: v.pwdErr, right: eyeBtn })
+      + `<div style="text-align:right;margin-top:10px;font-size:12px"><span class="link">Forgot password?</span></div>`
+      + formErr(v.form) + primary('Log In')
+  } else if (S.view === 'otp') {
+    const v = V.otp()
+    body = field({ icon: 'phone', pre: '+60', ph: 'Mobile number or email', val: v.phone })
+      + field({ icon: 'shield', ph: 'Enter OTP', val: v.code, error: v.codeErr, right: otpBtn(true) })
+      + formErr(v.form) + primary('Log In')
+  } else {
+    const v = V.register()
+    body = field({ icon: 'phone', pre: '+60', ph: 'Mobile number', val: v.phone })
+      + field({ icon: 'lock', type: err() ? 'text' : 'password', ph: 'Password', val: v.pwd, error: v.pwdErr, hint: 'At least 6 characters with 1 uppercase, 1 lowercase and 1 symbol', right: eyeBtn })
+      + field({ icon: 'lock', type: 'password', ph: 'Confirm password', val: v.confirm, error: v.confirmErr })
+      + field({ icon: 'shield', ph: 'Enter OTP', val: v.otp, error: v.otpErr, right: otpBtn(!err()) })
+      + agree(!err()) + formErr(v.form) + primary('Register')
+  }
+  return `<div class="modal m-A ${loading() ? 'loading-state' : ''}">
+    <button class="close">${I.close}</button>
+    <div class="logo">The9<span>Sen</span></div>
+    ${tabs}${body}
+  </div>`
+}
+
+/* ============ B: 左右分栏 ============ */
+function designB() {
+  const isReg = S.view === 'register'
+  const tabs = `
+    <div class="tabs-line">
+      <button class="${!isReg ? 'on' : ''}" data-view="login">Log In</button>
+      <button class="${isReg ? 'on' : ''}" data-view="register">Register</button>
+    </div>`
+  let body = ''
+  if (S.view === 'login') {
+    const v = V.login()
+    body = field({ icon: 'phone', pre: '+60', ph: 'Mobile number or email', val: v.phone, error: v.phoneErr })
+      + field({ icon: 'lock', type: 'password', ph: 'Password', val: v.pwd, error: v.pwdErr, right: eyeBtn })
+      + formErr(v.form) + primary('Log In')
+      + `<div class="switch-line"><span class="link" data-view="otp">Log in with OTP instead</span></div>`
+  } else if (S.view === 'otp') {
+    const v = V.otp()
+    body = field({ icon: 'phone', pre: '+60', ph: 'Mobile number or email', val: v.phone })
+      + field({ icon: 'shield', ph: 'Enter OTP', val: v.code, error: v.codeErr, right: otpBtn(true) })
+      + formErr(v.form) + primary('Log In')
+      + `<div class="switch-line"><span class="link" data-view="login">Log in with password instead</span></div>`
+  } else {
+    const v = V.register()
+    body = field({ icon: 'phone', pre: '+60', ph: 'Mobile number', val: v.phone })
+      + field({ icon: 'lock', type: err() ? 'text' : 'password', ph: 'Password', val: v.pwd, error: v.pwdErr, right: eyeBtn })
+      + field({ icon: 'lock', type: 'password', ph: 'Confirm password', val: v.confirm, error: v.confirmErr })
+      + field({ icon: 'shield', ph: 'Enter OTP', val: v.otp, error: v.otpErr, right: otpBtn(!err()) })
+      + agree(!err()) + formErr(v.form) + primary('Create Account')
+  }
+  return `<div class="modal m-B ${loading() ? 'loading-state' : ''}">
+    <div class="b-side">
+      <div class="logo">The9<span>Sen</span></div>
+      <h2>${isReg ? 'Create your account' : 'Welcome back'}</h2>
+      <p>${isReg ? 'Join in a minute with your mobile number.' : 'Log in to see your orders, coupons and saved addresses.'}</p>
+      <ul>
+        <li><i>📦</i>Track every order</li>
+        <li><i>🎟️</i>Collect and use coupons</li>
+        <li><i>⚡</i>Faster checkout</li>
+      </ul>
+      <div class="foot">Secure login · Your data stays private</div>
+    </div>
+    <div class="b-main">
+      <button class="close">${I.close}</button>
+      ${tabs}${body}
+    </div>
+  </div>`
+}
+
+/* ============ C: 分步 ============ */
+function designC() {
+  const who = `<div class="who"><span class="av">${I.user}</span><b>+60 12 345 6789</b><span class="link" style="font-size:12px">Change</span></div>`
+  let body = ''
+  if (S.view === 'login') {
+    const v = V.login()
+    body = `
+      <div class="steps-dots"><i class="on"></i><i class="on"></i></div>
+      <div class="title">Enter your password</div>
+      ${who}
+      ${field({ icon: 'lock', type: 'password', ph: 'Password', val: v.pwd, error: v.pwdErr, right: eyeBtn })}
+      <div style="text-align:right;margin-top:10px;font-size:12px"><span class="link">Forgot password?</span></div>
+      ${formErr(v.form)}${primary('Log In')}
+      <div class="alt-row">or</div>
+      <button class="ghost" data-view="otp">Log In with OTP</button>`
+  } else if (S.view === 'otp') {
+    const v = V.otp()
+    const digits = v.code.padEnd(6, ' ').split('')
+    body = `
+      <div class="steps-dots"><i class="on"></i><i class="on"></i></div>
+      <div class="title">Enter the 6-digit code</div>
+      <div class="muted" style="margin-top:6px">Sent to +60 12 345 6789 · <span class="link">Change</span></div>
+      <div class="codes ${v.codeErr ? 'err' : ''}" style="margin-top:20px">
+        ${digits.map((d, i) => `<span class="${i === v.code.length ? 'cur' : ''}">${d.trim()}</span>`).join('')}
+      </div>
+      ${v.codeErr ? `<div class="f-err">${v.codeErr}</div>` : ''}
+      <div class="resend">Didn't get it? Resend in 42s</div>
+      ${formErr(v.form)}${primary('Log In')}
+      <div class="alt-row">or</div>
+      <button class="ghost" data-view="login">Log In with Password</button>`
+  } else {
+    const v = V.register()
+    const pwd = err() ? 'abc123' : 'Abc@2026'
+    const rules = [
+      ['At least 6 characters', pwd.length >= 6],
+      ['1 uppercase', /[A-Z]/.test(pwd)],
+      ['1 lowercase', /[a-z]/.test(pwd)],
+      ['1 symbol', /[^A-Za-z0-9]/.test(pwd)],
+    ]
+    body = `
+      <div class="steps-dots"><i class="on"></i><i class="on"></i></div>
+      <div class="title">Create your account</div>
+      <div class="muted" style="margin-top:6px">This number is new to The9Sen. Set a password to continue.</div>
+      ${who}
+      <div class="field">
+        <div class="box ${err() ? 'err' : ''}"><span class="ico">${I.lock}</span><input type="text" value="${pwd}" ${loading() ? 'disabled' : ''} />${eyeBtn}</div>
+        <ul class="rules">${rules.map(([t, ok]) => `<li class="${ok ? 'ok' : err() ? 'bad' : ''}">${t}</li>`).join('')}</ul>
+      </div>
+      ${field({ icon: 'lock', type: 'password', ph: 'Confirm password', val: v.confirm, error: v.confirmErr })}
+      ${field({ icon: 'shield', ph: 'Enter OTP', val: v.otp, error: v.otpErr, right: otpBtn(!err()) })}
+      ${agree(!err())}${formErr(v.form)}${primary('Create Account')}`
+  }
+  return `<div class="modal m-C ${loading() ? 'loading-state' : ''}">
+    <button class="close">${I.close}</button>
+    <div class="logo">The9<span>Sen</span></div>
+    ${body}
+  </div>`
+}
+
+/* ============ D: 精简 ============ */
+function designD() {
+  const isReg = S.view === 'register'
+  let body = ''
+  if (!isReg) {
+    const isOtp = S.view === 'otp'
+    const seg = `<div class="seg-in">
+      <button class="${!isOtp ? 'on' : ''}" data-view="login">Password</button>
+      <button class="${isOtp ? 'on' : ''}" data-view="otp">OTP</button>
+    </div>`
+    if (!isOtp) {
+      const v = V.login()
+      body = seg
+        + ffield({ label: 'Mobile number or email', pre: '+60', val: v.phone, error: v.phoneErr })
+        + ffield({ label: 'Password', type: 'password', val: v.pwd, error: v.pwdErr, right: eyeBtn })
+        + `<div class="row-between"><span class="muted" style="font-size:12px">Press Enter to log in</span><span class="link">Forgot password?</span></div>`
+        + formErr(v.form) + primary('Log In')
+    } else {
+      const v = V.otp()
+      body = seg
+        + ffield({ label: 'Mobile number or email', pre: '+60', val: v.phone })
+        + ffield({ label: 'OTP', val: v.code, error: v.codeErr, right: otpBtn(true) })
+        + formErr(v.form) + primary('Log In')
+    }
+    body += `<div class="bottom-cta">New to The9Sen? <span class="link" data-view="register">Create an account</span></div>`
+  } else {
+    const v = V.register()
+    body = ffield({ label: 'Mobile number', pre: '+60', val: v.phone })
+      + ffield({ label: 'Password', type: err() ? 'text' : 'password', val: v.pwd, error: v.pwdErr, right: eyeBtn })
+      + ffield({ label: 'Confirm password', type: 'password', val: v.confirm, error: v.confirmErr })
+      + ffield({ label: 'OTP', val: v.otp, error: v.otpErr, right: otpBtn(!err()) })
+      + agree(!err()) + formErr(v.form) + primary('Create Account')
+      + `<div class="bottom-cta">Already have an account? <span class="link" data-view="login">Log in</span></div>`
+  }
+  return `<div class="modal m-D ${loading() ? 'loading-state' : ''}">
+    <button class="close">${I.close}</button>
+    <div class="head">
+      <div class="mark">9</div>
+      <div><div class="title">${isReg ? 'Create account' : 'Log in to The9Sen'}</div><div class="muted">${isReg ? 'It only takes a minute' : 'Welcome back'}</div></div>
+    </div>
+    ${body}
+  </div>`
+}
+
+/* ============ 说明 ============ */
+const NOTES = {
+  A: {
+    sub: 'Closest to the current popup. Same 3 tabs, cleaner spacing.',
+    good: ['Least change for users and code', 'All 3 options visible at once', 'Password rule shown as hint before typing'],
+    bad: ['3 tabs feel crowded on small screens', 'Register and OTP Login look alike'],
+  },
+  B: {
+    sub: 'Brand panel on the left, form on the right. Panel hides on small screens.',
+    good: ['Feels premium; room for benefits / promo', 'Only 2 tabs; OTP is a text switch', 'Clear Log In vs Register'],
+    bad: ['Wider popup (820px)', 'Left panel content needs upkeep'],
+  },
+  C: {
+    sub: 'Ask for the number first, then password, OTP or register.',
+    good: ['One decision per screen', 'Big 6-box OTP input', 'Live password checklist on register', 'Backend can route new numbers to register'],
+    bad: ['Needs a "check if account exists" API', 'One extra step for returning users'],
+  },
+  D: {
+    sub: 'Small popup, floating labels, Password / OTP toggle inside Log In.',
+    good: ['Smallest and quickest', 'Register moved to a bottom link', 'Floating labels keep context after typing'],
+    bad: ['Register less visible for new buyers', 'Floating labels are a new style on the site'],
+  },
+}
+function renderNotes() {
+  const n = NOTES[S.design]
+  document.getElementById('notes').innerHTML = `
+    <h2>${DESIGNS[S.design]}</h2>
+    <div class="sub">${n.sub}</div>
+    <h3>Good</h3><ul>${n.good.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <h3>Watch out</h3><ul>${n.bad.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <div class="pick">
+      Same in every design:<br />
+      · Required / password-rule errors under the field, left aligned<br />
+      · Other errors (wrong password, OTP, agreement) above the button<br />
+      · Spinner in the button while loading<br />
+      · Enter jumps to next field; Enter on last field submits
+    </div>`
+}
+
+/* ============ 渲染 ============ */
+function seg(id, map, key) {
+  document.getElementById(id).innerHTML = Object.entries(map)
+    .map(([k, label]) => `<button class="${S[key] === k ? 'on' : ''}" data-${key}="${k}">${label}</button>`)
+    .join('')
+}
+function render() {
+  seg('segDesign', DESIGNS, 'design')
+  seg('segView', VIEWS, 'view')
+  seg('segMode', MODES, 'mode')
+  document.getElementById('modal').innerHTML = { A: designA, B: designB, C: designC, D: designD }[S.design]()
+  renderNotes()
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-design],[data-view],[data-mode]')
+  if (!t) return
+  if (t.dataset.design) S.design = t.dataset.design
+  if (t.dataset.view) S.view = t.dataset.view
+  if (t.dataset.mode) S.mode = t.dataset.mode
+  render()
+})
+render()
+</script>
+</body>
+</html>

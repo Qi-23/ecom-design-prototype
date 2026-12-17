@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer Profile and Security</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+
+/*
+  Same theme as buyer-address-redesign.html
+  Pages: users/user_info (Profile) + users/user_account (Password & Security)
+         + users/components/editUserPasswordFrom.vue (change password, 3 steps)
+  Data: userInfoApi -> { avatar, nickname, phone, email, sex, birthday, province, city, bankName, bankCardNo, tin }
+  Rules kept: avatar / nickname (max 8) / gender / birthday / state + area required; bank + TIN optional
+              phone + email change by OTP (updateBindingApi); password = OTP verify -> new password (a-z, A-Z, 0-9, symbol)
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --ok:#14A44D;
+  --fs-xl:20px;--fs-lg:16px;--fs-md:14px;--fs-sm:12px;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:var(--fs-md);line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{cursor:not-allowed}
+input,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none;cursor:pointer}
+svg{display:block;flex-shrink:0}
+[hidden]{display:none !important}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+
+/* ---------- Site header (same as current site) ---------- */
+.topbar{background:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:56px;height:92px}
+.logo{font-family:var(--sans-m);font-size:46px;letter-spacing:-2px;line-height:1}
+.logo span{color:#2F86F6}
+.search{flex:1;max-width:560px;display:flex;align-items:center;height:40px;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden}
+.search .scope{display:flex;align-items:center;gap:16px;padding:0 16px 0 20px;color:var(--text-2);border-right:1px solid var(--line);height:20px}
+.search input{flex:1;border:0;outline:0;padding:0 16px}
+.search input::placeholder{color:var(--text-3)}
+.search .go{width:80px;height:100%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.cart{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;border:1px solid #DCDFE3;border-radius:999px;color:var(--brand)}
+.nav{background:#fff;border-bottom:2px solid var(--brand)}
+.nav .wrap{display:flex;align-items:flex-end;gap:28px;height:42px}
+.cat{width:240px;flex-shrink:0;height:40px;background:var(--brand);color:#fff;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-lg)}
+.nav a{font-size:var(--fs-md);white-space:nowrap;padding-bottom:10px}
+.nav a:hover{color:var(--brand)}
+
+/* ---------- Layout (users.vue: left 200px + right, no white bg) ---------- */
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);padding:20px 0 80px;align-items:start}
+.layout main{padding:20px;min-width:0}
+
+/* ---------- Sidebar ---------- */
+.side{background:#fff;border-radius:12px;padding:16px 12px}
+.grp + .grp{margin-top:8px}
+.grp-head{width:100%;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:8px;font-family:var(--sans-m)}
+.grp-head:hover{background:var(--bg)}
+.grp-head svg{color:var(--text-3);transition:transform .2s}
+.grp.closed .grp-head svg{transform:rotate(-90deg)}
+.grp-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .2s ease}
+.grp.closed .grp-body{grid-template-rows:0fr}
+.grp-body > div{overflow:hidden}
+.s-item{width:100%;height:36px;display:flex;align-items:center;padding:0 12px 0 24px;border-radius:8px;color:var(--text-2);text-align:left;transition:background .15s,color .15s}
+.s-item:hover{background:var(--bg);color:var(--text)}
+.s-item.on{background:var(--brand-soft);color:var(--brand)}
+
+/* ---------- Page header (36px, same as My Orders) ---------- */
+.b-top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px;margin-bottom:16px;padding:0 4px}
+.b-top h1{font-family:var(--sans-m);font-weight:500;font-size:18px}
+
+/* ---------- Buttons (same as My Orders) ---------- */
+.btn{height:32px;min-width:88px;padding:0 18px;font-size:13px;border-radius:999px;border:1px solid #DCDFE3;background:#fff;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:border-color .15s,background .15s,color .15s,opacity .15s}
+.btn:hover{border-color:var(--text-3)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+.btn.ghost{border-color:var(--brand);color:var(--brand)}
+.btn.ghost:hover{background:var(--brand-soft)}
+.btn:disabled{opacity:.4;pointer-events:none}
+
+.fade > *{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Cards (same border / radius as Returns & Refunds) ---------- */
+.cards{display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid var(--line-2);border-radius:12px}
+.c-head{display:flex;align-items:baseline;gap:8px;padding:16px 22px 12px;border-bottom:1px solid var(--line)}
+.c-head h2{font-family:var(--sans-m);font-weight:500;font-size:15px}
+.c-head small{font-size:var(--fs-sm);color:var(--text-3)}
+.c-body{padding:20px 22px 4px}
+
+/* ---------- Form fields (same as address dialog) ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.fld{position:relative;margin-bottom:16px;min-width:0}
+.fld > label{display:block;font-size:13px;color:var(--text);margin-bottom:6px;padding-left:4px}
+.fld > label.req::after{content:'*';color:var(--brand);margin-left:3px}
+.fld > label .opt{margin-left:4px;font-size:var(--fs-sm);color:var(--text-3)}
+.ipt{position:relative;display:flex;align-items:center;height:38px;border:1px solid var(--line-2);border-radius:8px;background:#fff;transition:border-color .15s}
+.ipt:hover{border-color:#C9CDD4}
+.ipt:focus-within{border-color:var(--text-2)}
+.ipt input,.ipt select{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:0 12px;font-size:var(--fs-md)}
+.ipt input::placeholder{color:#C0C4CC}
+.ipt select{appearance:none;-webkit-appearance:none;padding-right:32px;cursor:pointer}
+.ipt select:invalid{color:#C0C4CC}
+.ipt .pre{padding-left:12px;color:var(--text-2);white-space:nowrap}
+.ipt .pre + input{padding-left:6px}
+.ipt .ic{padding:0 12px;color:var(--text-3);display:flex;align-items:center}
+.ipt .ic.abs{position:absolute;right:0;pointer-events:none}
+.ipt .cnt{padding-right:12px;font-size:var(--fs-sm);color:var(--text-3);font-family:var(--din)}
+.ipt .sfx{height:100%;padding:0 14px;color:var(--brand);font-size:13px;white-space:nowrap;border-left:1px solid var(--line)}
+.ipt .sfx:disabled{color:var(--text-3)}
+.ipt .eye{padding:0 12px;height:100%;color:var(--text-3)}
+.ipt .eye:hover{color:var(--text)}
+.fld .msg{display:none;margin-top:4px;padding-left:4px;font-size:var(--fs-sm);color:var(--brand)}
+.fld.err .ipt{border-color:var(--brand)}
+.fld.err .msg{display:block}
+.fld .note{margin-top:4px;padding-left:4px;font-size:var(--fs-sm);color:var(--text-3)}
+.fld.err .note{display:none}
+
+/* Read-only value with action (phone / email) */
+.ipt.ro{background:#FBFBFC;border-color:var(--line)}
+.ipt.ro:hover{border-color:var(--line)}
+.ipt.ro .val{flex:1;min-width:0;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipt.ro .val.none{color:var(--text-3)}
+.ipt.ro .sfx{color:var(--brand)}
+.ipt.ro .sfx:hover{color:var(--brand-dark)}
+
+/* Gender segment */
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--bg)}
+.seg button{height:32px;padding:0 22px;border-radius:999px;font-size:13px;color:var(--text-2);transition:background .15s,color .15s,box-shadow .15s}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(31,35,41,.12)}
+.fld.err .seg{box-shadow:0 0 0 1px var(--brand) inset}
+
+/* Avatar */
+.av-row{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.av{position:relative;width:72px;height:72px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-family:var(--sans-m);font-size:26px}
+.av img{width:100%;height:100%;object-fit:cover}
+.av .cam{position:absolute;inset:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.av:hover .cam{opacity:1}
+.av-txt b{display:block;font-family:var(--sans-m);font-weight:500;font-size:var(--fs-md)}
+.av-txt b::after{content:'*';color:var(--brand);margin-left:3px}
+.av-txt small{display:block;font-size:var(--fs-sm);color:var(--text-3);margin:2px 0 8px}
+.av-row.err .av{box-shadow:0 0 0 2px var(--brand)}
+.av-row .msg{display:none;font-size:var(--fs-sm);color:var(--brand);margin-top:6px}
+.av-row.err .msg{display:block}
+.av-row.err .av-txt small{display:none}
+
+/* Suggestions (State, Area) */
+.sug{position:absolute;left:-1px;right:-1px;top:calc(100% + 4px);z-index:5;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(31,35,41,.14);padding:4px;display:none;max-height:220px;overflow:auto}
+.sug.show{display:block}
+.sug button{width:100%;text-align:left;padding:8px 10px;border-radius:6px}
+.sug button:hover{background:var(--bg)}
+.sug b{display:block;font-family:var(--sans-m);font-weight:500;font-size:13px}
+.sug small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+.sug .none{padding:8px 10px;font-size:13px;color:var(--text-3)}
+
+/* B: label on the left */
+.v-left .grid2{grid-template-columns:1fr}
+.v-left .fld{display:grid;grid-template-columns:150px minmax(0,420px);column-gap:20px;align-items:center}
+.v-left .fld > label{grid-column:1;margin:0;text-align:right;padding:0}
+.v-left .fld > *:not(label){grid-column:2}
+.v-left .av-row{padding-left:170px}
+
+/* Save: button at the bottom */
+.pf-foot{display:flex;justify-content:flex-end;padding:16px 4px 0}
+
+/* Save: bar that slides up when something changed (Discord settings style) */
+.save-bar{position:sticky;bottom:20px;z-index:20;margin-top:16px;display:none;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:12px;background:#fff;border:1px solid var(--line-2);box-shadow:0 8px 24px rgba(31,35,41,.12);font-size:13px}
+.save-bar.show{display:flex;animation:rise .2s ease both}
+.save-bar svg{color:#F77234}
+.save-bar .sb-txt{flex:1;min-width:0}
+.save-bar .link{color:var(--text-2);text-decoration:underline;text-underline-offset:3px;margin-right:4px}
+.save-bar .link:hover{color:var(--text)}
+.save-bar.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:none}15%,55%{transform:translateX(-6px)}35%,75%{transform:translateX(6px)}}
+
+/* ---------- Password & Security rows ---------- */
+.sec-row{display:flex;align-items:center;gap:16px;padding:18px 22px}
+.sec-row + .sec-row{border-top:1px solid var(--line)}
+.sec-ic{width:40px;height:40px;border-radius:50%;background:var(--bg);color:var(--text-2);display:grid;place-items:center;flex-shrink:0}
+.sec-main{flex:1;min-width:0}
+.sec-main b{display:block;font-family:var(--sans-m);font-weight:500;font-size:var(--fs-md)}
+.sec-main small{display:block;font-size:var(--fs-sm);color:var(--text-3);margin-top:2px}
+.sec-val{color:var(--text-2);font-size:13px;white-space:nowrap}
+.sec-val.none{color:var(--text-3)}
+.sec-val.dots{letter-spacing:2px}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:rgba(31,35,41,.9);color:#fff;padding:8px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Dialogs ---------- */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:70;opacity:0;pointer-events:none;transition:opacity .15s;padding:16px}
+.mask.show{opacity:1;pointer-events:auto}
+.dlg{width:360px;padding:24px;background:#fff;border-radius:12px}
+.dlg-title{font-family:var(--sans-m);font-size:var(--fs-lg)}
+.dlg-txt{margin-top:8px;color:var(--text-2)}
+.dlg-act{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+
+/* Form dialog (same shell as the address dialog) */
+.af{width:480px;max-width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;transform:translateY(8px);transition:transform .15s}
+.mask.show .af{transform:none}
+.af-head{display:flex;align-items:center;justify-content:space-between;padding:24px 20px 4px}
+.af-head h3{font-family:var(--sans-m);font-weight:500;font-size:18px;padding-left:4px}
+.af-x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--text-3);transition:background .15s,color .15s}
+.af-x:hover{background:var(--bg);color:var(--text)}
+.af-body{padding:16px 20px 8px;overflow:auto}
+.af-foot{display:flex;justify-content:flex-end;gap:8px;padding:4px 20px 24px}
+.af-tip{font-size:13px;color:var(--text-2);margin:0 4px 16px}
+.af-tip b{font-family:var(--sans-m);font-weight:500;color:var(--text);margin:0 3px}
+
+/* Steps (change password): one font size for numbers and labels; only the current step shows its name, last step is the word "Done" */
+/* Discard alert (step 2 only, same as the address dialog alert) */
+.af-warn{display:grid;grid-template-rows:0fr}
+.af-warn.show{grid-template-rows:1fr;transition:grid-template-rows .2s ease}
+.af-warn > div{overflow:hidden;min-height:0}
+.aw-in{display:flex;align-items:center;gap:8px;margin:12px 20px 0;padding:10px 14px;border-radius:8px;background:#fff;border:1px solid var(--line-2);box-shadow:0 2px 8px rgba(31,35,41,.06);font-size:13px}
+.aw-in svg{color:#F77234}
+.aw-txt{flex:1;min-width:0}
+.aw-link{flex-shrink:0;font-size:13px;color:var(--text-2);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.aw-link:hover{color:var(--text)}
+.aw-in.shake{animation:shake .45s ease}
+
+/* Step 2 always in the centre: [1 ---] [2] [--- Done] */
+.steps{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:0 4px 28px;font-size:13px;line-height:24px}
+.st-side{display:flex;align-items:center;gap:10px;min-width:0}
+.st{display:flex;align-items:center;gap:8px;color:var(--text-3);white-space:nowrap}
+.st i{width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-style:normal;font-size:12px;line-height:1}
+.st.on{color:var(--text)}
+.st.on i{background:var(--brand);border-color:var(--brand);color:#fff}
+.st.passed i{background:var(--bg);border-color:var(--bg);color:var(--text-3)}/* passed = grey */
+.st.end.on{color:var(--brand)}
+.st-line{flex:1;height:1px;background:var(--line-2);min-width:16px}
+
+
+/* Done */
+.done{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 0 8px}
+.done .ok-ic{width:56px;height:56px;border-radius:50%;background:#E8F7EE;color:var(--ok);display:grid;place-items:center;margin-bottom:14px}
+.done b{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-lg)}
+.done small{font-size:13px;color:var(--text-2);margin-top:4px}
+
+/* ---------- Prototype-only settings (bottom left) ---------- */
+.proto{position:fixed;left:24px;bottom:24px;z-index:60}
+.proto-btn{width:44px;height:44px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(31,35,41,.25);transition:transform .2s}
+.proto-btn:hover{transform:rotate(30deg)}
+.proto-panel{position:absolute;left:0;bottom:56px;width:300px;max-height:calc(100vh - 120px);overflow:auto;padding:16px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(31,35,41,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .15s,transform .15s}
+.proto.open .proto-panel{opacity:1;transform:none;pointer-events:auto}
+.proto-title{font-family:var(--sans-m);margin-bottom:4px}
+.proto-hint{font-size:var(--fs-sm);color:var(--text-3);margin:12px 0 8px}
+.p-opt{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-align:left}
+.p-opt + .p-opt{margin-top:4px}
+.p-opt:hover{background:var(--bg)}
+.p-opt i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);flex-shrink:0}
+.p-opt.on{background:var(--brand-soft)}
+.p-opt.on i{border:5px solid var(--brand)}
+.p-opt small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .side{display:none}
+  .grid2{grid-template-columns:1fr}
+  .v-left .fld{grid-template-columns:1fr}
+  .v-left .fld > label{text-align:left;margin-bottom:6px;padding-left:4px}
+  .v-left .fld > *:not(label){grid-column:1}
+  .v-left .av-row{padding-left:0}
+  .sec-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<!-- Site header -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="logo">crm<span>eb</span></div>
+    <div class="search">
+      <div class="scope">Product <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <input placeholder="Search products/shops">
+      <button class="go" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </div>
+    <a class="cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L22 7H6"/></svg>Cart(0)</a>
+  </div>
+</div>
+<div class="nav">
+  <div class="wrap">
+    <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Category</div>
+    <a>Flash Sale</a><a>Brand Shops</a><a>Coupon Center</a><a>My Orders</a><a>News</a><a>My Coupons</a><a>Recently Viewed</a><a>Returns &amp; Refunds</a>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <aside class="side" id="side"></aside>
+
+  <main>
+    <!-- Profile (users/user_info) -->
+    <section id="pgProfile">
+      <div class="b-top"><h1>Profile</h1></div>
+      <form id="pf" autocomplete="off" novalidate></form>
+      <div class="save-bar" id="saveBar"></div>
+    </section>
+
+    <!-- Password & Security (users/user_account) -->
+    <section id="pgSecurity" hidden>
+      <div class="b-top"><h1>Password &amp; Security</h1></div>
+      <div class="cards" id="secCards"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Change password (editUserPasswordFrom.vue) -->
+<div class="mask" id="pwMask">
+  <form class="af" id="pw" autocomplete="off" novalidate>
+    <div class="af-head"><h3>Change Password</h3><button type="button" class="af-x" data-close="pw" aria-label="Close"></button></div>
+    <div class="af-warn" id="pwWarn"><div><div class="aw-in" id="pwAw"></div></div></div>
+    <div class="af-body" id="pwBody"></div>
+    <div class="af-foot" id="pwFoot"></div>
+  </form>
+</div>
+
+<!-- Change phone / email (updateBindingApi) -->
+<div class="mask" id="bdMask">
+  <form class="af" id="bd" autocomplete="off" novalidate>
+    <div class="af-head"><h3 id="bdTitle"></h3><button type="button" class="af-x" data-close="bd" aria-label="Close"></button></div>
+    <div class="af-body" id="bdBody"></div>
+    <div class="af-foot"><button type="button" class="btn" data-close="bd">Cancel</button><button type="submit" class="btn primary">Verify &amp; Update</button></div>
+  </form>
+</div>
+
+<!-- Log out confirm (stands in for feedback.confirm) -->
+<div class="mask" id="outMask">
+  <div class="dlg">
+    <div class="dlg-title">Log out of your account?</div>
+    <div class="dlg-txt">You'll need to log in again to see your orders and cart.</div>
+    <div class="dlg-act"><button class="btn" data-out="no">Cancel</button><button class="btn primary" data-out="yes">Log Out</button></div>
+  </div>
+</div>
+
+<!-- Prototype-only settings -->
+<div class="proto" id="proto">
+  <div class="proto-panel">
+    <div class="proto-title">Prototype settings</div>
+    <div id="settings"></div>
+  </div>
+  <button class="proto-btn" data-proto title="Prototype settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<input type="file" id="avFile" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Icons ---------- */
+const sv = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  down: sv('<path d="M6 9l6 6 6-6"/>', 14),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>', 18),
+  info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>', 16),
+  cam: sv('<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>', 20),
+  cal: sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 16),
+  chev: sv('<path d="M6 9l6 6 6-6"/>', 16),
+  eye: sv('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 16),
+  eyeOff: sv('<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', 16),
+  lock: sv('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 18),
+  phone: sv('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', 18),
+  mail: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', 18),
+  out: sv('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>', 18),
+  check: sv('<path d="M5 12l5 5 9-10"/>', 12),
+  okBig: sv('<path d="M5 12l5 5 9-10"/>', 28),
+};
+
+/* ---------- Mock data (userInfoApi) ---------- */
+const AV = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB199"/><stop offset="1" stop-color="#E93323"/></linearGradient></defs><rect width="80" height="80" fill="url(#g)"/><circle cx="40" cy="32" r="14" fill="#fff" opacity=".9"/><path d="M14 74c4-16 15-24 26-24s22 8 26 24z" fill="#fff" opacity=".9"/></svg>');
+const DATA = {
+  full: { avatar:AV, nickname:'WeiLing', phone:'0123456789', email:'weiling.tan@gmail.com', sex:2, birthday:'1996-08-14', state:'Selangor', area:'Petaling Jaya', bankName:'Maybank', bankCardNo:'114012345678', tin:'' },
+  fresh: { avatar:'', nickname:'User8821', phone:'0167782201', email:'', sex:0, birthday:'', state:'', area:'', bankName:'', bankCardNo:'', tin:'' },
+};
+/* getAddressRegionsApi (MY) */
+const REGIONS = [
+  { area:'Kuala Lumpur', state:'WP Kuala Lumpur', pc:'59200' }, { area:'Petaling Jaya', state:'Selangor', pc:'47800' },
+  { area:'Shah Alam', state:'Selangor', pc:'40000' }, { area:'Subang Jaya', state:'Selangor', pc:'47500' },
+  { area:'George Town', state:'Penang', pc:'10250' }, { area:'Johor Bahru', state:'Johor', pc:'80000' },
+  { area:'Skudai', state:'Johor', pc:'81300' }, { area:'Ipoh', state:'Perak', pc:'30000' },
+  { area:'Kota Kinabalu', state:'Sabah', pc:'88000' }, { area:'Kuching', state:'Sarawak', pc:'93000' },
+];
+/* getBankListApi */
+const BANKS = ['Maybank','CIMB Bank','Public Bank','RHB Bank','Hong Leong Bank','AmBank','Bank Islam','BSN'];
+
+/* ---------- Settings ---------- */
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (_) { return null; } };
+const SETTINGS = [
+  { key:'psPage', hint:'Page', def:'profile', opts:[
+    { v:'profile', name:'Profile', desc:'users/user_info' },
+    { v:'security', name:'Password & Security', desc:'users/user_account' },
+  ]},
+  { key:'psLayout', hint:'Profile · field layout', def:'top', opts:[
+    { v:'top', name:'A · Label above, 2 columns', desc:'Same as the address dialog' },
+    { v:'left', name:'B · Label on the left', desc:'One column, like the current page' },
+  ]},
+  { key:'psSave', hint:'Profile · save', def:'bar', opts:[
+    { v:'bar', name:'Bar appears on change', desc:'Leaving with changes shakes the bar' },
+    { v:'btn', name:'Save button at the bottom', desc:'Always shown, like now' },
+  ]},
+  { key:'psBind', hint:'Phone & email', def:'profile', opts:[
+    { v:'profile', name:'On Profile', desc:'Contact card, like now' },
+    { v:'security', name:'On Password & Security', desc:'Sign-in rows with the password' },
+  ]},
+  { key:'psData', hint:'Data', def:'full', opts:[
+    { v:'full', name:'Complete profile', desc:'All fields filled' },
+    { v:'fresh', name:'New user', desc:'No photo, no email, required fields empty' },
+  ]},
+];
+const S = {};
+SETTINGS.forEach(s => { const v = store(s.key); S[s.key] = s.opts.some(o => o.v === v) ? v : s.def; });
+S.psData = 'full';
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const fmtPhone = p => p ? `+60 ${p.replace(/^(60|0)/, '')}` : '';
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600); }
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* ---------- State ---------- */
+let saved = { ...DATA[S.psData] };   // what the server has
+let P = { ...saved };                 // what the form shows
+let regionPicked = !!(P.state && P.area);
+const snap = o => JSON.stringify(['avatar','nickname','sex','birthday','state','area','bankName','bankCardNo','tin'].map(k => o[k] ?? ''));
+const dirty = () => snap(P) !== snap(saved) || ($('pf').elements.region && $('pf').elements.region.value !== regionText(P));
+const regionText = o => o.area && o.state ? `${o.area}, ${o.state}` : '';
+
+/* ---------- Sidebar (pages/users/defaultUser.ts) ---------- */
+const SIDE = [
+  { name:'Orders', items:['My Orders','Review & Gallery'] },
+  { name:'Favourites', items:['Wishlist','Followed Shops'] },
+  { name:'My Wallet', items:['Balance','Coupons','Points'] },
+  { name:'History', items:['Recently Viewed'] },
+  { name:'Customer Service', items:['Returns & Refunds'] },
+  { name:'Account Settings', items:['Shipping Address','Profile','Password & Security'] },
+  { name:'Policies', closed:true, items:['Terms of Use','Privacy Policy','Seller Agreement','About Us','Platform Rules','Account Deletion Terms','Account Deletion Notice','Coupon Terms'] },
+];
+const PAGE_OF = { 'Profile':'profile', 'Password & Security':'security' };
+function renderSide() {
+  const cur = S.psPage === 'profile' ? 'Profile' : 'Password & Security';
+  $('side').innerHTML = SIDE.map(g => `
+    <div class="grp ${g.closed ? 'closed' : ''}">
+      <button class="grp-head">${g.name}${I.down}</button>
+      <div class="grp-body"><div>${g.items.map(n => `<button class="s-item ${n === cur ? 'on' : ''}" data-nav="${n}">${n}</button>`).join('')}</div></div>
+    </div>`).join('');
+}
+
+/* ---------- Profile ---------- */
+const fld = (name, label, ctrl, { req, opt, msg, note } = {}) => `
+  <div class="fld" data-f="${name}">
+    <label class="${req ? 'req' : ''}">${label}${opt ? '<span class="opt">(optional)</span>' : ''}</label>
+    ${ctrl}
+    ${msg ? `<div class="msg">${msg}</div>` : ''}${note ? `<div class="note">${note}</div>` : ''}
+  </div>`;
+const bindBox = (type) => {
+  const v = type === 'phone' ? fmtPhone(P.phone) : P.email;
+  const btn = v ? 'Change' : (type === 'phone' ? 'Add Phone' : 'Add Email');
+  return `<div class="ipt ro"><span class="val ${v ? '' : 'none'}">${v ? esc(v) : 'Not added'}</span><button type="button" class="sfx" data-bind="${type}">${btn}</button></div>`;
+};
+
+function renderProfile() {
+  const today = new Date().toISOString().slice(0, 10);
+  const av = P.avatar ? `<img src="${P.avatar}" alt="">` : esc((P.nickname || 'U').charAt(0).toUpperCase());
+  $('pf').className = 'cards ' + (S.psLayout === 'left' ? 'v-left' : 'v-top');
+  $('pf').innerHTML = `
+    <div class="card">
+      <div class="c-head"><h2>Basic Info</h2></div>
+      <div class="c-body">
+        <div class="av-row" data-f="avatar">
+          <button type="button" class="av" data-avatar aria-label="Change photo">${av}<span class="cam">${I.cam}</span></button>
+          <div class="av-txt"><b>Profile photo</b><small>Shown on your reviews and chats</small>
+            <button type="button" class="btn" data-avatar>${P.avatar ? 'Change Photo' : 'Upload Photo'}</button>
+            <div class="msg">Please upload a profile photo</div></div>
+        </div>
+        <div class="grid2">
+          ${fld('nickname', 'Nickname', `<div class="ipt"><input name="nickname" maxlength="8" placeholder="Up to 8 characters" value="${esc(P.nickname)}"><span class="cnt" id="nnCnt"></span></div>`, { req:1, msg:'Please fill in your nickname' })}
+          ${fld('sex', 'Gender', `<div><div class="seg"><button type="button" data-sex="1" class="${P.sex === 1 ? 'on' : ''}">Male</button><button type="button" data-sex="2" class="${P.sex === 2 ? 'on' : ''}">Female</button></div></div>`, { req:1, msg:'Please select your gender' })}
+          ${fld('birthday', 'Birthday', `<div class="ipt"><input name="birthday" type="date" max="${today}" value="${esc(P.birthday)}"></div>`, { req:1, msg:'Please select your birthday' })}
+          ${fld('region', 'State, Area', `<div class="ipt"><input name="region" placeholder="Search area, state or postcode" value="${esc(regionText(P))}"><div class="sug" id="regionSug"></div></div>`, { req:1, msg:'Please pick your state and area from the list' })}
+        </div>
+      </div>
+    </div>
+    ${S.psBind === 'profile' ? `
+    <div class="card">
+      <div class="c-head"><h2>Contact</h2><small>Changed by verification code</small></div>
+      <div class="c-body"><div class="grid2">
+        ${fld('phone', 'Phone number', bindBox('phone'))}
+        ${fld('email', 'Email', bindBox('email'))}
+      </div></div>
+    </div>` : ''}
+    <div class="card">
+      <div class="c-head"><h2>Bank &amp; Tax</h2><small>(optional)</small></div>
+      <div class="c-body">
+        <div class="grid2">
+          ${fld('bankName', 'Bank name', `<div class="ipt"><select name="bankName" required><option value="">Select bank</option>${BANKS.map(b => `<option ${P.bankName === b ? 'selected' : ''}>${b}</option>`).join('')}</select><span class="ic abs">${I.chev}</span></div>`)}
+          ${fld('bankCardNo', 'Bank account no.', `<div class="ipt"><input name="bankCardNo" inputmode="numeric" placeholder="Enter account number" value="${esc(P.bankCardNo)}"></div>`)}
+        </div>
+        ${fld('tin', 'TIN (Tax ID)', `<div class="ipt"><input name="tin" maxlength="32" placeholder="Enter your Tax Identification Number" value="${esc(P.tin)}"></div>`, { note:'Used for issuing official Malaysia IRBM e-invoices' })}
+      </div>
+    </div>
+    ${S.psSave === 'btn' ? `<div class="pf-foot"><button type="submit" class="btn primary">Save</button></div>` : ''}`;
+  updateCount();
+  renderSaveBar();
+}
+function updateCount() { const n = $('pf').elements.nickname; if (n) $('nnCnt').textContent = `${n.value.length}/8`; }
+
+function renderSaveBar() {
+  const bar = $('saveBar');
+  bar.innerHTML = `${I.info}<span class="sb-txt">You have unsaved changes.</span><button type="button" class="link" data-reset-pf>discard changes</button><button type="button" class="btn primary" data-save-pf>Save Changes</button>`;
+  bar.classList.toggle('show', S.psSave === 'bar' && dirty());
+}
+
+function validateProfile() {
+  const f = $('pf'), err = {};
+  if (!P.avatar) err.avatar = 1;
+  if (!P.nickname.trim()) err.nickname = 1;
+  if (!P.sex) err.sex = 1;
+  if (!P.birthday) err.birthday = 1;
+  if (!regionPicked || f.elements.region.value !== regionText(P)) err.region = 1;
+  f.querySelectorAll('[data-f]').forEach(el => el.classList.toggle('err', !!err[el.dataset.f]));
+  const first = f.querySelector('.err');
+  if (first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+  return !first;
+}
+function saveProfile() {
+  if (!validateProfile()) return;
+  saved = { ...P };
+  renderProfile();
+  toast('Saved successfully');
+}
+
+/* ---------- Password & Security ---------- */
+function renderSecurity() {
+  const row = (ic, title, sub, val, btn, cls = '') => `
+    <div class="sec-row"><span class="sec-ic">${ic}</span>
+      <div class="sec-main"><b>${title}</b><small>${sub}</small></div>
+      ${val ? `<span class="sec-val ${cls}">${val}</span>` : ''}${btn}</div>`;
+  const bindRow = type => {
+    const v = type === 'phone' ? fmtPhone(P.phone) : P.email;
+    return row(type === 'phone' ? I.phone : I.mail, type === 'phone' ? 'Phone number' : 'Email',
+      'Used to log in and get verification codes', v ? esc(v) : 'Not added',
+      `<button class="btn" data-bind="${type}">${v ? 'Change' : 'Add'}</button>`, v ? '' : 'none');
+  };
+  $('secCards').innerHTML = `
+    <div class="card">
+      <div class="c-head"><h2>Sign-in</h2></div>
+      ${row(I.lock, 'Password', 'Mix upper and lower case letters, numbers and symbols', '', '<button class="btn" data-pw>Change Password</button>')}
+      ${S.psBind === 'security' ? bindRow('phone') + bindRow('email') : ''}
+    </div>
+    <div class="card">
+      ${row(I.out, 'Log out', 'Sign out of your account on this device', '', '<button class="btn ghost" data-logout>Log Out</button>')}
+    </div>`;
+}
+
+/* ---------- Render ---------- */
+function render(animate) {
+  const prof = S.psPage === 'profile';
+  $('pgProfile').hidden = !prof;
+  $('pgSecurity').hidden = prof;
+  renderSide();
+  if (prof) renderProfile(); else renderSecurity();
+  const box = prof ? $('pf') : $('secCards');
+  if (animate) { box.classList.remove('fade'); void box.offsetWidth; box.classList.add('fade'); }
+  $('settings').innerHTML = SETTINGS.map(s => `
+    <div class="proto-hint">${s.hint}</div>
+    ${s.opts.map(o => `<button class="p-opt ${S[s.key] === o.v ? 'on' : ''}" data-set="${s.key}|${o.v}"><i></i><span>${o.name}<small>${o.desc}</small></span></button>`).join('')}
+  `).join('');
+}
+
+/* ---------- Region search ---------- */
+let regionT;
+function showRegions(q) {
+  const box = $('regionSug'); if (!box) return;
+  q = q.trim().toLowerCase();
+  if (!q) { box.classList.remove('show'); return; }
+  const hits = REGIONS.filter(r => `${r.area} ${r.state} ${r.pc}`.toLowerCase().includes(q));
+  box.innerHTML = hits.length
+    ? hits.map(r => `<button type="button" data-region="${r.area}|${r.state}"><b>${r.area}, ${r.state}</b><small>${r.pc}</small></button>`).join('')
+    : '<div class="none">No matching area</div>';
+  box.classList.add('show');
+}
+const hideSug = () => document.querySelectorAll('.sug').forEach(s => s.classList.remove('show'));
+
+/* ---------- Dialog helpers ---------- */
+// Verification dialogs save nothing until the code is checked -> no unsaved alert, X / Cancel / outside click / Esc just close
+document.querySelectorAll('.af-x').forEach(el => el.innerHTML = I.x);
+const DLG = { pw:'pwMask', bd:'bdMask' };
+const openMask = id => $(id).classList.add('show');
+const closeDlg = k => { $(DLG[k]).classList.remove('show'); if (k === 'pw') hidePwWarn(); };
+// Exception: step 2 (code already verified) -> outside click / Esc asks before throwing the verification away
+$('pwAw').innerHTML = I.info + '<span class="aw-txt">Discard changing your password?</span><button type="button" class="aw-link" data-close="pw">discard</button>';
+const hidePwWarn = () => { $('pwWarn').classList.remove('show'); $('pwAw').classList.remove('shake'); };
+function tryClose(k) {
+  if (k !== 'pw' || pwStep !== 2) return closeDlg(k);
+  $('pwWarn').classList.add('show'); shake($('pwAw'));
+}
+
+/* OTP countdown */
+function otpBtn(btn) {
+  let n = 60; btn.disabled = true; btn.textContent = `${n}s`;
+  const t = setInterval(() => { n--; btn.textContent = `${n}s`; if (n <= 0 || !document.body.contains(btn)) { clearInterval(t); btn.disabled = false; btn.textContent = 'Resend'; } }, 1000);
+  toast('Code sent');
+}
+const otpFld = (name) => fld(name, 'Verification code', `<div class="ipt"><input name="${name}" inputmode="numeric" maxlength="6" placeholder="6-digit code"><button type="button" class="sfx" data-otp>Send Code</button></div>`, { req:1, msg:'Please enter the 6-digit code' });
+
+/* ---------- Change password (3 steps) ---------- */
+let pwStep = 1;
+const RULES = [['a-z', /[a-z]/], ['A-Z', /[A-Z]/], ['0-9', /\d/], ['Symbol', /[^A-Za-z0-9]/]];
+function renderPw() {
+  // 1 Verify ---- 2 ---- Done  /  1 ---- 2 New Password ---- Done
+  const st = (n, name) => `<span class="st ${n === pwStep ? 'on' : n < pwStep ? 'passed' : ''}"><i>${n}</i>${n === pwStep ? name : ''}</span>`;
+  const steps = `<div class="st-side">${st(1, 'Verify')}<span class="st-line"></span></div>${st(2, 'New Password')}`
+    + `<div class="st-side"><span class="st-line"></span><span class="st end ${pwStep === 3 ? 'on' : ''}">Done</span></div>`;
+  let body = '', foot = '';
+  if (pwStep === 1) {
+    body = `<p class="af-tip">We'll send a code to <b>${esc(fmtPhone(P.phone))}</b> to confirm it's you.</p>${otpFld('captcha')}`;
+    foot = `<button type="button" class="btn" data-close="pw">Cancel</button><button type="submit" class="btn primary">Next</button>`;
+  } else if (pwStep === 2) {
+    const pwIpt = (name, ph) => `<div class="ipt"><input name="${name}" type="password" placeholder="${ph}"><button type="button" class="eye" data-eye>${I.eyeOff}</button></div>`;
+    body = fld('password', 'New password', pwIpt('password', 'Enter new password'), { req:1, msg:'Use upper and lower case letters, a number and a symbol' })
+         + fld('checkPass', 'Confirm password', pwIpt('checkPass', 'Re-enter the password'), { req:1, msg:'Passwords do not match' });
+    foot = `<button type="button" class="btn" data-close="pw">Cancel</button><button type="submit" class="btn primary">Update Password</button>`;
+  } else {
+    body = `<div class="done"><span class="ok-ic">${I.okBig}</span><b>Password updated</b><small>Use your new password the next time you log in.</small></div>`;
+    foot = `<button type="button" class="btn primary" data-close="pw">Done</button>`;
+  }
+  $('pwBody').innerHTML = `<div class="steps">${steps}</div>${body}`;
+  $('pwFoot').innerHTML = foot;
+}
+
+/* ---------- Change phone / email ---------- */
+let bdType = 'phone';
+function openBind(type) {
+  bdType = type;
+  const has = type === 'phone' ? P.phone : P.email;
+  $('bdTitle').textContent = `${has ? 'Change' : 'Add'} ${type === 'phone' ? 'Phone Number' : 'Email'}`;
+  $('bdBody').innerHTML = `<p class="af-tip">We'll send a code to the new ${type === 'phone' ? 'number' : 'email'} to confirm it.</p>`
+    + (type === 'phone'
+      ? fld('identifier', 'New phone number', `<div class="ipt"><span class="pre">+60</span><input name="identifier" inputmode="tel" placeholder="123456789"></div>`, { req:1, msg:'Please enter a valid phone number' })
+      : fld('identifier', 'New email', `<div class="ipt"><input name="identifier" type="email" placeholder="name@example.com"></div>`, { req:1, msg:'Please enter a valid email' }))
+    + otpFld('otp');
+  openMask('bdMask');
+  setTimeout(() => $('bd').elements.identifier.focus(), 150);
+}
+const idOk = v => bdType === 'phone' ? /^(0?1\d{8,9})$/.test(v.trim()) : /^\S+@\S+\.\S+$/.test(v.trim());
+const setErr = (form, name, on) => form.querySelector(`[data-f="${name}"]`).classList.toggle('err', on);
+
+/* ---------- Events ---------- */
+$('pf').addEventListener('input', e => {
+  const t = e.target, fEl = t.closest('[data-f]');
+  if (fEl) fEl.classList.remove('err');
+  if (t.name === 'region') { regionPicked = false; clearTimeout(regionT); regionT = setTimeout(() => showRegions(t.value), 200); }
+  else if (t.name) P[t.name] = t.value;
+  if (t.name === 'nickname') updateCount();
+  renderSaveBar();
+});
+$('pf').addEventListener('change', e => { if (e.target.name === 'bankName') { P.bankName = e.target.value; renderSaveBar(); } });
+$('pf').addEventListener('submit', e => { e.preventDefault(); saveProfile(); });
+$('avFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { P.avatar = r.result; renderProfile(); };
+  r.readAsDataURL(f); e.target.value = '';
+});
+
+$('pw').addEventListener('input', e => {
+  e.target.closest('[data-f]')?.classList.remove('err');
+});
+$('pw').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = $('pw').elements;
+  if (pwStep === 1) {
+    const ok = /^\d{6}$/.test(f.captcha.value);
+    setErr($('pw'), 'captcha', !ok); if (!ok) return;
+    pwStep = 2; renderPw(); f.password?.focus();
+  } else if (pwStep === 2) {
+    const p = f.password.value, okP = RULES.every(([, r]) => r.test(p)), okC = !!f.checkPass.value && f.checkPass.value === p;
+    setErr($('pw'), 'password', !okP); setErr($('pw'), 'checkPass', okP && !okC);
+    if (!okP || !okC) return;
+    pwStep = 3; renderPw(); hidePwWarn();
+  }
+});
+$('bd').addEventListener('input', e => e.target.closest('[data-f]')?.classList.remove('err'));
+$('bd').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = $('bd').elements, okId = idOk(f.identifier.value), okOtp = /^\d{6}$/.test(f.otp.value);
+  setErr($('bd'), 'identifier', !okId); setErr($('bd'), 'otp', okId && !okOtp);
+  if (!okId || !okOtp) return;
+  const v = f.identifier.value.trim();
+  if (bdType === 'phone') { P.phone = saved.phone = v.startsWith('0') ? v : '0' + v; } else { P.email = saved.email = v; }
+  closeDlg('bd');
+  render();
+  toast(bdType === 'phone' ? 'Phone number updated' : 'Email updated');
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#proto')) $('proto').classList.remove('open');
+  if (!e.target.closest('.fld')) hideSug();
+
+  // Click outside a dialog
+  for (const k of Object.keys(DLG)) if (e.target.id === DLG[k]) return tryClose(k);
+  if (e.target.id === 'outMask') return $('outMask').classList.remove('show');
+
+  const el = e.target.closest('[data-proto],[data-set],[data-nav],.grp-head,[data-avatar],[data-sex],[data-region],[data-reset-pf],[data-save-pf],[data-bind],[data-pw],[data-logout],[data-out],[data-close],[data-otp],[data-eye]');
+  if (!el) return;
+  const d = el.dataset;
+
+  if (el.hasAttribute('data-proto')) { $('proto').classList.toggle('open'); return; }
+  if (d.set) {
+    const [k, v] = d.set.split('|');
+    if (k === 'psPage' && v !== S.psPage && S.psSave === 'bar' && S.psPage === 'profile' && dirty()) return shake($('saveBar'));
+    S[k] = v; if (k !== 'psData') store(k, v);
+    if (k === 'psData') { saved = { ...DATA[v] }; P = { ...saved }; regionPicked = !!(P.state && P.area); }
+    render(k === 'psPage' || k === 'psData');
+    return;
+  }
+  if (d.nav) {
+    const pg = PAGE_OF[d.nav];
+    if (!pg) return toast('Other page (not part of this prototype)');
+    if (pg === S.psPage) return;
+    // Leaving Profile with unsaved changes -> shake the bar, stay
+    if (S.psPage === 'profile' && S.psSave === 'bar' && dirty()) return shake($('saveBar'));
+    if (S.psPage === 'profile') { P = { ...saved }; regionPicked = !!(P.state && P.area); }
+    S.psPage = pg; store('psPage', pg); render(true);
+    return;
+  }
+  if (el.classList.contains('grp-head')) { el.parentElement.classList.toggle('closed'); return; }
+  if (el.hasAttribute('data-avatar')) { $('avFile').click(); return; }
+  if (d.sex) { P.sex = +d.sex; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); el.closest('.fld').classList.remove('err'); renderSaveBar(); return; }
+  if (d.region) {
+    const [area, state] = d.region.split('|');
+    P.area = area; P.state = state; regionPicked = true;
+    $('pf').elements.region.value = regionText(P); hideSug(); renderSaveBar();
+    return;
+  }
+  if (el.hasAttribute('data-reset-pf')) { P = { ...saved }; regionPicked = !!(P.state && P.area); renderProfile(); return; }
+  if (el.hasAttribute('data-save-pf')) { saveProfile(); return; }
+  if (d.bind) { openBind(d.bind); return; }
+  if (el.hasAttribute('data-pw')) { pwStep = 1; renderPw(); openMask('pwMask'); setTimeout(() => $('pw').elements.captcha.focus(), 150); return; }
+  if (el.hasAttribute('data-logout')) { openMask('outMask'); return; }
+  if (d.out) { $('outMask').classList.remove('show'); if (d.out === 'yes') toast('Logged out (prototype)'); return; }
+  if (d.close) { closeDlg(d.close); return; }
+  if (el.hasAttribute('data-otp')) {
+    if (el.closest('#bd') && !idOk($('bd').elements.identifier.value)) return setErr($('bd'), 'identifier', true);
+    otpBtn(el); return;
+  }
+  if (el.hasAttribute('data-eye')) {
+    const inp = el.previousElementSibling, show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password'; el.innerHTML = show ? I.eye : I.eyeOff; return;
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('outMask').classList.contains('show')) return $('outMask').classList.remove('show');
+  for (const k of Object.keys(DLG)) if ($(DLG[k]).classList.contains('show')) return tryClose(k);
+});
+
+render();
+</script>
+</body>
+</html>

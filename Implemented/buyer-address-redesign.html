@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer Shipping Address</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+
+/*
+  Same theme as buyer-history-redesign.html / buyer-refund-list-redesign.html
+  Page: users/address_list (Shipping Address) + components/addAddress.vue (add / edit dialog)
+  Data: addressListApi -> [{ id, realName, phone, countryCode, unitNo, addressLine1, postcode, area, state, isDefault }]
+  Rules kept: max 10 addresses, MY phone check, postcode lookup fills State/Area, street disabled until postcode
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --fs-xl:20px;--fs-lg:16px;--fs-md:14px;--fs-sm:12px;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:var(--fs-md);line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{cursor:not-allowed}
+input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none;cursor:pointer}
+svg{display:block;flex-shrink:0}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+
+/* ---------- Site header (same as current site) ---------- */
+.topbar{background:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:56px;height:92px}
+.logo{font-family:var(--sans-m);font-size:46px;letter-spacing:-2px;line-height:1}
+.logo span{color:#2F86F6}
+.search{flex:1;max-width:560px;display:flex;align-items:center;height:40px;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden}
+.search .scope{display:flex;align-items:center;gap:16px;padding:0 16px 0 20px;color:var(--text-2);border-right:1px solid var(--line);height:20px}
+.search input{flex:1;border:0;outline:0;padding:0 16px}
+.search input::placeholder{color:var(--text-3)}
+.search .go{width:80px;height:100%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.cart{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;border:1px solid #DCDFE3;border-radius:999px;color:var(--brand)}
+.nav{background:#fff;border-bottom:2px solid var(--brand)}
+.nav .wrap{display:flex;align-items:flex-end;gap:28px;height:42px}
+.cat{width:240px;flex-shrink:0;height:40px;background:var(--brand);color:#fff;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-lg)}
+.nav a{font-size:var(--fs-md);white-space:nowrap;padding-bottom:10px}
+.nav a:hover{color:var(--brand)}
+
+/* ---------- Layout (users.vue: left 200px + right, no white bg) ---------- */
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);padding:20px 0 80px;align-items:start}
+.layout main{padding:20px}
+
+/* ---------- Sidebar ---------- */
+.side{background:#fff;border-radius:12px;padding:16px 12px}
+.grp + .grp{margin-top:8px}
+.grp-head{width:100%;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:8px;font-family:var(--sans-m)}
+.grp-head:hover{background:var(--bg)}
+.grp-head svg{color:var(--text-3);transition:transform .2s}
+.grp.closed .grp-head svg{transform:rotate(-90deg)}
+.grp-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .2s ease}
+.grp.closed .grp-body{grid-template-rows:0fr}
+.grp-body > div{overflow:hidden}
+.s-item{width:100%;height:36px;display:flex;align-items:center;padding:0 12px 0 24px;border-radius:8px;color:var(--text-2);text-align:left;transition:background .15s,color .15s}
+.s-item:hover{background:var(--bg);color:var(--text)}
+.s-item.on{background:var(--brand-soft);color:var(--brand)}
+
+/* ---------- Page header (36px, same as My Orders) ---------- */
+.b-top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px;margin-bottom:16px;padding:0 4px}
+.b-right{display:flex;align-items:center;gap:12px}
+.b-top h1{font-family:var(--sans-m);font-weight:500;font-size:18px}
+.b-sub{font-size:var(--fs-sm);color:var(--text-3)}
+.b-sub b{font-family:var(--din);font-weight:600;font-size:var(--fs-md);color:var(--text);margin-right:1px}
+.limit{display:flex;align-items:center;gap:8px;margin:0 4px 16px;padding:10px 14px;border-radius:8px;background:#FFF7E8;color:#B45309;font-size:13px}
+
+/* ---------- Buttons (same as My Orders) ---------- */
+.btn{height:32px;min-width:88px;padding:0 18px;font-size:13px;border-radius:999px;border:1px solid #DCDFE3;background:#fff;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:border-color .15s,background .15s,color .15s,opacity .15s}
+.btn:hover{border-color:var(--text-3)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+.btn.ghost{border-color:var(--brand);color:var(--brand)}
+.btn.ghost:hover{background:var(--brand-soft)}
+.btn:disabled{opacity:.4;pointer-events:none}
+
+/* ---------- Address cards ---------- */
+.fade > *{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ad-list{display:flex;flex-direction:column;gap:12px}
+
+.ad-card{position:relative;background:#fff;border:1px solid var(--line-2);border-radius:12px;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+.ad-card:hover{box-shadow:0 6px 20px rgba(31,35,41,.06)}
+.ad-card.def{border-color:color-mix(in srgb,var(--brand) 45%,#fff)}
+.ad-body{flex:1;padding:20px 24px 16px}
+.ad-head{display:flex;align-items:center;gap:10px;min-width:0}
+.ad-name{font-family:var(--sans-m);font-size:15px;max-width:50%}
+.ad-phone{color:var(--text-2);font-size:13px;white-space:nowrap}
+.tag{height:20px;padding:0 8px;border-radius:999px;font-size:var(--fs-sm);line-height:20px;white-space:nowrap}
+.tag.def{background:var(--brand-soft);color:var(--brand)}
+.tag.cty{background:var(--bg);color:var(--text-2)}
+.ad-head .tags{margin-left:auto;display:flex;gap:6px}
+.ad-addr{margin-top:10px;color:var(--text-2);font-size:13px;line-height:1.7}
+.ad-addr .l1{color:var(--text)}
+
+.ad-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px 14px;border-top:1px solid var(--line)}
+.set-def{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);transition:color .15s}
+.set-def i{width:16px;height:16px;border-radius:50%;border:1.5px solid #C9CDD4;display:grid;place-items:center;transition:border-color .15s}
+.set-def:hover{color:var(--text)}
+.set-def:hover i{border-color:var(--brand)}
+.set-def.on{color:var(--brand);cursor:default}
+.set-def.on i{border:0;background:var(--brand);color:#fff}
+.acts{display:flex;align-items:center;gap:4px}
+.act{height:28px;padding:0 10px;border-radius:999px;display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text-2);transition:background .15s,color .15s}
+.act:hover{background:var(--bg);color:var(--text)}
+.act.del:hover{background:var(--brand-soft);color:var(--brand)}
+
+/* "Add new address" tile (grid only) */
+.ad-add{min-height:172px;border:1.5px dashed #D5D8DE;border-radius:12px;background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text-2);transition:border-color .15s,color .15s,background .15s}
+.ad-add:hover{border-color:var(--brand);color:var(--brand);background:#fff}
+.ad-add .plus{width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:background .15s}
+.ad-add:hover .plus{background:var(--brand-soft)}
+.ad-add small{font-size:var(--fs-sm);color:var(--text-3)}
+
+/* List variant: one row per address. Padding 18px vertical, 22px horizontal */
+.ad-list{gap:16px}
+.ad-row{display:grid;align-items:center;gap:40px;padding:18px 22px}
+.ad-info{min-width:0}
+.ad-info .ad-head .ad-name{max-width:60%}
+.ad-info .ad-addr{margin-top:4px}
+.ad-head .ad-phone{position:relative;padding-left:11px}
+.ad-head .ad-phone::before{content:'';position:absolute;left:0;top:50%;width:1px;height:12px;margin-top:-6px;background:var(--line-2)}
+.vr{width:1px;height:14px;background:var(--line-2)}
+
+/* A: info | actions in one line */
+.v-inline{grid-template-columns:minmax(0,1fr) auto}
+.v-inline .ad-side{display:flex;align-items:center;gap:16px}
+
+/* B: head + body (like Returns & Refunds card) */
+.v-head .ah-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px 12px;border-bottom:1px solid var(--line)}
+.v-head .ah-top .ad-name{max-width:none}
+.v-head .ah-body{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 22px 18px}
+.v-head .ad-addr{margin-top:0;min-width:0}
+
+/* C: default selector first */
+.v-radio{grid-template-columns:120px minmax(0,1fr) auto;gap:24px}
+.v-radio .ad-pick{padding-right:24px;border-right:1px solid var(--line);align-self:stretch;display:flex;align-items:center}
+
+/* D: contact | address | actions */
+.v-cols{grid-template-columns:200px minmax(0,1fr) auto}
+.v-cols .ad-who{min-width:0}
+.v-cols .ad-who .ad-name{display:block;max-width:none}
+.v-cols .ad-who .ad-phone{display:block;margin-top:6px}
+.v-cols .ad-addr{margin-top:0;font-size:var(--fs-md);line-height:1.8}
+.v-cols .ad-addr .l2{color:var(--text-2);font-size:13px}
+.v-cols .ad-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+
+/* Empty state */
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:80px 0;background:#fff;border-radius:12px;color:var(--text-3)}
+.empty-ill{width:96px;height:96px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--line-2);margin-bottom:4px}
+.empty-ill svg{width:48px;height:48px}
+.empty b{font-family:var(--sans-m);font-weight:500;color:var(--text);font-size:15px}
+.empty .btn{margin-top:12px}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:rgba(31,35,41,.9);color:#fff;padding:8px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Dialogs ---------- */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:70;opacity:0;pointer-events:none;transition:opacity .15s;padding:16px}
+.mask.show{opacity:1;pointer-events:auto}
+.dlg{width:360px;padding:24px;background:#fff;border-radius:12px}
+.dlg-title{font-family:var(--sans-m);font-size:var(--fs-lg)}
+.dlg-txt{margin-top:8px;color:var(--text-2)}
+.dlg-act{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+
+/* Add / edit address dialog (components/addAddress.vue) */
+.af{width:560px;max-width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;transform:translateY(8px);transition:transform .15s}
+.mask.show .af{transform:none}
+.af-head{display:flex;align-items:center;justify-content:space-between;padding:24px 20px 4px}
+.af-head h3{font-family:var(--sans-m);font-weight:500;font-size:18px;padding-left:4px}
+.af-x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--text-3);transition:background .15s,color .15s}
+.af-x:hover{background:var(--bg);color:var(--text)}
+.af-body{padding:16px 20px 8px;overflow:auto}
+.af-sec{display:flex;align-items:center;gap:12px;font-size:var(--fs-sm);color:var(--text-2);margin:4px 0 12px}
+.af-sec::before,.af-sec::after{content:"";flex:1;height:1px;background:var(--line-2)}/* ---- Contact ---- */
+.af-sec:not(:first-child){margin-top:8px}
+
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--bg);margin-bottom:16px}
+.seg button{height:30px;padding:0 18px;border-radius:999px;font-size:13px;color:var(--text-2);transition:background .15s,color .15s,box-shadow .15s}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(31,35,41,.12)}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.row.one-col{grid-template-columns:1fr}
+.fld{position:relative;margin-bottom:16px;min-width:0}
+.fld label{display:block;font-size:13px;color:var(--text);margin-bottom:6px;padding-left:4px}/* was text-2 (too grey) */
+.fld label em{font-style:normal;color:var(--text-3)}
+.ipt{position:relative;display:flex;align-items:center;height:38px;border:1px solid var(--line-2);border-radius:8px;background:#fff;transition:border-color .15s,background .15s}
+.ipt:hover{border-color:#C9CDD4}
+.ipt:focus-within{border-color:var(--text-2)}
+.ipt input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:0 12px;font-size:var(--fs-md)}
+.ipt input::placeholder{color:#C0C4CC}
+.ipt .pre{padding-left:12px;color:var(--text-2);font-size:var(--fs-md);white-space:nowrap}
+.ipt .pre[hidden]{display:none}
+.ipt .pre:not([hidden]) + input{padding-left:6px}/* no +60 (Taiwan) -> normal 12px padding */
+.ipt .ic{padding:0 12px;color:var(--text-3)}
+.ipt.auto{background:#FBFBFC}
+.ipt.dis{background:var(--bg);border-color:var(--line);pointer-events:none}
+.ipt.dis input::placeholder{color:var(--text-3)}
+.fld.err .ipt{border-color:var(--brand)}
+.fld .msg{display:none;margin-top:4px;font-size:var(--fs-sm);color:var(--brand)}
+.fld.err .msg{display:block}
+.fld .note{margin-top:4px;font-size:var(--fs-sm);color:var(--text-3)}
+.fld.err .note{display:none}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--text-2);animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.sug{position:absolute;left:-1px;right:-1px;top:calc(100% + 4px);z-index:5;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(31,35,41,.14);padding:4px;display:none;max-height:220px;overflow:auto}
+.sug.show{display:block}
+.sug button{width:100%;text-align:left;padding:8px 10px;border-radius:6px}
+.sug button:hover{background:var(--bg)}
+.sug b{display:block;font-family:var(--sans-m);font-weight:500;font-size:13px}
+.sug small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:10px;background:var(--bg);margin:8px 0 0;cursor:pointer}
+.sw-row div{font-size:var(--fs-md)}
+.sw-row small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+.sw{position:relative;width:38px;height:22px;border-radius:999px;background:#C9CDD4;transition:background .15s;flex-shrink:0}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .15s}
+.sw.on{background:var(--brand)}
+.sw.on::after{transform:translateX(16px)}
+
+.af-foot{display:flex;justify-content:flex-end;gap:8px;padding:16px 20px 24px}
+
+/* Unsaved changes bar (Discord settings style): slides in under the dialog head, shakes on repeat */
+.af-warn{display:grid;grid-template-rows:0fr}
+.af-warn.show{grid-template-rows:1fr;transition:grid-template-rows .2s ease}/* slides in; hides at once (no transition) */
+.af-warn > div{overflow:hidden;min-height:0}
+.aw-in{display:flex;align-items:center;gap:8px;margin:12px 20px 0;padding:10px 14px;border-radius:8px;background:#fff;border:1px solid var(--line-2);box-shadow:0 2px 8px rgba(31,35,41,.06);font-size:13px;color:var(--text)}
+.aw-in svg{color:#F77234}
+.aw-txt{flex:1;min-width:0}
+.aw-link{flex-shrink:0;font-size:13px;color:var(--text-2);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.aw-link:hover{color:var(--text)}
+.aw-in.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:none}15%,55%{transform:translateX(-6px)}35%,75%{transform:translateX(6px)}}
+
+/* ---------- Prototype-only settings (bottom left) ---------- */
+.proto{position:fixed;left:24px;bottom:24px;z-index:60}
+.proto-btn{width:44px;height:44px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(31,35,41,.25);transition:transform .2s}
+.proto-btn:hover{transform:rotate(30deg)}
+.proto-panel{position:absolute;left:0;bottom:56px;width:300px;max-height:calc(100vh - 120px);overflow:auto;padding:16px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(31,35,41,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .15s,transform .15s}
+.proto.open .proto-panel{opacity:1;transform:none;pointer-events:auto}
+.proto-title{font-family:var(--sans-m);margin-bottom:4px}
+.proto-hint{font-size:var(--fs-sm);color:var(--text-3);margin:12px 0 8px}
+.opt{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-align:left}
+.opt + .opt{margin-top:4px}
+.opt:hover{background:var(--bg)}
+.opt i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);flex-shrink:0}
+.opt.on{background:var(--brand-soft)}
+.opt.on i{border:5px solid var(--brand)}
+.opt small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .side{display:none}
+  .ad-grid{grid-template-columns:1fr}
+  .ad-row{grid-template-columns:1fr !important;gap:12px}
+  .ad-side{flex-direction:row !important;justify-content:space-between;align-items:center}
+  .v-radio .ad-pick{border-right:0;padding-right:0}
+  .v-head .ah-body{flex-direction:column;align-items:flex-start}
+  .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Site header -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="logo">crm<span>eb</span></div>
+    <div class="search">
+      <div class="scope">Product <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <input placeholder="Search products/shops">
+      <button class="go" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </div>
+    <a class="cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L22 7H6"/></svg>Cart(0)</a>
+  </div>
+</div>
+<div class="nav">
+  <div class="wrap">
+    <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Category</div>
+    <a>Flash Sale</a><a>Brand Shops</a><a>Coupon Center</a><a>My Orders</a><a>News</a><a>My Coupons</a><a>Recently Viewed</a><a>Returns &amp; Refunds</a>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <aside class="side" id="side"></aside>
+
+  <main>
+    <section class="b-top">
+      <h1>Shipping Address</h1>
+      <div class="b-right"><span class="b-sub" id="sub"></span><button class="btn primary" id="addTop" data-add></button></div>
+    </section>
+    <div id="limit"></div>
+    <div id="list"></div>
+  </main>
+</div>
+
+<!-- Delete confirm (stands in for feedback.confirm) -->
+<div class="mask" id="delMask">
+  <div class="dlg">
+    <div class="dlg-title">Delete this address?</div>
+    <div class="dlg-txt" id="delTxt"></div>
+    <div class="dlg-act"><button class="btn" data-del-dlg="no">Cancel</button><button class="btn primary" data-del-dlg="yes">Delete</button></div>
+  </div>
+</div>
+
+<!-- Add / edit dialog -->
+<div class="mask" id="afMask">
+  <form class="af" id="af" autocomplete="off" novalidate>
+    <div class="af-head"><h3 id="afTitle">Add Address</h3><button type="button" class="af-x" data-af-close aria-label="Close"></button></div>
+    <div class="af-warn" id="afWarn"><div><div class="aw-in" id="awIn"></div></div></div>
+    <div class="af-body">
+      <div class="seg" id="seg"><button type="button" data-cty="MY">Malaysia</button><button type="button" data-cty="TW">Taiwan</button></div>
+
+      <div class="af-sec">Contact</div>
+      <div class="row">
+        <div class="fld" data-f="realName"><label>Full name</label><div class="ipt"><input name="realName" maxlength="100" placeholder="Name of the receiver"></div><div class="msg">Please fill in your name</div></div>
+        <div class="fld" data-f="phone"><label>Phone number</label><div class="ipt"><span class="pre" id="phonePre">+60</span><input name="phone" inputmode="tel" placeholder="12-345 6789"></div><div class="msg">Please enter a valid phone number</div></div>
+      </div>
+
+      <div class="af-sec">Address</div>
+      <div class="row one-col">
+        <div class="fld" data-f="addressLine1"><label>Street address</label><div class="ipt" id="streetIpt"><input name="addressLine1" maxlength="200" placeholder="House no., building, street name"><div class="sug" id="streetSug"></div></div><div class="msg">Please fill in street address</div></div>
+      </div>
+      <div class="row one-col">
+        <div class="fld" data-f="region"><label>State, Area</label><div class="ipt" id="regionIpt"><input name="region" placeholder="Search area or state"><div class="sug" id="regionSug"></div></div><div class="msg">Please fill in state and area</div></div>
+      </div>
+      <div class="row">
+        <div class="fld" data-f="unitNo"><label>Unit no</label><div class="ipt"><input name="unitNo" maxlength="100" placeholder="e.g. A-12-3"></div></div>
+        <div class="fld" data-f="postcode"><label>Postal code</label><div class="ipt"><input name="postcode" maxlength="10" inputmode="numeric" placeholder="e.g. 47800"><span class="ic" id="pcIc"></span></div><div class="msg">Please fill in postcode</div></div>
+      </div>
+
+      <div class="sw-row" id="defTg"><div>Set as default address<small>Used first at checkout</small></div><button type="button" class="sw" id="sw" aria-label="Set as default"></button></div>
+    </div>
+    <div class="af-foot"><button type="button" class="btn" data-af-close>Cancel</button><button type="submit" class="btn primary">Save</button></div>
+  </form>
+</div>
+
+
+<!-- Prototype-only settings -->
+<div class="proto" id="proto">
+  <div class="proto-panel">
+    <div class="proto-title">Prototype settings</div>
+    <div id="settings"></div>
+  </div>
+  <button class="proto-btn" data-proto title="Prototype settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Icons ---------- */
+const sv = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  down: sv('<path d="M6 9l6 6 6-6"/>', 14),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>', 18),
+  plus: sv('<path d="M12 5v14M5 12h14"/>', 16),
+  plusBig: sv('<path d="M12 5v14M5 12h14"/>', 20),
+  edit: sv('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 14),
+  trash: sv('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', 14),
+  check: sv('<path d="M5 12l5 5 9-10"/>', 11),
+  checkOk: sv('<path d="M5 12l5 5 9-10"/>', 14),
+  info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>', 16),
+  pinBig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+};
+
+/*
+  Mock data = response of addressListApi (max 10)
+  Card text follows formatAddress(): unitNo, addressLine1 / postcode area, state / country
+*/
+const BASE = [
+  { id:1, realName:'Tan Wei Ling', phone:'012-345 6789', countryCode:'MY', unitNo:'A-12-3', addressLine1:'Residensi Vista Kerinchi, Jalan Kerinchi', postcode:'59200', area:'Kuala Lumpur', state:'WP Kuala Lumpur', isDefault:true },
+  { id:2, realName:'Tan Wei Ling', phone:'012-345 6789', countryCode:'MY', unitNo:'Level 8', addressLine1:'Menara Axis, 2 Jalan 51A/223', postcode:'46100', area:'Petaling Jaya', state:'Selangor', isDefault:false },
+  { id:3, realName:'Lim Ah Kow', phone:'016-778 2201', countryCode:'MY', unitNo:'', addressLine1:'23 Lorong Kelawai 2', postcode:'10250', area:'George Town', state:'Penang', isDefault:false },
+  { id:4, realName:'Chen Hsiao Ming', phone:'0912 345 678', countryCode:'TW', unitNo:'5F', addressLine1:'No. 100, Sec. 1, Zhongxiao E. Rd.', postcode:'100', area:'Zhongzheng Dist.', state:'Taipei City', isDefault:false },
+];
+const EXTRA = [
+  { realName:'Nur Aisyah', phone:'013-220 1188', unitNo:'No. 7', addressLine1:'Jalan Tun Abdul Razak', postcode:'80000', area:'Johor Bahru', state:'Johor' },
+  { realName:'Raj Kumar', phone:'017-665 4402', unitNo:'', addressLine1:'12 Jalan Sultan Idris Shah', postcode:'30000', area:'Ipoh', state:'Perak' },
+  { realName:'Tan Wei Ling', phone:'012-345 6789', unitNo:'B-3-1', addressLine1:'Plaza Damas, Jalan Sri Hartamas 1', postcode:'50480', area:'Kuala Lumpur', state:'WP Kuala Lumpur' },
+  { realName:'Wong Mei Yee', phone:'011-2345 6789', unitNo:'', addressLine1:'88 Jalan Gaya', postcode:'88000', area:'Kota Kinabalu', state:'Sabah' },
+  { realName:'Ahmad Faiz', phone:'019-334 7766', unitNo:'Lot 21', addressLine1:'Jalan Padang Garong', postcode:'15000', area:'Kota Bharu', state:'Kelantan' },
+  { realName:'Siti Hajar', phone:'014-998 1020', unitNo:'', addressLine1:'5 Jalan Bukit Beruang', postcode:'75450', area:'Melaka', state:'Melaka' },
+];
+const FULL = BASE.concat(EXTRA.map((a, i) => ({ id:5 + i, countryCode:'MY', isDefault:false, ...a })));
+const MAX = 10;
+
+/* Postcode lookup (stands in for getAddressRegionsApi) */
+const REGIONS = [
+  { postcode:'59200', area:'Kuala Lumpur', state:'WP Kuala Lumpur' },
+  { postcode:'50450', area:'Kuala Lumpur', state:'WP Kuala Lumpur' },
+  { postcode:'46100', area:'Petaling Jaya', state:'Selangor' },
+  { postcode:'47800', area:'Petaling Jaya', state:'Selangor' },
+  { postcode:'40000', area:'Shah Alam', state:'Selangor' },
+  { postcode:'10250', area:'George Town', state:'Penang' },
+  { postcode:'81300', area:'Skudai', state:'Johor' },
+  { postcode:'80000', area:'Johor Bahru', state:'Johor' },
+  { postcode:'30000', area:'Ipoh', state:'Perak' },
+  { postcode:'88000', area:'Kota Kinabalu', state:'Sabah' },
+];
+/* Street suggestions (stands in for the Nominatim search) */
+const STREETS = ['Jalan SS 2/24', 'Jalan Templer', 'Jalan Universiti', 'Jalan 14/22', 'Persiaran Barat'];
+
+/* ---------- Settings ---------- */
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (_) { return null; } };
+const SETTINGS = [
+  { key:'adLayout', hint:'Layout', def:'list', opts:[
+    { v:'list', name:'List rows', desc:'One address per row: contact | address | actions' },
+    { v:'grid', name:'Cards · 2 columns', desc:'With an "Add new address" tile' },
+  ]},
+  { key:'adRow', hint:'Row style (List rows)', def:'head', opts:[
+    { v:'inline', name:'A · Info left, actions right', desc:'Name · phone, address below; Default | Edit | Delete in one line' },
+    { v:'head', name:'B · Head + body', desc:'Same split as the Returns & Refunds card' },
+    { v:'radio', name:'C · Default first', desc:'Default / Set as default in its own left column' },
+    { v:'cols', name:'D · 3 columns', desc:'Contact | address | actions (previous)' },
+  ]},
+  { key:'adOrder', hint:'Order', def:'def', opts:[
+    { v:'def', name:'Default address first', desc:'Sorted on the frontend, rest keep API order' },
+    { v:'api', name:'API order', desc:'Same order as now' },
+  ]},
+  { key:'adData', hint:'Data', def:'some', opts:[
+    { v:'some', name:'4 addresses', desc:'Malaysia + Taiwan' },
+    { v:'full', name:'10 addresses (limit)', desc:'Add is disabled' },
+    { v:'empty', name:'Empty state', desc:'No saved address' },
+  ]},
+];
+const S = {};
+SETTINGS.forEach(s => { const v = store(s.key); S[s.key] = s.opts.some(o => o.v === v) ? v : s.def; });
+S.adData = 'some';
+
+const clone = a => a.map(x => ({ ...x }));
+let list = clone(BASE);
+const loadData = () => { list = S.adData === 'full' ? clone(FULL) : S.adData === 'empty' ? [] : clone(BASE); };
+
+/* ---------- Helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const CTY = { MY:'Malaysia', TW:'Taiwan' };
+const fmtPhone = a => a.countryCode === 'MY' ? `+60 ${a.phone.replace(/^0/, '')}` : a.phone;
+
+function card(a) {
+  const l1 = [a.unitNo, a.addressLine1].filter(Boolean).join(', ');
+  const setDef = a.isDefault
+    ? `<span class="set-def on"><i>${I.check}</i>Default</span>`
+    : `<button class="set-def" data-def="${a.id}"><i></i>Set as default</button>`;
+  const acts = `<div class="acts">
+        <button class="act" data-edit="${a.id}">${I.edit}Edit</button>
+        <button class="act del" data-del="${a.id}">${I.trash}Delete</button>
+      </div>`;
+  const l2 = `${esc(a.postcode)} ${esc(a.area)}, ${esc(a.state)}, ${CTY[a.countryCode]}`;
+  const who = `<span class="ad-name one">${esc(a.realName)}</span><span class="ad-phone">${esc(fmtPhone(a))}</span>`;
+  const def = a.isDefault ? 'def' : '';
+  if (S.adLayout === 'list') {
+    // A: name · phone on top, address below, actions in one line on the right
+    if (S.adRow === 'inline') return `
+  <article class="ad-card ad-row v-inline ${def}">
+    <div class="ad-info">
+      <div class="ad-head">${who}</div>
+      <div class="ad-addr"><span class="l1">${esc(l1)}</span>, ${l2}</div>
+    </div>
+    <div class="ad-side">${setDef}<i class="vr"></i>${acts}</div>
+  </article>`;
+    // B: same split as Returns & Refunds card (head + body)
+    if (S.adRow === 'head') return `
+  <article class="ad-card v-head ${def}">
+    <div class="ah-top"><div class="ad-head">${who}</div>${setDef}</div>
+    <div class="ah-body">
+      <div class="ad-addr"><div class="l1">${esc(l1)}</div><div>${l2}</div></div>
+      ${acts}
+    </div>
+  </article>`;
+    // C: default selector as the first column
+    if (S.adRow === 'radio') return `
+  <article class="ad-card ad-row v-radio ${def}">
+    <div class="ad-pick">${setDef}</div>
+    <div class="ad-info">
+      <div class="ad-head">${who}</div>
+      <div class="ad-addr"><span class="l1">${esc(l1)}</span>, ${l2}</div>
+    </div>
+    ${acts}
+  </article>`;
+    // D: contact | address | actions
+    return `
+  <article class="ad-card ad-row v-cols ${def}">
+    <div class="ad-who">${who}</div>
+    <div class="ad-addr"><div class="l1">${esc(l1)}</div><div class="l2">${l2}</div></div>
+    <div class="ad-side">${setDef}${acts}</div>
+  </article>`;
+  }
+  return `
+  <article class="ad-card ${a.isDefault ? 'def' : ''}">
+    <div class="ad-body">
+      <div class="ad-head">
+        <span class="ad-name one">${esc(a.realName)}</span>
+        <span class="ad-phone">${esc(fmtPhone(a))}</span>
+      </div>
+      <div class="ad-addr">
+        <span class="l1">${esc(l1)}</span>${S.adLayout === 'grid' ? '<br>' : ''}
+        <span>${esc(a.postcode)} ${esc(a.area)}, ${esc(a.state)}</span>${S.adLayout === 'grid' ? '<br>' : ''}
+        <span>${CTY[a.countryCode]}</span>
+      </div>
+    </div>
+    <div class="ad-foot">${setDef}${acts}</div>
+  </article>`;
+}
+
+/* ---------- Render ---------- */
+function render(animate = true) {
+  const n = list.length, full = n >= MAX;
+  const items = S.adOrder === 'def' ? [...list].sort((a, b) => b.isDefault - a.isDefault) : list;
+  const box = document.getElementById('list');
+
+  document.getElementById('sub').innerHTML = n ? `<b>${n}</b> / ${MAX} saved` : '';
+  const top = document.getElementById('addTop');
+  top.innerHTML = `${I.plus}Add Address`;
+  top.disabled = full;
+  top.style.visibility = n ? '' : 'hidden';
+  document.getElementById('limit').innerHTML = full
+    ? `<div class="limit">${I.info}You've saved ${MAX} addresses, the most you can have. Delete one to add a new address.</div>` : '';
+
+  if (!n) {
+    box.className = '';
+    box.innerHTML = `<div class="empty"><div class="empty-ill">${I.pinBig}</div><b>No saved address yet</b><div>Add one now so checkout is faster</div><button class="btn primary" data-add>${I.plus}Add Address</button></div>`;
+  } else if (S.adLayout === 'list') {
+    box.className = 'ad-list';
+    box.innerHTML = items.map(card).join('');
+  } else {
+    box.className = 'ad-grid';
+    box.innerHTML = items.map(card).join('') + (full ? '' :
+      `<button class="ad-add" data-add><span class="plus">${I.plusBig}</span>Add new address<small>${MAX - n} more can be saved</small></button>`);
+  }
+  if (animate) { box.classList.remove('fade'); void box.offsetWidth; box.classList.add('fade'); }
+
+  document.getElementById('settings').innerHTML = SETTINGS.map(s => `
+    <div class="proto-hint">${s.hint}</div>
+    ${s.opts.map(o => `<button class="opt ${S[s.key] === o.v ? 'on' : ''}" data-set="${s.key}|${o.v}"><i></i><span>${o.name}<small>${o.desc}</small></span></button>`).join('')}
+  `).join('') + `<div class="proto-hint">Reset</div><button class="opt" data-reset><i></i><span>Restore mock data<small>Undo add / edit / delete</small></span></button>`;
+}
+
+/* ---------- Sidebar (mer-pc pages/users/defaultUser.ts) ---------- */
+const SIDE = [
+  { name:'Orders', items:['My Orders','Review & Gallery'] },
+  { name:'Favourites', items:['Wishlist','Followed Shops'] },
+  { name:'My Wallet', items:['Balance','Coupons','Points'] },
+  { name:'History', items:['Recently Viewed'] },
+  { name:'Customer Service', items:['Returns & Refunds'] },
+  { name:'Account Settings', items:['Shipping Address','Profile','Password & Security'] },
+  { name:'Policies', closed:true, items:['Terms of Use','Privacy Policy','Seller Agreement','About Us','Platform Rules','Account Deletion Terms','Account Deletion Notice','Coupon Terms'] },
+];
+document.getElementById('side').innerHTML = SIDE.map(g => `
+  <div class="grp ${g.closed ? 'closed' : ''}">
+    <button class="grp-head">${g.name}${I.down}</button>
+    <div class="grp-body"><div>${g.items.map(n => `<button class="s-item ${n === 'Shipping Address' ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+  </div>`).join('');
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ---------- Add / edit dialog ---------- */
+const af = document.getElementById('af');
+const F = name => af.elements[name];
+document.querySelector('.af-x').innerHTML = I.x;
+document.getElementById('awIn').innerHTML = I.info + '<span class="aw-txt">You have unsaved changes. Save them?</span><button type="button" class="aw-link" data-discard>don&#39;t save</button>';
+let editing = null, form = {}, lookupT, streetT, snapshot = '';
+
+/* Dirty check: compare current values with the ones the dialog opened with */
+const snap = () => JSON.stringify([form.countryCode, !!form.isDefault, ...['realName','phone','postcode','region','unitNo','addressLine1'].map(k => F(k).value.trim())]);
+const isOpen = id => document.getElementById(id).classList.contains('show');
+/* Click outside / Esc: no change -> close; changed -> ask to save */
+function tryClose() {
+  if (snap() === snapshot) return closeForm();
+  hideSug();
+  // Every outside click: show (if hidden) and tremble. Colour never changes
+  document.getElementById('afWarn').classList.add('show');
+  const bar = document.getElementById('awIn');
+  bar.classList.remove('shake'); void bar.offsetWidth; bar.classList.add('shake');
+}
+function hideWarn() { document.getElementById('afWarn').classList.remove('show'); document.getElementById('awIn').classList.remove('shake'); }
+/* Changes undone -> bar goes away */
+function checkWarn() { if (snapshot && snap() === snapshot) hideWarn(); }
+
+function openForm(a) {
+  editing = a ? a.id : null;
+  form = a ? { ...a } : { countryCode:'MY', realName:'', phone:'', postcode:'', area:'', state:'', unitNo:'', addressLine1:'', isDefault: list.length === 0 };
+  document.getElementById('afTitle').textContent = a ? 'Edit address' : 'Add Address';
+  ['realName','phone','postcode','unitNo','addressLine1'].forEach(k => F(k).value = form[k] || '');
+  if (form.countryCode === 'MY') F('phone').value = F('phone').value.replace(/^0/, ''); // +60 prefix shown
+  F('region').value = [form.area, form.state].filter(Boolean).join(', ');
+  af.querySelectorAll('.fld.err').forEach(f => f.classList.remove('err'));
+  document.getElementById('pcIc').innerHTML = '';
+  document.getElementById('regionIpt').classList.remove('auto');
+  hideSug();
+  hideWarn();
+  syncForm();
+  snapshot = snap();
+  document.getElementById('afMask').classList.add('show');
+  setTimeout(() => F('realName').focus(), 50);
+}
+function closeForm() { document.getElementById('afMask').classList.remove('show'); hideSug(); }
+
+function syncForm() {
+  const my = form.countryCode === 'MY';
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.cty === form.countryCode));
+  document.getElementById('phonePre').hidden = !my;
+  F('phone').placeholder = my ? '12-345 6789' : '0912 345 678';
+  F('postcode').placeholder = my ? 'e.g. 47800' : 'e.g. 100';
+  document.getElementById('sw').classList.toggle('on', !!form.isDefault);
+  checkWarn();
+}
+
+function hideSug() { document.querySelectorAll('.sug').forEach(s => s.classList.remove('show')); }
+function showSug(id, html) { const s = document.getElementById(id); s.innerHTML = html; s.classList.toggle('show', !!html); }
+
+/* MY postcode with 5 digits -> fill State, Area (same as handlePostcodeChange) */
+function onPostcode() {
+  const pc = F('postcode').value.trim();
+  const ic = document.getElementById('pcIc');
+  syncForm();
+  clearTimeout(lookupT); ic.innerHTML = '';
+  if (form.countryCode !== 'MY' || pc.length < 5) return;
+  ic.innerHTML = '<span class="spin"></span>';
+  lookupT = setTimeout(() => {
+    const r = REGIONS.find(x => x.postcode === pc);
+    ic.innerHTML = '';
+    if (r) {
+      form.area = r.area; form.state = r.state;
+      F('region').value = `${r.area}, ${r.state}`;
+      document.getElementById('regionIpt').classList.add('auto');
+      af.querySelector('[data-f="region"]').classList.remove('err');
+      ic.innerHTML = `<span style="color:#14A44D">${I.checkOk}</span>`;
+    }
+  }, 500);
+}
+function onRegion() {
+  document.getElementById('regionIpt').classList.remove('auto');
+  const kw = F('region').value.trim().toLowerCase();
+  const parts = F('region').value.split(',');
+  form.area = (parts.length > 1 ? parts.slice(0, -1).join(',') : parts[0]).trim();
+  form.state = (parts.length > 1 ? parts[parts.length - 1] : parts[0]).trim();
+  if (!kw || form.countryCode !== 'MY') return showSug('regionSug', '');
+  const seen = new Set();
+  const hits = REGIONS.filter(r => `${r.area} ${r.state}`.toLowerCase().includes(kw) && !seen.has(r.area + r.state) && seen.add(r.area + r.state));
+  showSug('regionSug', hits.slice(0, 6).map(r => `<button type="button" data-region="${r.area}|${r.state}|${r.postcode}"><b>${r.area}, ${r.state}</b></button>`).join(''));
+}
+function onStreet() {
+  const kw = F('addressLine1').value.trim();
+  clearTimeout(streetT);
+  if (kw.length < 2) return showSug('streetSug', '');
+  streetT = setTimeout(() => {
+    const num = (kw.match(/^\d+\w?\s*/) || [''])[0];
+    const q = kw.replace(/^\d+\w?\s*/, '').toLowerCase();
+    const hits = STREETS.filter(s => !q || s.toLowerCase().includes(q.split(' ')[0]));
+    showSug('streetSug', hits.slice(0, 5).map(s => `<button type="button" data-street="${num}${s}"><b>${num}${s}</b><small>${num}${s}, ${[form.area || 'Petaling Jaya', F('postcode').value.trim(), form.state || 'Selangor', 'Malaysia'].filter(Boolean).join(', ')}</small></button>`).join(''));
+  }, 300);
+}
+
+function validate() {
+  const errs = [];
+  const phone = F('phone').value.replace(/[\s-]/g, '');
+  if (!F('realName').value.trim()) errs.push('realName');
+  if (form.countryCode === 'MY' ? !/^(?:01\d{8,9}|1\d{8,9}|(?:\+?60)1\d{8,9})$/.test(phone) : !phone) errs.push('phone');
+  if (!F('addressLine1').value.trim()) errs.push('addressLine1');
+  if (!form.area || !form.state) errs.push('region');
+  if (!F('postcode').value.trim()) errs.push('postcode');
+  af.querySelectorAll('.fld').forEach(f => f.classList.toggle('err', errs.includes(f.dataset.f)));
+  if (errs.length) F(errs[0] === 'region' ? 'region' : errs[0]).focus();
+  return !errs.length;
+}
+
+af.addEventListener('input', e => {
+  const n = e.target.name;
+  e.target.closest('.fld')?.classList.remove('err');
+  checkWarn();
+  if (n === 'postcode') onPostcode();
+  else if (n === 'region') onRegion();
+  else if (n === 'addressLine1') onStreet();
+});
+af.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!validate()) return;
+  let phone = F('phone').value.replace(/[\s-]/g, '');
+  if (form.countryCode === 'MY' && /^1/.test(phone)) phone = '0' + phone;
+  const data = { ...form, phone, realName:F('realName').value.trim(), postcode:F('postcode').value.trim(), unitNo:F('unitNo').value.trim(), addressLine1:F('addressLine1').value.trim() };
+  if (data.isDefault) list.forEach(a => a.isDefault = false);
+  if (editing) list = list.map(a => a.id === editing ? data : a);
+  else list.push({ ...data, id: Date.now() });
+  if (!list.some(a => a.isDefault) && list.length) list[0].isDefault = true;
+  closeForm(); render(false); toast('Saved successfully');
+});
+
+/* ---------- Events ---------- */
+let pendingDel = null;
+document.addEventListener('click', e => {
+  if (!e.target.closest('#proto')) document.getElementById('proto').classList.remove('open');
+  // Click on the dark area outside a dialog
+  if (e.target.id === 'afMask') return tryClose();
+  if (e.target.id === 'delMask') return document.getElementById('delMask').classList.remove('show');
+  if (!e.target.closest('.sug') && !e.target.closest('.ipt')) hideSug();
+  const el = e.target.closest('[data-discard],#defTg,[data-del-dlg],[data-set],[data-reset],[data-proto],[data-add],[data-edit],[data-del],[data-def],[data-af-close],[data-cty],[data-region],[data-street],.s-item,.grp-head,.nav a');
+  if (!el) return;
+  const d = el.dataset;
+
+  if (d.delDlg) {
+    document.getElementById('delMask').classList.remove('show');
+    if (d.delDlg === 'yes' && pendingDel) {
+      const wasDef = list.find(a => a.id === pendingDel)?.isDefault;
+      list = list.filter(a => a.id !== pendingDel);
+      if (wasDef && list.length) list[0].isDefault = true;
+      render(false); toast('Address deleted');
+    }
+    pendingDel = null;
+  } else if (d.set) {
+    const [k, v] = d.set.split('|');
+    S[k] = v; if (k !== 'adData') store(k, v);
+    if (k === 'adData') loadData();
+    render();
+  } else if (el.hasAttribute('data-reset')) {
+    S.adData = 'some'; loadData(); render();
+  } else if (el.hasAttribute('data-proto')) {
+    document.getElementById('proto').classList.toggle('open');
+  } else if (el.hasAttribute('data-add')) {
+    if (list.length >= MAX) return toast('You can save up to 10 addresses');
+    openForm(null);
+  } else if (d.edit) {
+    openForm(list.find(a => a.id === Number(d.edit)));
+  } else if (d.del) {
+    pendingDel = Number(d.del);
+    const a = list.find(x => x.id === pendingDel);
+    document.getElementById('delTxt').textContent = a.isDefault
+      ? 'This is your default address. Your next address in the list will become the default.'
+      : 'You can’t undo this.';
+    document.getElementById('delMask').classList.add('show');
+  } else if (d.def) {
+    list.forEach(a => a.isDefault = a.id === Number(d.def));
+    render(false); toast('Default address updated');
+  } else if (el.hasAttribute('data-af-close')) {
+    closeForm();
+  } else if (d.cty) {
+    if (form.countryCode !== d.cty) {
+      form.countryCode = d.cty; form.area = ''; form.state = '';
+      F('postcode').value = ''; F('region').value = '';
+      document.getElementById('pcIc').innerHTML = '';
+      document.getElementById('regionIpt').classList.remove('auto');
+    }
+    syncForm();
+  } else if (d.region) {
+    const [area, state, pc] = d.region.split('|');
+    form.area = area; form.state = state;
+    F('region').value = `${area}, ${state}`;
+    if (!F('postcode').value.trim()) F('postcode').value = pc;
+    af.querySelector('[data-f="region"]').classList.remove('err');
+    hideSug(); syncForm();
+  } else if (d.street) {
+    F('addressLine1').value = d.street;
+    af.querySelector('[data-f="addressLine1"]').classList.remove('err');
+    hideSug();
+  } else if (el.hasAttribute('data-discard')) {
+    closeForm(); // same as Cancel
+  } else if (el.id === 'defTg') {
+    form.isDefault = !form.isDefault; syncForm();
+  } else if (el.classList.contains('s-item')) {
+    document.querySelectorAll('.s-item.on').forEach(o => o.classList.remove('on'));
+    el.classList.add('on');
+  } else if (el.classList.contains('grp-head')) {
+    el.parentElement.classList.toggle('closed');
+  } else if (el.matches('.nav a')) {
+    e.preventDefault();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (isOpen('delMask')) document.getElementById('delMask').classList.remove('show');
+  else if (isOpen('afMask')) tryClose();
+});
+
+render();
+</script>
+</body>
+</html>

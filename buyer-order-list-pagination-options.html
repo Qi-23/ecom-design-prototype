@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order List Pagination</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+
+/*
+  Same theme as buyer-order-list-redesign.html (white cards on grey)
+  Target: view/mer-pc/pages/users/order_list.vue  ->  <el-pagination class="page-item">
+  Type scale: 20 page title · 16 section title · 14 default · 12 secondary info
+  Spacing scale: 4 · 8 · 12 · 16 · 24 · 32
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --fs-xl:20px;--fs-lg:16px;--fs-md:14px;--fs-sm:12px;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:var(--fs-md);line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+svg{display:block;flex-shrink:0}
+.wrap{width:1000px;max-width:calc(100% - 32px);margin:0 auto;padding:32px 0 80px}
+
+/* ---------- Page head + controls ---------- */
+.hero h1{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-xl)}
+.hero p{margin-top:4px;font-size:var(--fs-sm);color:var(--text-3)}
+.ctrl{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ctrl .lbl{font-size:var(--fs-sm);color:var(--text-3);margin-right:4px}
+.ctrl .sep{width:1px;height:16px;background:var(--line-2);margin:0 8px}
+.chip{height:28px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--line-2);font-size:var(--fs-sm);color:var(--text-2);transition:all .15s}
+.chip:hover{color:var(--brand)}
+.chip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.toggle{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--text-2);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--brand)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:var(--fs-sm);color:var(--text-2);text-decoration:none;padding:2px 8px;border-radius:4px;background:#fff}
+.toc a:hover{color:var(--brand)}
+
+/* ---------- Option section ---------- */
+.opt{background:#fff;border-radius:12px;margin-top:24px;overflow:hidden;scroll-margin-top:16px}
+.opt-head{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.badge{width:28px;height:28px;border-radius:8px;background:var(--text);color:#fff;display:grid;place-items:center;font-family:var(--din);font-size:var(--fs-md)}
+.opt.rec .badge{background:var(--brand)}
+.opt-head h2{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-lg)}
+.tag{height:22px;line-height:22px;padding:0 8px;border-radius:4px;font-size:var(--fs-sm);background:var(--bg);color:var(--text-2)}
+.tag.rec{background:var(--brand-soft);color:var(--brand)}
+.opt-desc{margin-left:auto;font-size:var(--fs-sm);color:var(--text-3);text-align:right}
+
+/* Stage = bottom of the order list, as it sits on the page */
+.stage{background:var(--bg);padding:0 32px 40px}
+.ctx{height:64px;background:#fff;border-radius:0 0 12px 12px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 32px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 70%);mask-image:linear-gradient(to bottom,transparent 0,#000 70%)}
+.ctx .t{font-size:var(--fs-sm);color:var(--text-3)}
+.ctx .t b{font-family:var(--din);font-size:var(--fs-lg);color:var(--text);margin-left:4px}
+.ctx .b{height:32px;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;display:grid;place-items:center;font-size:var(--fs-sm);color:var(--text-2)}
+.slot{margin-top:30px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.hidden-note{font-size:var(--fs-sm);color:var(--text-3);border:1px dashed var(--line-2);border-radius:8px;padding:8px 16px}
+
+/* Notes */
+.notes{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:24px;padding:20px 24px 24px}
+.notes h3{font-size:var(--fs-sm);font-family:var(--sans-m);font-weight:500;color:var(--text-3);margin-bottom:8px}
+.notes ul{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm);color:var(--text-2)}
+.notes li{position:relative;padding-left:14px}
+.notes li::before{content:'';position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--c,var(--text-3))}
+.notes .pros{--c:#2BA471}
+.notes .cons{--c:var(--brand)}
+.notes pre{font-family:var(--mono);font-size:12px;line-height:1.6;background:var(--bg);border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-word;color:var(--text)}
+
+/* ---------- Shared pager button reset ---------- */
+.pg{display:flex;align-items:center}
+.pg button{display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s}
+.pg button:disabled{cursor:not-allowed}
+.pg .more .jump{display:none}
+.pg .more:hover .dots{display:none}
+.pg .more:hover .jump{display:block}
+
+/* A · Current (Element Plus background) */
+.pg-a{gap:8px}
+.pg-a button{min-width:32px;height:32px;padding:0 4px;border-radius:2px;background:#F0F2F5;color:#606266;font-weight:700;font-size:13px}
+.pg-a button:not(:disabled):not(.on):hover{color:var(--brand)}
+.pg-a button.on{background:var(--brand);color:#fff}
+.pg-a button:disabled{color:#A8ABB2;background:#F5F7FA}
+
+/* B · Soft Rounded */
+.pg-b{gap:8px}
+.pg-b button{min-width:36px;height:36px;padding:0 6px;border-radius:8px;background:#fff;color:var(--text-2);font-family:var(--din)}
+.pg-b button:not(:disabled):not(.on):hover{color:var(--brand)}
+.pg-b button.on{background:var(--brand);color:#fff}
+.pg-b button:disabled{opacity:.4}
+.pg-b .more{background:transparent;color:var(--text-3)}
+
+/* C · Info Bar */
+.bar-c{width:100%;height:56px;background:#fff;border-radius:12px;display:flex;align-items:center;gap:16px;padding:0 24px}
+.bar-c .info{font-size:var(--fs-sm);color:var(--text-3);margin-right:auto;white-space:nowrap}
+.bar-c .info b{font-family:var(--din);font-weight:600;font-size:var(--fs-md);color:var(--text);margin:0 2px}
+.pg-c{gap:4px}
+.pg-c button{min-width:32px;height:32px;padding:0 4px;border-radius:6px;border:1px solid transparent;color:var(--text-2);font-family:var(--din)}
+.pg-c button:not(:disabled):not(.on):hover{background:var(--bg)}
+.pg-c button.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.pg-c button:disabled{opacity:.4}
+.pg-c .more{color:var(--text-3)}
+.bar-c select{height:32px;border:1px solid var(--line-2);border-radius:6px;padding:0 8px;font-size:var(--fs-sm);color:var(--text-2);background:#fff;cursor:pointer}
+.bar-c .jumper{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap}
+.bar-c .jumper input{width:48px;height:32px;border:1px solid var(--line-2);border-radius:6px;text-align:center;font-family:var(--din);outline:0}
+.bar-c .jumper input:focus{border-color:var(--brand)}
+
+/* D · Minimal Text */
+.pg-d{gap:24px}
+.pg-d .step{height:36px;padding:0 16px;gap:4px;display:flex!important;align-items:center;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--text-2)}
+.pg-d .step:not(:disabled):hover{border-color:var(--brand);color:var(--brand)}
+.pg-d .step:disabled{opacity:.4}
+.pg-d .count{font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap}
+.pg-d .count b{font-family:var(--din);font-size:var(--fs-lg);color:var(--text);margin:0 4px}
+
+/* E · Pill Group */
+.pg-e{gap:2px;height:44px;padding:4px;background:#fff;border-radius:999px;box-shadow:0 1px 2px rgba(31,35,41,.04)}
+.pg-e button{min-width:36px;height:36px;padding:0 6px;border-radius:999px;color:var(--text-2);font-family:var(--din)}
+.pg-e button:not(:disabled):not(.on):hover{background:var(--bg);color:var(--text)}
+.pg-e button.on{background:var(--brand-soft);color:var(--brand)}
+.pg-e button:disabled{opacity:.35}
+.pg-e .pv,.pg-e .nx{background:var(--bg)}
+.pg-e .pv{margin-right:6px}
+.pg-e .nx{margin-left:6px}
+.pg-e .more{color:var(--text-3)}
+
+/* G · Pill Group + Per page + Jump (E pager + C controls) */
+/* Total far left · Show + Go to + pager pushed to the right, pager last */
+.row-g{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.g-total{font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap;margin-right:auto}
+.g-total b{font-family:var(--din);font-weight:600;color:var(--text);margin:0 6px}
+.pill-ctl{height:44px;padding:0 16px;background:#fff;border-radius:999px;display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap;box-shadow:0 1px 2px rgba(31,35,41,.04);transition:box-shadow .15s}
+label.pill-ctl:focus-within{box-shadow:inset 0 0 0 1px var(--brand)}
+/* Per page: custom dropdown (opens upward, list sits at page bottom) */
+.dd{position:relative}
+.dd-btn{gap:6px}
+.dd-btn b{font-family:var(--din);font-weight:600;font-size:var(--fs-md);color:var(--text)}
+.dd-btn svg{color:var(--text-3);transition:transform .2s}
+.dd-btn:hover b{color:var(--brand)}
+.dd.open .dd-btn{box-shadow:inset 0 0 0 1px var(--brand)}
+.dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-menu{position:absolute;left:0;right:0;bottom:calc(100% + 8px);list-style:none;background:#fff;border-radius:12px;padding:4px;box-shadow:0 8px 24px rgba(31,35,41,.12);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s,visibility .15s;z-index:5}
+.dd.open .dd-menu{opacity:1;visibility:visible;transform:none}
+.dd-menu button{width:100%;height:36px;padding:0 12px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-sm);color:var(--text-2);white-space:nowrap}
+.dd-menu button b{font-family:var(--din);font-weight:600;font-size:var(--fs-md);margin-right:4px}
+.dd-menu button:hover{background:var(--bg);color:var(--text)}
+.dd-menu button.on{background:var(--brand-soft);color:var(--brand)}
+/* Go to: small inset field + "/ total" suffix */
+.pill-ctl input{width:44px;height:28px;border:0;border-radius:6px;background:var(--bg);text-align:center;font-family:var(--din);font-size:var(--fs-md);color:var(--text);outline:0;transition:background .15s}
+.pill-ctl input:focus{background:var(--brand-soft);color:var(--brand)}
+.pill-ctl input::placeholder{color:var(--text-3)}
+.pill-ctl .of{font-family:var(--din);color:var(--text-3)}
+
+/* H · same as G, pager centered (1fr · auto · 1fr keeps it centred regardless of side widths) */
+.row-h{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.row-h .g-total{justify-self:start;margin-right:0}
+.row-h .dd{justify-self:end}
+
+/* F · Load More */
+.pg-f{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pg-f .more-btn{height:40px;min-width:200px;padding:0 24px;border-radius:999px;background:#fff;border:1px solid var(--line-2);color:var(--text);display:flex;align-items:center;justify-content:center;gap:8px}
+.pg-f .more-btn:not(:disabled):hover{border-color:var(--brand);color:var(--brand)}
+.pg-f .more-btn:disabled{color:var(--text-3);cursor:wait}
+.pg-f .meta{display:flex;align-items:center;gap:12px;font-size:var(--fs-sm);color:var(--text-3)}
+.pg-f .meta b{font-family:var(--din);color:var(--text);margin:0 2px}
+.pg-f .bar{width:120px;height:4px;border-radius:2px;background:var(--line-2);overflow:hidden}
+.pg-f .bar i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.pg-f .end{display:flex;align-items:center;gap:12px;font-size:var(--fs-sm);color:var(--text-3)}
+.pg-f .end span{width:48px;height:1px;background:var(--line-2)}
+.spin{width:14px;height:14px;border:2px solid var(--line-2);border-top-color:var(--brand);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- Comparison ---------- */
+.cmp{background:#fff;border-radius:12px;margin-top:24px;padding:20px 24px 24px}
+.cmp h2{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-lg);margin-bottom:12px}
+.cmp table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.cmp th{color:var(--text-3);font-weight:400}
+.cmp td{color:var(--text-2)}
+.cmp td:first-child{color:var(--text);font-family:var(--sans-m);white-space:nowrap}
+.cmp tr.rec td{background:var(--brand-soft)}
+.cmp .tip{margin-top:12px;font-size:var(--fs-sm);color:var(--text-3)}
+
+@media (max-width:760px){
+  .notes{grid-template-columns:1fr}
+  .opt-desc{display:none}
+  .stage{padding:0 12px 32px}
+  .bar-c{height:auto;flex-wrap:wrap;padding:12px 16px}
+  .bar-c .info{width:100%}
+  .row-h{grid-template-columns:1fr;justify-items:center}
+  .row-h .g-total,.row-h .dd{justify-self:center}
+  .cmp{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Order List · Pagination Options</h1>
+    <p>http://localhost:3000/users/order_list · 现状：el-pagination background, layout="prev, pager, next", limit 10 · 每个方案可直接点击试用</p>
+    <div class="ctrl" id="ctrl">
+      <span class="lbl">订单总数</span>
+      <button class="chip" data-total="8">8</button>
+      <button class="chip" data-total="45">45</button>
+      <button class="chip on" data-total="128">128</button>
+      <button class="chip" data-total="500">500</button>
+      <span class="sep"></span>
+      <label class="toggle"><input type="checkbox" id="hideSingle" checked>只有 1 页时隐藏分页 (hide-on-single-page)</label>
+    </div>
+    <div class="toc" id="toc"></div>
+  </div>
+
+  <div id="opts"></div>
+
+  <div class="cmp">
+    <h2>方案对比</h2>
+    <table>
+      <thead><tr><th>方案</th><th>视觉重量</th><th>快速跳页</th><th>显示总数</th><th>改动范围</th></tr></thead>
+      <tbody>
+        <tr><td>A · Current</td><td>中</td><td>有 (省略号 ±5 页)</td><td>无</td><td>无</td></tr>
+        <tr class="rec"><td>B · Soft Rounded</td><td>低-中</td><td>有 (省略号 ±5 页)</td><td>无</td><td>仅 SCSS</td></tr>
+        <tr><td>C · Info Bar</td><td>高</td><td>强 (输入页码)</td><td>有</td><td>模板 + size-change + i18n</td></tr>
+        <tr><td>D · Minimal Text</td><td>低</td><td>弱 (只能上/下页)</td><td>有 (总页数)</td><td>模板 slot + i18n</td></tr>
+        <tr><td>E · Pill Group</td><td>低</td><td>有 (省略号 ±3 页)</td><td>无</td><td>仅 SCSS + pager-count</td></tr>
+        <tr><td>F · Load More</td><td>低</td><td>无</td><td>有</td><td>getList 追加逻辑 + 路由恢复 + i18n</td></tr>
+        <tr><td>G · Pill + Per page</td><td>中</td><td>有 (省略号 ±3 页)</td><td>有</td><td>模板 + 自定义下拉 + sizeChange + i18n</td></tr>
+        <tr><td>H · Pill + Per page · Centered</td><td>中</td><td>有 (省略号 ±3 页)</td><td>有</td><td>同 G + 三栏 grid</td></tr>
+      </tbody>
+    </table>
+    <p class="tip">· 方案之间可组合，例如 B 的按钮样式 + C 左侧的 "Showing x–y of N"</p>
+  </div>
+
+</div>
+
+<script>
+const chevL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+const chevR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+const spin = '<i class="spin"></i>';
+const chevD = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+const state = { total: 128, hideSingle: true };
+
+const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Same rule as Element Plus pager (pagerCount = visible number buttons incl. first/last)
+function pagesOf(cur, total, count) {
+  if (total <= count) return range(1, total);
+  const half = (count - 1) / 2;
+  const showPrev = cur > count - half;
+  const showNext = cur < total - half;
+  if (showPrev && !showNext) return [1, 'pm', ...range(total - (count - 2), total)];
+  if (!showPrev && showNext) return [...range(1, count - 1), 'nm', total];
+  const off = Math.floor(count / 2) - 1;
+  return [1, 'pm', ...range(cur - off, cur + off), 'nm', total];
+}
+
+function pagerHTML(cur, tp, count, prev, next) {
+  let h = `<button class="pv" data-go="${cur - 1}" ${cur <= 1 ? 'disabled' : ''} aria-label="Previous page">${prev}</button>`;
+  for (const p of pagesOf(cur, tp, count)) {
+    if (p === 'pm' || p === 'nm') {
+      const to = p === 'pm' ? Math.max(1, cur - (count - 2)) : Math.min(tp, cur + (count - 2));
+      h += `<button class="more" data-go="${to}" title="${p === 'pm' ? 'Previous' : 'Next'} ${count - 2} pages"><span class="dots">···</span><span class="jump">${p === 'pm' ? '«' : '»'}</span></button>`;
+    } else {
+      h += `<button class="${p === cur ? 'on' : ''}" data-go="${p}" ${p === cur ? 'aria-current="page"' : ''}>${p}</button>`;
+    }
+  }
+  h += `<button class="nx" data-go="${cur + 1}" ${cur >= tp ? 'disabled' : ''} aria-label="Next page">${next}</button>`;
+  return h;
+}
+
+const totalPages = o => Math.max(1, Math.ceil(state.total / o.size));
+
+const OPTIONS = [
+  {
+    id: 'A', name: 'Current', tag: '现状', desc: 'Element Plus 默认 background 样式',
+    render: o => `<div class="pg pg-a">${pagerHTML(o.page, totalPages(o), 7, chevL, chevR)}</div>`,
+    pros: ['零改动', 'Element Plus 原生行为，稳定'],
+    cons: ['灰色方块在灰色页面背景上对比弱', '2px 直角与新版订单卡片 12px 圆角风格不一致', '1 页时依然显示分页'],
+    code:
+`<el-pagination
+  background
+  layout="prev, pager, next"
+  :total="tableData.total"
+  :page-size="where.limit"
+  :current-page="where.page"
+  @update:current-page="pageChange"
+  class="page-item"
+/>`
+  },
+  {
+    id: 'B', name: 'Soft Rounded', tag: '推荐', rec: true, desc: '白色圆角按钮，与订单卡片同风格',
+    render: o => `<div class="pg pg-b">${pagerHTML(o.page, totalPages(o), 7, chevL, chevR)}</div>`,
+    pros: ['与 buyer-order-list-redesign 的 .pager 一致 (36px · 8px 圆角 · 白底)', '白底按钮在 #F5F6F7 页面上清晰', '模板与逻辑不变，只改样式'],
+    cons: ['不显示总数 / 每页条数', '如改 index.scss 的全局 .page-item 会影响其他页面，建议写在 order_list.vue scoped'],
+    code:
+`<!-- template: 只加 hide-on-single-page -->
+<el-pagination background hide-on-single-page
+  layout="prev, pager, next" ... class="page-item" />
+
+/* scoped scss */
+.page-item :deep() {
+  --el-pagination-button-width: 36px;
+  --el-pagination-button-height: 36px;
+  --el-pagination-button-bg-color: #fff;
+  .el-pager li, .btn-prev, .btn-next {
+    border-radius: 8px; margin: 0 4px;
+  }
+}`
+  },
+  {
+    id: 'C', name: 'Info Bar', tag: '信息完整', desc: '总数 + 页码 + 每页条数 + 跳转',
+    render: o => {
+      const tp = totalPages(o), from = (o.page - 1) * o.size + 1, to = Math.min(o.page * o.size, state.total);
+      return `<div class="bar-c">
+        <div class="info">Showing <b>${from}–${to}</b> of <b>${state.total}</b> orders</div>
+        <div class="pg pg-c">${pagerHTML(o.page, tp, 7, chevL, chevR)}</div>
+        <select data-size aria-label="Orders per page">${[10, 20, 50].map(n => `<option value="${n}" ${n === o.size ? 'selected' : ''}>${n} / page</option>`).join('')}</select>
+        <label class="jumper">Go to <input data-jump inputmode="numeric" aria-label="Go to page"></label>
+      </div>`;
+    },
+    pros: ['买家可知道订单总数与当前范围', '订单多时可直接输入页码跳转', '可调每页条数'],
+    cons: ['元素多，视觉最重；买家订单页一般不需要那么多控制', '需新增 @size-change：改 where.limit、page 归 1、重新请求', 'limit 未写入 route.query，刷新 / 返回后会丢失', '新增 i18n 文案 (Showing x–y of N orders)'],
+    code:
+`<el-pagination background
+  layout="slot, ->, prev, pager, next, sizes, jumper"
+  :page-sizes="[10, 20, 50]"
+  @size-change="sizeChange" ...>
+  <span>{{ $t('order.showingRange', { from, to, total }) }}</span>
+</el-pagination>`
+  },
+  {
+    id: 'D', name: 'Minimal Text', tag: '极简', desc: '上一页 / Page x of y / 下一页',
+    render: o => {
+      const tp = totalPages(o);
+      return `<div class="pg pg-d">
+        <button class="step" data-go="${o.page - 1}" ${o.page <= 1 ? 'disabled' : ''}>${chevL}Previous</button>
+        <span class="count">Page<b>${o.page}</b>of ${tp}</span>
+        <button class="step" data-go="${o.page + 1}" ${o.page >= tp ? 'disabled' : ''}>Next${chevR}</button>
+      </div>`;
+    },
+    pros: ['最安静，不抢订单卡片的视觉', '移动端 / 窄屏也不换行'],
+    cons: ['不能直接跳到远页 (500 单 = 50 页要点很多次)', '需新增 i18n 文案 (Previous / Next / Page x of y)'],
+    code:
+`<el-pagination hide-on-single-page
+  layout="prev, slot, next"
+  :prev-text="$t('common.previous')"
+  :next-text="$t('common.next')" ...>
+  <span>{{ $t('common.pageOf', { page: where.page, total: pageCount }) }}</span>
+</el-pagination>`
+  },
+  {
+    id: 'E', name: 'Pill Group', tag: '紧凑', desc: '一个白色胶囊容器，选中项淡红底',
+    render: o => `<div class="pg pg-e">${pagerHTML(o.page, totalPages(o), 5, chevL, chevR)}</div>`,
+    pros: ['整体是一个组件块，比 B 更紧凑', '选中项用 brand-soft，不像 A/B 那样强红块', '只改样式 + pager-count'],
+    cons: ['pager-count=5，页码显示较少', '胶囊容器需包一层 div 或覆盖 .el-pagination 背景'],
+    code:
+`<el-pagination hide-on-single-page
+  :pager-count="5"
+  layout="prev, pager, next" ... class="page-item pill" />
+
+/* scoped scss */
+.pill :deep() { background:#fff; border-radius:999px; padding:4px; }
+.pill :deep(.el-pager li.is-active) {
+  background:#FFF2F0; color:#E93323;
+}`
+  },
+  {
+    id: 'F', name: 'Load More', tag: '无分页', desc: '按钮加载下一批，列表累加',
+    render: o => {
+      const shown = Math.min(o.loaded, state.total), done = shown >= state.total;
+      return `<div class="pg-f">
+        ${done
+          ? '<div class="end"><span></span>No more orders<span></span></div>'
+          : `<button class="more-btn" data-load ${o.loading ? 'disabled' : ''}>${o.loading ? spin + 'Loading…' : 'Load more orders'}</button>`}
+        <div class="meta">Showing <b>${shown}</b> of <b>${state.total}</b> orders<span class="bar"><i style="width:${shown / state.total * 100}%"></i></span></div>
+      </div>`;
+    },
+    pros: ['浏览最顺，不用来回翻页', '与 H5 端 (mer_uniapp) 下拉加载体验接近'],
+    cons: ['不用 el-pagination；getList 改为追加 tableData.list，切换 tab / 搜索时重置', '与 route.query.page 恢复逻辑冲突：从订单详情返回会丢失位置', '列表变长后操作按钮离顶部远', '改动最大'],
+    code:
+`const loadMore = async () => {
+  where.page++
+  const res = await orderListApi(where)
+  tableData.list.push(...res.list)
+}
+// tab / keyword 变化: where.page = 1; tableData.list = []`
+  },
+  {
+    id: 'G', name: 'Pill Group + Per page', tag: 'E + C', minSize: 10, desc: 'E 的胶囊页码 + C 的每页条数',
+    render: o => `<div class="row-g">
+        <span class="g-total">Showing<b>${state.total}</b>items</span>
+        <div class="dd">
+          <button class="pill-ctl dd-btn" data-dd aria-haspopup="listbox" aria-expanded="false">Show<b>${o.size}</b>/ page${chevD}</button>
+          <ul class="dd-menu" role="listbox">${[10, 20, 50].map(n => `<li><button role="option" aria-selected="${n === o.size}" class="${n === o.size ? 'on' : ''}" data-size-opt="${n}"><span><b>${n}</b>/ page</span>${n === o.size ? check : ''}</button></li>`).join('')}</ul>
+        </div>
+        <div class="pg pg-e">${pagerHTML(o.page, totalPages(o), 5, chevL, chevR)}</div>
+      </div>`,
+    pros: ['保留 E 的轻量胶囊风格', '左：Showing n items 小字；右：Show → 页码，翻页操作集中在右侧', '每页条数用自定义下拉：白色圆角浮层向上展开，选中项淡红底 + 勾', '两个控件同一圆角语言，视觉统一'],
+    cons: ['无输入跳页，远页只能靠省略号 ±3 页 / 调大每页条数', 'el-pagination 的 prev/pager/next 与 sizes 同级渲染，胶囊外框难包住页码 → sizes 改用自定义下拉', '下拉用 el-dropdown (placement="top")，需覆盖 popper 样式 (圆角 12、阴影、选中态)', 'hide-on-single-page 按当前 page-size 计算：选 50/page 后可能整块隐藏、无法改回 → 改用 v-if="tableData.total > 10"', '需新增 sizeChange：改 where.limit、page 归 1、重新请求；limit 可写入 route.query 以便返回时保留', '新增 i18n 文案 (Showing n items / Show / x / page)'],
+    code:
+`<div v-if="tableData.total > 10" class="pager-row">
+  <span class="g-total">{{ $t('common.showingItems', { n: tableData.total }) }}</span>
+  <el-dropdown trigger="click" placement="top"
+    popper-class="pill-dd" @command="sizeChange">
+    <div class="pill-ctl">{{ $t('common.show') }}
+      <b>{{ where.limit }}</b> / page <ArrowDown />
+    </div>
+    <template #dropdown>
+      <el-dropdown-item v-for="n in [10, 20, 50]" :key="n"
+        :command="n" :class="{ on: n === where.limit }">
+        {{ $t('common.perPage', { n }) }}
+      </el-dropdown-item>
+    </template>
+  </el-dropdown>
+  <el-pagination :pager-count="5"
+    layout="prev, pager, next"
+    :total="tableData.total"
+    :page-size="where.limit"
+    :current-page="where.page"
+    @update:current-page="pageChange"
+    class="page-item pill" />
+</div>
+
+.pager-row { display:flex; align-items:center; gap:12px }
+.g-total { margin-right:auto }
+
+const sizeChange = (n: number) => { where.limit = n; where.page = 1; getList() }`
+  },
+  {
+    id: 'H', name: 'Pill Group + Per page · Centered', tag: 'G 变体', minSize: 10, desc: '同 G，页码居中；左总数，右每页条数',
+    render: o => `<div class="row-h">
+        <span class="g-total">Showing<b>${state.total}</b>items</span>
+        <div class="pg pg-e">${pagerHTML(o.page, totalPages(o), 5, chevL, chevR)}</div>
+        <div class="dd">
+          <button class="pill-ctl dd-btn" data-dd aria-haspopup="listbox" aria-expanded="false">Show<b>${o.size}</b>/ page${chevD}</button>
+          <ul class="dd-menu" role="listbox">${[10, 20, 50].map(n => `<li><button role="option" aria-selected="${n === o.size}" class="${n === o.size ? 'on' : ''}" data-size-opt="${n}"><span><b>${n}</b>/ page</span>${n === o.size ? check : ''}</button></li>`).join('')}</ul>
+        </div>
+      </div>`,
+    pros: ['页码居中，与现状位置一致，买家习惯不变', '左右对称：左 Showing n items，右 Show n / page', '页码不会因总数 / 下拉宽度变化而左右移动 (三栏 1fr · auto · 1fr)'],
+    cons: ['页码与每页条数分开两侧，操作不如 G 集中', '窄屏需改为上下堆叠', '其余同 G：自定义下拉、sizeChange、v-if="tableData.total > 10"、i18n'],
+    code:
+`<div v-if="tableData.total > 10" class="pager-row">
+  <span class="g-total">{{ $t('common.showingItems', { n: tableData.total }) }}</span>
+  <el-pagination :pager-count="5"
+    layout="prev, pager, next" ... class="page-item pill" />
+  <el-dropdown trigger="click" placement="top"
+    popper-class="pill-dd" @command="sizeChange">
+    ...同 G...
+  </el-dropdown>
+</div>
+
+/* 三栏：页码永远居中 */
+.pager-row {
+  display:grid; grid-template-columns:1fr auto 1fr;
+  align-items:center; gap:12px;
+}
+.g-total { justify-self:start }
+.pager-row .el-dropdown { justify-self:end }`
+  },
+];
+
+const opt = {};
+const resetAll = () => OPTIONS.forEach(d => { opt[d.id] = { page: 1, size: 10, loaded: 10, loading: false }; });
+resetAll();
+
+function jumpTo(d, v) {
+  const o = opt[d.id], n = parseInt(v, 10);
+  if (!isNaN(n)) { o.page = Math.min(totalPages(o), Math.max(1, n)); renderSlot(d); }
+}
+
+function renderSlot(d) {
+  const o = opt[d.id];
+  const el = document.querySelector(`#opt-${d.id} .slot`);
+  const single = state.total <= (d.minSize || o.size);
+  if (state.hideSingle && single && d.id !== 'A') {
+    el.innerHTML = '<span class="hidden-note">只有 1 页 → 不显示分页</span>';
+  } else {
+    el.innerHTML = d.render(o);
+  }
+}
+
+function build() {
+  document.getElementById('toc').innerHTML = OPTIONS.map(d => `<a href="#opt-${d.id}">${d.id} · ${d.name}</a>`).join('');
+  document.getElementById('opts').innerHTML = OPTIONS.map(d => `
+    <section class="opt ${d.rec ? 'rec' : ''}" id="opt-${d.id}">
+      <div class="opt-head">
+        <span class="badge">${d.id}</span>
+        <h2>${d.name}</h2>
+        <span class="tag ${d.rec ? 'rec' : ''}">${d.tag}</span>
+        <span class="opt-desc">${d.desc}</span>
+      </div>
+      <div class="stage">
+        <div class="ctx"><span class="t">Total<b>RM 89.00</b></span><span class="b">View details</span><span class="b">Buy again</span></div>
+        <div class="slot"></div>
+      </div>
+      <div class="notes">
+        <div class="pros"><h3>优点</h3><ul>${d.pros.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div class="cons"><h3>注意</h3><ul>${d.cons.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div><h3>实现 (order_list.vue)</h3><pre>${esc(d.code)}</pre></div>
+      </div>
+    </section>`).join('');
+  OPTIONS.forEach(renderSlot);
+
+  OPTIONS.forEach(d => {
+    const slot = document.querySelector(`#opt-${d.id} .slot`);
+    slot.addEventListener('click', e => {
+      const go = e.target.closest('[data-go]');
+      if (go && !go.disabled) {
+        const o = opt[d.id];
+        o.page = Math.min(totalPages(o), Math.max(1, Number(go.dataset.go)));
+        renderSlot(d);
+        return;
+      }
+      const dd = e.target.closest('[data-dd]');
+      if (dd) {
+        const open = dd.parentElement.classList.toggle('open');
+        dd.setAttribute('aria-expanded', open);
+        return;
+      }
+      const so = e.target.closest('[data-size-opt]');
+      if (so) {
+        const o = opt[d.id];
+        o.size = Number(so.dataset.sizeOpt); o.page = 1;
+        renderSlot(d);
+        return;
+      }
+      if (e.target.closest('[data-load]')) {
+        const o = opt[d.id];
+        o.loading = true; renderSlot(d);
+        setTimeout(() => { o.loading = false; o.loaded += 10; renderSlot(d); }, 500);
+      }
+    });
+    slot.addEventListener('change', e => {
+      if (e.target.matches('[data-size]')) {
+        const o = opt[d.id];
+        o.size = Number(e.target.value); o.page = 1;
+        renderSlot(d);
+      }
+      if (e.target.matches('[data-jump]')) jumpTo(d, e.target.value);
+    });
+    slot.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.matches('[data-jump]')) jumpTo(d, e.target.value);
+    });
+  });
+}
+
+document.getElementById('ctrl').addEventListener('click', e => {
+  const c = e.target.closest('[data-total]');
+  if (!c) return;
+  document.querySelectorAll('[data-total]').forEach(x => x.classList.toggle('on', x === c));
+  state.total = Number(c.dataset.total);
+  resetAll();
+  OPTIONS.forEach(renderSlot);
+});
+// Close custom dropdowns on outside click / Escape
+const closeDd = except => document.querySelectorAll('.dd.open').forEach(x => {
+  if (x !== except) { x.classList.remove('open'); x.querySelector('[data-dd]').setAttribute('aria-expanded', false); }
+});
+document.addEventListener('click', e => closeDd(e.target.closest('.dd')));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDd(null); });
+
+document.getElementById('hideSingle').addEventListener('change', e => {
+  state.hideSingle = e.target.checked;
+  OPTIONS.forEach(renderSlot);
+});
+
+build();
+</script>
+</body>
+</html>

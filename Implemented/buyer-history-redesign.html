@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer Recently Viewed</title>
+<!-- Fonts: the PC frontend font.css (view/mer-pc/assets/fonts), same file nuxt.config loads -->
+<link rel="stylesheet" href="../../GitHub/9sen/the9sen-app/view/mer-pc/assets/fonts/font.css">
+<style>
+
+/*
+  Same theme as buyer-favourites-redesign.html / buyer-points-redesign.html
+  Page: users/browsing_history (Recently Viewed)
+  Data: front/user/center/browse/record -> [{ date:'yyyy-MM-dd', list:[product] }], no paging, max 100 records
+*/
+:root{
+  --brand:#E93323;--brand-dark:#D02818;--brand-soft:#FFF2F0;
+  --text:#1F2329;--text-2:#646A73;--text-3:#999FA8;
+  --line:#F0F1F3;--line-2:#E5E6EB;--bg:#F5F6F7;
+  --fs-xl:20px;--fs-lg:16px;--fs-md:14px;--fs-sm:12px;
+  --sans:'oppoSans-R',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --sans-m:'oppoSans-M',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --din:'dinProSemiBold','oppoSans-M',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:var(--fs-md);line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none;cursor:pointer}
+svg{display:block;flex-shrink:0}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wrap{width:1200px;max-width:calc(100% - 32px);margin:0 auto}
+
+/* ---------- Site header (same as current site) ---------- */
+.topbar{background:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:56px;height:92px}
+.logo{font-family:var(--sans-m);font-size:46px;letter-spacing:-2px;line-height:1}
+.logo span{color:#2F86F6}
+.search{flex:1;max-width:560px;display:flex;align-items:center;height:40px;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden}
+.search .scope{display:flex;align-items:center;gap:16px;padding:0 16px 0 20px;color:var(--text-2);border-right:1px solid var(--line);height:20px}
+.search input{flex:1;border:0;outline:0;padding:0 16px;font:inherit}
+.search input::placeholder{color:var(--text-3)}
+.search .go{width:80px;height:100%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.cart{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;border:1px solid #DCDFE3;border-radius:999px;color:var(--brand)}
+.nav{background:#fff;border-bottom:2px solid var(--brand)}
+.nav .wrap{display:flex;align-items:flex-end;gap:28px;height:42px}
+.cat{width:240px;flex-shrink:0;height:40px;background:var(--brand);color:#fff;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-lg)}
+.nav a{font-size:var(--fs-md);white-space:nowrap;padding-bottom:10px}
+.nav a:hover,.nav a.on{color:var(--brand)}
+
+/* ---------- Layout (users.vue: left 200px + right, no white bg) ---------- */
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);padding:20px 0 80px;align-items:start}
+.layout main{padding:20px}
+
+/* ---------- Sidebar ---------- */
+.side{background:#fff;border-radius:12px;padding:16px 12px}
+.grp + .grp{margin-top:8px}
+.grp-head{width:100%;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:8px;font-family:var(--sans-m)}
+.grp-head:hover{background:var(--bg)}
+.grp-head svg{color:var(--text-3);transition:transform .2s}
+.grp.closed .grp-head svg{transform:rotate(-90deg)}
+.grp-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .2s ease}
+.grp.closed .grp-body{grid-template-rows:0fr}
+.grp-body > div{overflow:hidden}
+.s-item{width:100%;height:36px;display:flex;align-items:center;padding:0 12px 0 24px;border-radius:8px;color:var(--text-2);text-align:left;transition:background .15s,color .15s}
+.s-item:hover{background:var(--bg);color:var(--text)}
+.s-item.on{background:var(--brand-soft);color:var(--brand)}
+
+/* ---------- Page header (36px, same as wishlist) ---------- */
+.b-top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px;margin-bottom:16px;padding:0 4px}
+.b-top h1{font-family:var(--sans-m);font-weight:500;font-size:18px}
+.b-sub{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--text-3)}
+.b-sub b{font-family:var(--din);font-weight:600;font-size:var(--fs-md);color:var(--brand);margin:0 2px}
+.b-sub i{width:1px;height:10px;background:var(--line-2)}
+
+/* ---------- Day sections ---------- */
+.days{display:flex;flex-direction:column;gap:28px}
+.fade > *{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.day-head{display:flex;align-items:baseline;gap:8px;margin:0 4px 12px}
+.day-head h2{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-lg)}
+.day-head span{font-size:var(--fs-sm);color:var(--text-3)}
+
+.grid{display:grid;gap:16px}
+.grid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+
+/* Timeline variant: day label on the left rail */
+.days.tl{gap:0}
+.tl-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px}
+.tl-label{position:relative;padding:4px 0 28px 20px}
+.tl-label::before{content:'';position:absolute;left:4px;top:12px;bottom:0;width:2px;background:var(--line-2)}
+.tl-row:last-child .tl-label::before{display:none}
+.tl-label::after{content:'';position:absolute;left:0;top:8px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--brand)}
+.tl-label h2{font-family:var(--sans-m);font-weight:500;font-size:var(--fs-md);position:sticky;top:16px}
+.tl-label span{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+.tl-row .grid{padding-bottom:28px}
+
+/* ---------- Product card (same as wishlist) ---------- */
+.p-card{position:relative;background:#fff;border-radius:12px;overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s}
+.p-card:hover{box-shadow:0 8px 24px rgba(31,35,41,.08);transform:translateY(-2px)}
+.p-img{position:relative;aspect-ratio:1;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.p-img > svg{width:52%;height:52%}
+.p-tag{position:absolute;left:12px;top:12px;height:22px;padding:0 8px;border-radius:999px;font-size:var(--fs-sm);line-height:22px;background:rgba(31,35,41,.72);color:#fff}
+.p-card.off{cursor:default}
+.p-card.off:hover{box-shadow:none;transform:none}
+.p-card.off .p-img{filter:grayscale(1);opacity:.5}
+.p-info{padding:12px 16px 16px}
+.p-name{height:42px;transition:color .15s}
+.p-card:not(.off):hover .p-name{color:var(--brand)}
+.p-card.off .p-name{color:var(--text-3)}
+.p-foot{display:flex;align-items:baseline;justify-content:space-between;margin-top:8px;height:24px}
+.p-price{font-family:var(--din);font-size:18px;color:var(--brand)}
+.p-price small{font-family:var(--sans-m);font-size:var(--fs-sm);margin-right:1px}
+.p-off{font-size:var(--fs-sm);color:var(--text-3)}
+.grid.c5 .p-info{padding:10px 12px 12px}
+.grid.c5 .p-name{font-size:13px;height:40px}
+.grid.c5 .p-price{font-size:16px}
+
+/* Remove (needs backend API, prototype option) */
+.del{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--text-2);display:grid;place-items:center;box-shadow:0 2px 8px rgba(31,35,41,.12);opacity:0;transform:scale(.9);transition:opacity .15s,transform .15s,background .15s,color .15s}
+.p-card:hover .del{opacity:1;transform:none}
+.del:hover{background:var(--brand);color:#fff}
+
+/* ---------- Buttons ---------- */
+.btn{height:32px;min-width:88px;padding:0 18px;font-size:13px;border-radius:999px;border:1px solid #DCDFE3;background:#fff;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:border-color .15s,background .15s,color .15s}
+.btn:hover{border-color:var(--text-3)}
+.btn.sm{height:28px;min-width:0;padding:0 14px;font-size:var(--fs-sm)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+.btn.ghost{border-color:var(--brand);color:var(--brand)}
+.btn.ghost:hover{background:var(--brand-soft)}
+
+/* Empty state (same as wishlist) */
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:80px 0;background:#fff;border-radius:12px;color:var(--text-3)}
+.empty-ill{width:96px;height:96px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--line-2)}
+.empty-ill svg{width:48px;height:48px}
+.empty .btn{margin-top:8px}
+
+.end{margin-top:28px;text-align:center;font-size:var(--fs-sm);color:var(--text-3)}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:rgba(31,35,41,.9);color:#fff;padding:8px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Confirm dialog (stands in for feedback.confirm) */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:70;opacity:0;pointer-events:none;transition:opacity .15s}
+.mask.show{opacity:1;pointer-events:auto}
+.dlg{width:360px;padding:24px;background:#fff;border-radius:12px}
+.dlg-title{font-family:var(--sans-m);font-size:var(--fs-lg)}
+.dlg-txt{margin-top:8px;color:var(--text-2)}
+.dlg-act{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+
+/* ---------- Prototype-only settings (bottom left) ---------- */
+.proto{position:fixed;left:24px;bottom:24px;z-index:60}
+.proto-btn{width:44px;height:44px;border-radius:50%;background:var(--text);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(31,35,41,.25);transition:transform .2s}
+.proto-btn:hover{transform:rotate(30deg)}
+.proto-panel{position:absolute;left:0;bottom:56px;width:300px;max-height:calc(100vh - 120px);overflow:auto;padding:16px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(31,35,41,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .15s,transform .15s}
+.proto.open .proto-panel{opacity:1;transform:none;pointer-events:auto}
+.proto-title{font-family:var(--sans-m);margin-bottom:4px}
+.proto-hint{font-size:var(--fs-sm);color:var(--text-3);margin:12px 0 8px}
+.opt{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-align:left}
+.opt + .opt{margin-top:4px}
+.opt:hover{background:var(--bg)}
+.opt i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);flex-shrink:0}
+.opt.on{background:var(--brand-soft)}
+.opt.on i{border:5px solid var(--brand)}
+.opt small{display:block;font-size:var(--fs-sm);color:var(--text-3)}
+
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .side{display:none}
+  .grid.c4,.grid.c5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tl-row{grid-template-columns:1fr}
+  .tl-label{padding-bottom:12px}
+  .tl-label::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Site header -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="logo">crm<span>eb</span></div>
+    <div class="search">
+      <div class="scope">Product <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <input placeholder="Search products/shops">
+      <button class="go" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </div>
+    <a class="cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L22 7H6"/></svg>Cart(0)</a>
+  </div>
+</div>
+<div class="nav">
+  <div class="wrap">
+    <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Category</div>
+    <a>Flash Sale</a><a>Brand Shops</a><a>Coupon Center</a><a>My Orders</a><a>News</a><a>My Coupons</a><a class="on">Recently Viewed</a><a>Returns &amp; Refunds</a>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <aside class="side" id="side"></aside>
+
+  <main>
+    <section class="b-top">
+      <h1>Recently Viewed</h1>
+      <div class="b-sub" id="sub"></div>
+    </section>
+    <div id="list"></div>
+  </main>
+</div>
+
+<!-- Confirm dialog -->
+<div class="mask" id="mask">
+  <div class="dlg">
+    <div class="dlg-title">Remove from history?</div>
+    <div class="dlg-txt">This item will be removed from your recently viewed list.</div>
+    <div class="dlg-act"><button class="btn" data-dlg="no">Cancel</button><button class="btn primary" data-dlg="yes">Remove</button></div>
+  </div>
+</div>
+
+<!-- Prototype-only settings -->
+<div class="proto" id="proto">
+  <div class="proto-panel">
+    <div class="proto-title">Prototype settings</div>
+    <div id="settings"></div>
+  </div>
+  <button class="proto-btn" data-proto title="Prototype settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Icons ---------- */
+const sv = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  down: sv('<path d="M6 9l6 6 6-6"/>', 14),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>', 14),
+  clockBig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+};
+
+/* ---------- Product thumbnails (placeholder art) ---------- */
+const ART = {
+  tee:'<path d="M23 12l-9 4-7 10 8 5 3-4v25h28V27l3 4 8-5-7-10-9-4c-2 4-5 6-9 6s-7-2-9-6z"/>',
+  shoe:'<path d="M6 42c0-8 3-14 8-15l10-1c3 4 7 6 12 6l9 2c8 2 13 5 13 10v2H6z"/><rect x="6" y="46" width="52" height="5" rx="2.5" opacity=".55"/>',
+  buds:'<circle cx="22" cy="24" r="9"/><rect x="19" y="28" width="6" height="22" rx="3"/><circle cx="42" cy="24" r="9"/><rect x="39" y="28" width="6" height="22" rx="3"/>',
+  mug:'<rect x="12" y="20" width="30" height="32" rx="5"/><path d="M42 27h5a7 7 0 010 14h-5" fill="none" stroke="currentColor" stroke-width="5"/>',
+  watch:'<rect x="24" y="5" width="16" height="14" rx="3" opacity=".6"/><rect x="24" y="45" width="16" height="14" rx="3" opacity=".6"/><rect x="18" y="16" width="28" height="32" rx="8"/><circle cx="32" cy="32" r="8" fill="#fff" opacity=".5"/>',
+  bottle:'<rect x="26" y="8" width="12" height="10" rx="2" opacity=".6"/><rect x="21" y="18" width="22" height="38" rx="6"/>',
+  lamp:'<path d="M20 10h24l8 18H12z"/><rect x="30" y="28" width="4" height="20"/><rect x="18" y="48" width="28" height="6" rx="3"/>',
+  mat:'<rect x="8" y="26" width="48" height="16" rx="8"/><circle cx="48" cy="34" r="5" fill="#fff" opacity=".5"/>',
+  socks:'<path d="M20 8h14v26l12 8c4 3 3 10-3 11l-4 1c-3 0-5-1-7-3L20 41z"/>',
+  sheet:'<rect x="14" y="10" width="36" height="44" rx="5"/><circle cx="26" cy="28" r="3" fill="#fff" opacity=".6"/><circle cx="38" cy="28" r="3" fill="#fff" opacity=".6"/><path d="M25 40q7 5 14 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>',
+  dress:'<path d="M26 6h12l-2 12 12 38H16l12-38z"/>',
+  bag:'<path d="M14 22h36l-3 34H17z"/><path d="M24 22v-6a8 8 0 0116 0v6" fill="none" stroke="currentColor" stroke-width="4"/>',
+};
+
+/*
+  Mock data = response of front/user/center/browse/record (today = 2026-11-11)
+  Shape: [{ date:'yyyy-MM-dd', list:[{ productId, name, image, price, stock, isShow }] }]
+  stock 0 = sold out, isShow false = removed by seller (not clickable)
+*/
+const P = {
+  shoe:  { productId:1,  name:'Runner X Lightweight Sneakers, Breathable Mesh', price:239,  kind:'shoe',   color:'#5B6CFF', stock:12, isShow:true },
+  buds:  { productId:2,  name:'Wireless Earbuds Pro with Active Noise Cancelling', price:189, kind:'buds', color:'#1F2937', stock:30, isShow:true },
+  watch: { productId:3,  name:'Smart Watch S2 44mm', price:399,  kind:'watch',  color:'#334155', stock:0,  isShow:true },
+  serum: { productId:4,  name:'Hydra Glow Serum 30ml', price:89,   kind:'bottle', color:'#EC4899', stock:40, isShow:true },
+  mug:   { productId:5,  name:'Stoneware Mug Set (2 pcs)', price:59.9, kind:'mug', color:'#5E9C72', stock:8,  isShow:true },
+  lamp:  { productId:6,  name:'Linen Table Lamp, Warm White', price:129, kind:'lamp', color:'#C08A4B', stock:5, isShow:true },
+  dress: { productId:7,  name:'Floral Midi Dress', price:129, kind:'dress', color:'#4F46E5', stock:3, isShow:false },
+  mat:   { productId:8,  name:'Pro Grip Yoga Mat 6mm', price:79, kind:'mat', color:'#8B5CF6', stock:20, isShow:true },
+  tee:   { productId:9,  name:'Everyday Cotton Tee', price:39, kind:'tee', color:'#0EA5E9', stock:60, isShow:true },
+  tote:  { productId:10, name:'Canvas Tote Bag', price:49, kind:'bag', color:'#B45309', stock:14, isShow:true },
+  mask:  { productId:11, name:'Aqua Sheet Mask (5 pcs)', price:39, kind:'sheet', color:'#38BDF8', stock:22, isShow:true },
+  socks: { productId:12, name:'Ankle Sports Socks (3 pairs)', price:19.9, kind:'socks', color:'#8A94A6', stock:50, isShow:true },
+};
+const RECORDS = [
+  { date:'2026-11-11', list:[P.shoe, P.buds, P.watch, P.serum, P.mug] },
+  { date:'2026-11-10', list:[P.lamp, P.dress, P.mat] },
+  { date:'2026-11-07', list:[P.tee, P.tote, P.mask, P.socks, P.shoe, P.mug, P.buds] },
+  { date:'2025-12-28', list:[P.serum, P.watch] },
+];
+const TODAY = '2026-11-11';
+let records = RECORDS.map(d => ({ ...d, list: d.list.map(p => ({ ...p })) }));
+
+/* ---------- Settings ---------- */
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (_) { return null; } };
+const SETTINGS = [
+  { key:'histLayout', hint:'Layout', def:'c4', opts:[
+    { v:'c4', name:'Day sections · 4 columns', desc:'Same card as Wishlist' },
+    { v:'c5', name:'Day sections · 5 columns', desc:'Smaller cards, more per row' },
+    { v:'tl', name:'Timeline', desc:'Day labels on a left rail' },
+  ]},
+  { key:'histDate', hint:'Day label', def:'rel', opts:[
+    { v:'rel', name:'Today / Yesterday / 7 Nov', desc:'Relative for the last 2 days, year only if not this year' },
+    { v:'cur', name:'11 Nov (current style)', desc:'Day and month only, same as now' },
+  ]},
+  { key:'histRemove', hint:'Remove item', def:'off', opts:[
+    { v:'off', name:'No remove (current API)', desc:'Backend has no delete API yet' },
+    { v:'on', name:'× on hover', desc:'Needs a new backend delete API' },
+  ]},
+  { key:'histData', hint:'Data', def:'data', opts:[
+    { v:'data', name:'With records', desc:'4 days, 17 records' },
+    { v:'empty', name:'Empty state', desc:'Nothing viewed yet' },
+  ]},
+];
+const S = {};
+SETTINGS.forEach(s => { const v = store(s.key); S[s.key] = s.opts.some(o => o.v === v) ? v : s.def; });
+S.histData = 'data';
+
+/* ---------- Helpers ---------- */
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtP = n => n.toFixed(2);
+function dayLabel(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  const base = `${d} ${MON[m - 1]}`;
+  if (S.histDate === 'cur') return base;
+  const diff = Math.round((new Date(TODAY) - new Date(date)) / 864e5);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  return y === Number(TODAY.slice(0, 4)) ? base : `${base} ${y}`;
+}
+
+function card(p, day) {
+  const off = !p.isShow, sold = p.isShow && p.stock === 0;
+  return `
+  <article class="p-card ${off ? 'off' : ''}" data-prod="${p.productId}" data-off="${off}">
+    <div class="p-img" style="--c:${p.color}">
+      <svg viewBox="0 0 64 64" fill="currentColor">${ART[p.kind]}</svg>
+      ${sold ? '<span class="p-tag">Sold out</span>' : ''}
+      ${S.histRemove === 'on' ? `<button class="del" title="Remove" data-del="${day}|${p.productId}">${I.x}</button>` : ''}
+    </div>
+    <div class="p-info">
+      <div class="p-name two">${p.name}</div>
+      <div class="p-foot">
+        ${off ? '<span class="p-off">No longer available</span>' : `<span class="p-price"><small>RM</small>${fmtP(p.price)}</span>`}
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ---------- Render ---------- */
+function render(animate = true) {
+  const days = records.filter(d => d.list.length);
+  const total = days.reduce((n, d) => n + d.list.length, 0);
+  const isEmpty = S.histData === 'empty' || !total;
+  const list = document.getElementById('list');
+
+  document.getElementById('sub').innerHTML = isEmpty ? '' : `<span><b>${total}</b> items</span><i></i><span>We keep your last 100</span>`;
+
+  if (isEmpty) {
+    list.className = '';
+    list.innerHTML = `<div class="empty"><div class="empty-ill">${I.clockBig}</div><div>No history yet</div><button class="btn ghost" data-act="Go to home page">Start shopping</button></div>`;
+  } else if (S.histLayout === 'tl') {
+    list.className = 'days tl';
+    list.innerHTML = days.map(d => `
+      <section class="tl-row">
+        <div class="tl-label"><h2>${dayLabel(d.date)}<span>${d.list.length} items</span></h2></div>
+        <div class="grid c4">${d.list.map(p => card(p, d.date)).join('')}</div>
+      </section>`).join('') + `<div class="end">That's all your recent history</div>`;
+  } else {
+    list.className = 'days';
+    list.innerHTML = days.map(d => `
+      <section>
+        <div class="day-head"><h2>${dayLabel(d.date)}</h2><span>${d.list.length} items</span></div>
+        <div class="grid ${S.histLayout}">${d.list.map(p => card(p, d.date)).join('')}</div>
+      </section>`).join('') + `<div class="end">That's all your recent history</div>`;
+  }
+  if (animate) { list.classList.remove('fade'); void list.offsetWidth; list.classList.add('fade'); }
+
+  document.getElementById('settings').innerHTML = SETTINGS.map(s => `
+    <div class="proto-hint">${s.hint}</div>
+    ${s.opts.map(o => `<button class="opt ${S[s.key] === o.v ? 'on' : ''}" data-set="${s.key}|${o.v}"><i></i><span>${o.name}<small>${o.desc}</small></span></button>`).join('')}
+  `).join('') + `<div class="proto-hint">Reset</div><button class="opt" data-reset><i></i><span>Restore mock data<small>Undo removes</small></span></button>`;
+}
+
+/* ---------- Sidebar (mer-pc pages/users/defaultUser.ts) ---------- */
+const SIDE = [
+  { name:'Orders', items:['My Orders','Review & Gallery'] },
+  { name:'Favourites', items:['Wishlist','Followed Shops'] },
+  { name:'My Wallet', items:['Balance','Coupons','Points'] },
+  { name:'History', items:['Recently Viewed'] },
+  { name:'Customer Service', items:['Returns & Refunds'] },
+  { name:'Account Settings', items:['Shipping Address','Profile','Password & Security'] },
+  { name:'Policies', closed:true, items:['Terms of Use','Privacy Policy','Seller Agreement','About Us','Platform Rules','Account Deletion Terms','Account Deletion Notice','Coupon Terms'] },
+];
+document.getElementById('side').innerHTML = SIDE.map(g => `
+  <div class="grp ${g.closed ? 'closed' : ''}">
+    <button class="grp-head">${g.name}${I.down}</button>
+    <div class="grp-body"><div>${g.items.map(n => `<button class="s-item ${n === 'Recently Viewed' ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+  </div>`).join('');
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ---------- Events ---------- */
+let pendingDel = null;
+document.addEventListener('click', e => {
+  if (!e.target.closest('#proto')) document.getElementById('proto').classList.remove('open');
+  const el = e.target.closest('[data-dlg],[data-set],[data-reset],[data-proto],[data-del],[data-prod],[data-act],.s-item,.grp-head,.nav a');
+  if (!el) return;
+  const d = el.dataset;
+
+  if (d.dlg) {
+    document.getElementById('mask').classList.remove('show');
+    if (d.dlg === 'yes' && pendingDel) {
+      const [date, id] = pendingDel;
+      const day = records.find(r => r.date === date);
+      day.list = day.list.filter(p => p.productId !== Number(id));
+      render(false); toast('Removed from history');
+    }
+    pendingDel = null;
+  } else if (d.set) {
+    const [k, v] = d.set.split('|');
+    S[k] = v; if (k !== 'histData') store(k, v);
+    render();
+  } else if (el.hasAttribute('data-reset')) {
+    records = RECORDS.map(r => ({ ...r, list: r.list.map(p => ({ ...p })) }));
+    S.histData = 'data'; render();
+  } else if (el.hasAttribute('data-proto')) {
+    document.getElementById('proto').classList.toggle('open');
+  } else if (d.del) {
+    pendingDel = d.del.split('|');
+    document.getElementById('mask').classList.add('show');
+  } else if (d.prod) {
+    if (d.off !== 'true') toast('Open product page');
+  } else if (d.act) {
+    toast(d.act);
+  } else if (el.classList.contains('s-item')) {
+    document.querySelectorAll('.s-item.on').forEach(o => o.classList.remove('on'));
+    el.classList.add('on');
+  } else if (el.classList.contains('grp-head')) {
+    el.parentElement.classList.toggle('closed');
+  } else if (el.matches('.nav a')) {
+    e.preventDefault();
+  }
+});
+
+render();
+</script>
+</body>
+</html>

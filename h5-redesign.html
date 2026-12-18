@@ -1022,6 +1022,8 @@ const drag=(h,tap)=>{let s=null,mv=0;
 drag($('grab'));drag($('fab'),()=>mini(0));
 addEventListener('resize',put);
 all();mini(innerWidth<=480);
+/* Open the page named in the link, e.g. h5-redesign.html#cate; Back still returns to Home */
+{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!=='home'&&PG[h.split(':')[0]])go(h)}
 }
 </script>
 </body>

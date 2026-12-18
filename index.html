@@ -9,6 +9,7 @@
   Home page of the prototypes. To add one:
   1. Copy an <li> line below and change the link, name and description. Add <i>Implemented</i> once it is live.
   2. git add -f path/to/file.html   (.gitignore skips every file that was not added this way)
+  After updating a page: in UPDATES (bottom of this file), delete that page's old line and add a new line at the top.
 -->
 <style>
 *{box-sizing:border-box}
@@ -31,6 +32,25 @@ li a:hover{border-color:#c9240f}
 li b{display:block;font-weight:600}
 li span{display:block;font-size:13px;color:#666}
 li i{display:inline-block;margin-top:8px;padding:1px 8px;border-radius:10px;background:#e8f5ea;font-size:12px;font-style:normal;color:#1f6b2d}
+.rh{display:flex;align-items:center;justify-content:space-between;margin:36px 0 12px}
+.rh h2{margin:0}
+.hist{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid #e6e6e6;border-radius:17px;background:#fff;color:#282828;font:inherit;font-size:13px;cursor:pointer}
+.hist:hover{border-color:#c9240f}
+.hist:focus-visible,dialog button:focus-visible{outline:3px solid #282828;outline-offset:2px}
+.hist svg{width:18px;height:18px}
+li em{display:block;margin-top:6px;font-size:12px;font-style:normal;color:#999}
+dialog{width:min(560px,calc(100% - 32px));max-height:min(640px,calc(100% - 64px));padding:0;border:0;border-radius:16px;color:#282828;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#fff;border-bottom:1px solid #eee}
+.dh h2{margin:0}
+.dh button{width:34px;height:34px;border:0;border-radius:50%;background:#f5f5f5;color:#282828;font-size:20px;line-height:1;cursor:pointer}
+dialog ol{margin:0;padding:8px 20px 16px;list-style:none}
+dialog ol li{display:block;border-bottom:1px solid #f0f0f0}
+dialog ol li:last-child{border-bottom:0}
+dialog ol a{display:flex;gap:12px;align-items:baseline;padding:12px 0;border:0;border-radius:0;background:none}
+dialog ol a:hover b{color:#c9240f}
+dialog ol div{flex:1;min-width:0}
+dialog ol time{flex:none;font-size:12px;color:#999}
 </style>
 </head>
 <body>
@@ -40,6 +60,20 @@ li i{display:inline-block;margin-top:8px;padding:1px 8px;border-radius:10px;back
     <div><b>Enter the9sen</b><span>Clickable prototype of the main mobile pages</span></div>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
+  <section>
+    <div class="rh">
+      <h2>Recent</h2>
+      <button class="hist" type="button" id="histBtn" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        History
+      </button>
+    </div>
+    <ul id="recent"></ul>
+  </section>
+  <dialog id="hist" aria-labelledby="histTitle">
+    <div class="dh"><h2 id="histTitle">Update history</h2><button type="button" id="histClose" aria-label="Close">&times;</button></div>
+    <ol id="histList"></ol>
+  </dialog>
   <section>
     <h2>H5 mobile</h2>
     <ul>
@@ -86,5 +120,28 @@ li i{display:inline-block;margin-top:8px;padding:1px 8px;border-radius:10px;back
     </ul>
   </section>
 </main>
+<script>
+/* Updated pages, latest first. Each page appears once:
+   after updating a page, delete its old line and add a new line at the top.
+   [link, page name, what changed, date (YYYY-MM-DD)] */
+const UPDATES = [
+  ['h5-redesign.html', 'the9sen: Category', 'Neutral tiles that suit any icon colour', '2026-12-18'],
+  ['h5-redesign.html', 'the9sen: Home', 'Header corrected and matched to the current app', '2026-12-17'],
+];
+(() => {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const day = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+  const seen = new Set();
+  const list = UPDATES.filter(u => !seen.has(u[1]) && seen.add(u[1])).sort((a, b) => b[3].localeCompare(a[3]));
+  document.getElementById('recent').innerHTML = list.slice(0, 3).map(([h, n, w, d]) =>
+    `<li><a href="${esc(h)}"><b>${esc(n)}</b><span>${esc(w)}</span><em>Updated ${day(d)}</em></a></li>`).join('');
+  document.getElementById('histList').innerHTML = list.map(([h, n, w, d]) =>
+    `<li><a href="${esc(h)}"><div><b>${esc(n)}</b><span>${esc(w)}</span></div><time datetime="${d}">${day(d)}</time></a></li>`).join('');
+  const dlg = document.getElementById('hist');
+  document.getElementById('histBtn').onclick = () => dlg.showModal();
+  document.getElementById('histClose').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+})();
+</script>
 </body>
 </html>
